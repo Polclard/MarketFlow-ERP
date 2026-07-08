@@ -247,6 +247,12 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
   object-fit: contain; border-radius: 8px; background: var(--surface-alt);
 }
 
+.po-thumb-cell { width: 64px; }
+.po-thumb {
+  width: 56px; height: 56px; object-fit: cover;
+  border-radius: 6px; background: var(--surface-alt);
+}
+
 .toolbar {
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   margin-bottom: 18px;

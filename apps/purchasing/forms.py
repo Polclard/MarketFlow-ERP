@@ -8,6 +8,24 @@ from apps.inventory.models import Product
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
 
 
+class ProductImageSelect(forms.Select):
+    """Product ``<select>`` that tags each option with its image URL.
+
+    A ``data-image`` attribute is added to every option that has an uploaded
+    picture, so the order form can show a thumbnail next to the dropdown as
+    soon as a product is chosen — no extra request needed.
+    """
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(
+            name, value, label, selected, index, subindex, attrs
+        )
+        instance = getattr(value, "instance", None)
+        if instance is not None and getattr(instance, "image", None):
+            option["attrs"]["data-image"] = instance.image.url
+        return option
+
+
 class LocalizedProductChoiceField(forms.ModelChoiceField):
     """Product dropdown that labels options in the active language.
 
@@ -70,7 +88,9 @@ class PurchaseOrderForm(StyledFormMixin, forms.ModelForm):
 
 
 class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
-    product = LocalizedProductChoiceField(queryset=Product.objects.none())
+    product = LocalizedProductChoiceField(
+        queryset=Product.objects.none(), widget=ProductImageSelect
+    )
 
     class Meta:
         model = PurchaseOrderItem
