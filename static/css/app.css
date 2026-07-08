@@ -237,6 +237,16 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .field-error .form-input, .field-error .form-select { border-color: var(--danger); }
 .form-actions { display: flex; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 
+/* Product edit: form card on the left, image preview parked on the right. */
+.product-form-layout { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.product-form-layout .w-form { flex: 1 1 480px; }
+.product-image-panel { flex: 0 0 240px; position: sticky; top: 80px; }
+.product-image-panel .card { margin-bottom: 20px; }
+.product-image-preview {
+  display: block; width: 100%; max-height: 240px;
+  object-fit: contain; border-radius: 8px; background: var(--surface-alt);
+}
+
 .toolbar {
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   margin-bottom: 18px;
@@ -348,6 +358,8 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 @media (max-width: 900px) {
   .pos-layout { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
+  .product-image-panel { position: static; flex-basis: 100%; }
+  .product-image-preview { max-height: 220px; }
 }
 @media (max-width: 768px) {
   .sidebar { transform: translateX(-100%); }
