@@ -2,9 +2,11 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils import translation
 
 from apps.inventory.models import Category, Product
 
+from .forms import PurchaseOrderItemForm
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
 from .services import cancel_purchase_order, receive_purchase_order
 
@@ -52,3 +54,30 @@ class PurchaseOrderTests(TestCase):
         empty = PurchaseOrder.objects.create(supplier=self.supplier)
         with self.assertRaises(ValidationError):
             receive_purchase_order(empty, user=None)
+
+
+class PurchaseOrderItemFormTests(TestCase):
+    def setUp(self):
+        cat = Category.objects.get_or_create(name="Dairy")[0]
+        self.product = Product.objects.create(
+            name="Whole Milk 1L", name_mk="Полномасно млеко 1Л", sku="MILK-1",
+            category=cat, cost_price=Decimal("1.00"), sale_price=Decimal("2.00"),
+        )
+
+    def _product_label(self):
+        form = PurchaseOrderItemForm()
+        return form.fields["product"].label_from_instance(self.product)
+
+    def test_product_label_localized_in_macedonian(self):
+        with translation.override("mk"):
+            self.assertEqual(self._product_label(), "Полномасно млеко 1Л (MILK-1)")
+
+    def test_product_label_english_by_default(self):
+        with translation.override("en"):
+            self.assertEqual(self._product_label(), "Whole Milk 1L (MILK-1)")
+
+    def test_product_label_falls_back_when_translation_blank(self):
+        self.product.name_mk = ""
+        self.product.save(update_fields=["name_mk"])
+        with translation.override("mk"):
+            self.assertEqual(self._product_label(), "Whole Milk 1L (MILK-1)")

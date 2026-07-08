@@ -8,6 +8,18 @@ from apps.inventory.models import Product
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
 
 
+class LocalizedProductChoiceField(forms.ModelChoiceField):
+    """Product dropdown that labels options in the active language.
+
+    Uses ``Product.display_name`` (which falls back to the English name when no
+    translation exists) so a worker who reads Macedonian sees Macedonian product
+    names in the option list instead of the English ``__str__`` output.
+    """
+
+    def label_from_instance(self, obj):
+        return f"{obj.display_name} ({obj.sku})"
+
+
 class SupplierForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Supplier
@@ -58,6 +70,8 @@ class PurchaseOrderForm(StyledFormMixin, forms.ModelForm):
 
 
 class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
+    product = LocalizedProductChoiceField(queryset=Product.objects.none())
+
     class Meta:
         model = PurchaseOrderItem
         fields = ["product", "quantity", "unit_cost"]
@@ -70,6 +84,7 @@ class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["product"].queryset = Product.objects.filter(is_active=True)
+        self.fields["product"].label = _("Product")
         self._style_widgets()
 
 
