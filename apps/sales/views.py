@@ -35,6 +35,18 @@ class POSView(CapabilityRequiredMixin, View):
             {
                 "checkout_form": CheckoutForm(),
                 "payment_methods": Sale.PaymentMethod.choices,
+                # Translated strings the POS JavaScript needs at runtime.
+                # ``{qty}`` / ``{name}`` are substituted client-side.
+                "pos_i18n": {
+                    "add": _("Add"),
+                    "remove": _("Remove"),
+                    "noMatches": _("No matching products."),
+                    "searchFailed": _("Search failed. Try again."),
+                    "outOfStock": _("{name} is out of stock."),
+                    "onlyOf": _("Only {qty} of {name} in stock."),
+                    "only": _("Only {qty} in stock."),
+                    "addFirst": _("Add at least one product before completing the sale."),
+                },
             },
         )
 
@@ -173,7 +185,7 @@ class SaleDetailView(CapabilityRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["items"] = self.object.items.all()
+        ctx["items"] = self.object.items.select_related("product")
         ctx["invoice"] = getattr(self.object, "invoice", None)
         ctx["can_void"] = self.request.user.has_capability(Capability.VOID_SALES)
         ctx["void_form"] = VoidSaleForm()
@@ -190,7 +202,7 @@ class SaleReceiptView(CapabilityRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["items"] = self.object.items.all()
+        ctx["items"] = self.object.items.select_related("product")
         ctx["invoice"] = getattr(self.object, "invoice", None)
         return ctx
 
@@ -256,7 +268,7 @@ class InvoiceDetailView(CapabilityRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["items"] = self.object.sale.items.all()
+        ctx["items"] = self.object.sale.items.select_related("product")
         ctx["payments"] = self.object.payments.select_related("received_by")
         ctx["can_manage"] = self.request.user.has_capability(Capability.MANAGE_INVOICES)
         ctx["payment_form"] = PaymentForm(initial={"amount": self.object.balance_due})

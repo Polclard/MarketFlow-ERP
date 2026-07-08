@@ -7,8 +7,12 @@ from django.utils.translation import get_language
 register = template.Library()
 
 
-def _currency_config():
-    """Return (code, symbol, symbol_after) for the active language."""
+def active_currency():
+    """Return ``(code, symbol, symbol_after)`` for the active language.
+
+    Public helper so views / context processors format money the exact same
+    way the ``currency`` filter does (avoids the POS drifting to a fixed ``$``).
+    """
     mapping = getattr(settings, "CURRENCY_BY_LANGUAGE", {})
     lang = (get_language() or "en").split("-")[0]
     default = (
@@ -17,6 +21,10 @@ def _currency_config():
         False,
     )
     return mapping.get(lang, mapping.get("en", default))
+
+
+# Backwards-compatible private alias.
+_currency_config = active_currency
 
 
 @register.filter(name="currency")

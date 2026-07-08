@@ -22,7 +22,7 @@
           <thead><tr><th>{% trans "Category" %}</th><th class="num">{% trans "Products" %}</th><th class="num">{% trans "Value (cost)" %}</th></tr></thead>
           <tbody>
             {% for row in by_category %}
-            <tr><td>{% if row.category__name %}{{ row.category__name }}{% else %}{% trans "Uncategorised" %}{% endif %}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.stock_value|currency }}</td></tr>
+            <tr><td>{% if row.category_name %}{{ row.category_name }}{% else %}{% trans "Uncategorised" %}{% endif %}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.stock_value|currency }}</td></tr>
             {% empty %}
             <tr><td colspan="3" class="table-empty">{% trans "No products." %}</td></tr>
             {% endfor %}

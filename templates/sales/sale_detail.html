@@ -26,7 +26,7 @@
         <tbody>
           {% for i in items %}
           <tr>
-            <td>{{ i.product_name }}<br><span class="muted">{{ i.sku }}</span></td>
+            <td>{{ i.display_name }}<br><span class="muted">{{ i.sku }}</span></td>
             <td class="num">{{ i.quantity|qty }}</td>
             <td class="num">{{ i.unit_price|currency }}</td>
             <td class="num">{{ i.line_tax|currency }}</td>

@@ -173,3 +173,77 @@ class PaymentTests(TestCase):
         with self.assertRaises(SaleError):
             record_payment(self.sale.invoice, amount=Decimal("999"),
                            method="cash", user=self.cashier)
+
+
+class SaleItemLocalizationTests(TestCase):
+    """Line-item names should follow the active language, not the snapshot."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        cat = Category.objects.get_or_create(name="Test")[0]
+        self.product = Product.objects.create(
+            name="Whole Milk 1L", name_mk="Полномасно млеко 1Л",
+            sku="MILK", category=cat,
+            cost_price=Decimal("0.90"), sale_price=Decimal("1.49"),
+        )
+        receive_stock(self.product, "50")
+        self.product.refresh_from_db()
+        self.sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.product.pk, "quantity": 1}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+        )
+        self.item = self.sale.items.get()
+
+    def test_snapshot_is_captured_in_english(self):
+        # The stored snapshot stays the English name (audit / historical value).
+        self.assertEqual(self.item.product_name, "Whole Milk 1L")
+
+    def test_display_name_follows_language(self):
+        from django.utils import translation
+        with translation.override("mk"):
+            self.assertEqual(self.item.display_name, "Полномасно млеко 1Л")
+        with translation.override("en"):
+            self.assertEqual(self.item.display_name, "Whole Milk 1L")
+
+    def test_display_name_falls_back_to_snapshot(self):
+        from django.utils import translation
+        self.product.name_mk = ""
+        self.product.save(update_fields=["name_mk"])
+        with translation.override("mk"):
+            self.assertEqual(self.item.display_name, "Whole Milk 1L")
+
+
+class POSCurrencyTests(TestCase):
+    """The POS must present the active language's currency, not a fixed '$'."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+
+    def test_pos_uses_denar_config_in_macedonian(self):
+        self.client.post("/i18n/setlang/", {"language": "mk", "next": "/sales/pos/"})
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn('data-currency-symbol="ден"', html)
+        self.assertIn('data-currency-after="1"', html)
+        self.assertNotIn('data-currency="$"', html)  # old hardcoded attribute is gone
+        # Initial totals render through the language-aware currency filter.
+        self.assertIn("0,00 ден", html)
+
+    def test_pos_uses_dollar_config_in_english(self):
+        self.client.post("/i18n/setlang/", {"language": "en", "next": "/sales/pos/"})
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn('data-currency-symbol="$"', html)
+        self.assertIn('data-currency-after="0"', html)
+        self.assertIn("$0.00", html)
+
+    def test_pos_ships_translated_javascript_strings(self):
+        import json
+
+        self.client.post("/i18n/setlang/", {"language": "mk", "next": "/sales/pos/"})
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        start = html.index('id="pos-i18n"')
+        blob = html[html.index(">", start) + 1:html.index("</script>", start)]
+        data = json.loads(blob)
+        self.assertEqual(data["noMatches"], "Нема пронајдени производи.")
+        self.assertIn("{qty}", data["onlyOf"])  # placeholder preserved for the browser

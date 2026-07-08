@@ -11,7 +11,29 @@
     if (!root) return;
 
     var searchUrl = root.getAttribute("data-search-url");
-    var currency = root.getAttribute("data-currency") || "$";
+    var currencySymbol = root.getAttribute("data-currency-symbol") || "$";
+    var currencyAfter = root.getAttribute("data-currency-after") === "1";
+
+    // Translated UI strings supplied by the server (see POSView). Falls back to
+    // English so the POS keeps working even if the block is missing.
+    var i18n = { add: "Add", remove: "Remove", noMatches: "No matching products.",
+      searchFailed: "Search failed. Try again.", outOfStock: "{name} is out of stock.",
+      onlyOf: "Only {qty} of {name} in stock.", only: "Only {qty} in stock.",
+      addFirst: "Add at least one product before completing the sale." };
+    var i18nEl = document.getElementById("pos-i18n");
+    if (i18nEl) {
+      try { i18n = JSON.parse(i18nEl.textContent); } catch (e) { /* keep defaults */ }
+    }
+
+    function t(key, vars) {
+      var s = i18n[key] || key;
+      if (vars) {
+        Object.keys(vars).forEach(function (k) {
+          s = s.replace("{" + k + "}", vars[k]);
+        });
+      }
+      return s;
+    }
 
     var searchInput = document.getElementById("pos-search");
     var resultsBox = document.getElementById("pos-results");
@@ -31,8 +53,17 @@
     var cart = []; // { id, name, price, tax, stock, qty }
     var searchTimer = null;
 
+    // Format money the same way the server-side `currency` filter does:
+    // English → "$1,234.50"; Macedonian → "1.234,50 ден".
     function money(n) {
-      return currency + Number(n).toFixed(2);
+      var fixed = Number(n).toFixed(2);
+      var parts = fixed.split(".");
+      if (currencyAfter) {
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.join(",") + " " + currencySymbol;
+      }
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return currencySymbol + parts.join(".");
     }
 
     function findItem(id) {
@@ -47,13 +78,13 @@
       var stock = parseFloat(p.stock);
       if (existing) {
         if (existing.qty + 1 > stock) {
-          alert("Only " + stock + " of " + p.name + " in stock.");
+          alert(t("onlyOf", { qty: stock, name: p.name }));
           return;
         }
         existing.qty += 1;
       } else {
         if (stock <= 0) {
-          alert(p.name + " is out of stock.");
+          alert(t("outOfStock", { name: p.name }));
           return;
         }
         cart.push({
@@ -98,7 +129,7 @@
         qty.addEventListener("change", function () {
           var v = parseFloat(qty.value);
           if (isNaN(v) || v <= 0) { removeItem(item.id); return; }
-          if (v > item.stock) { alert("Only " + item.stock + " in stock."); v = item.stock; }
+          if (v > item.stock) { alert(t("only", { qty: item.stock })); v = item.stock; }
           item.qty = v;
           renderCart();
         });
@@ -111,7 +142,7 @@
         var remove = document.createElement("button");
         remove.type = "button";
         remove.className = "ci-remove";
-        remove.setAttribute("aria-label", "Remove");
+        remove.setAttribute("aria-label", t("remove"));
         remove.textContent = "✕";
         remove.addEventListener("click", function () { removeItem(item.id); });
 
@@ -157,7 +188,10 @@
     function renderResults(items) {
       resultsBox.innerHTML = "";
       if (!items.length) {
-        resultsBox.innerHTML = '<div class="pos-empty">No matching products.</div>';
+        var empty = document.createElement("div");
+        empty.className = "pos-empty";
+        empty.textContent = t("noMatches");
+        resultsBox.appendChild(empty);
         return;
       }
       items.forEach(function (p) {
@@ -177,7 +211,7 @@
         var add = document.createElement("button");
         add.type = "button";
         add.className = "btn btn-sm btn-primary";
-        add.textContent = "Add";
+        add.textContent = t("add");
 
         el.appendChild(info);
         el.appendChild(add);
@@ -193,7 +227,11 @@
         .then(function (r) { return r.json(); })
         .then(function (data) { renderResults(data.results || []); })
         .catch(function () {
-          resultsBox.innerHTML = '<div class="pos-empty">Search failed. Try again.</div>';
+          var err = document.createElement("div");
+          err.className = "pos-empty";
+          err.textContent = t("searchFailed");
+          resultsBox.innerHTML = "";
+          resultsBox.appendChild(err);
         });
     }
 
@@ -211,7 +249,7 @@
     document.getElementById("checkout-form").addEventListener("submit", function (e) {
       if (cart.length === 0) {
         e.preventDefault();
-        alert("Add at least one product before completing the sale.");
+        alert(t("addFirst"));
       }
     });
 

@@ -62,21 +62,31 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             ctx["kpi_outstanding_count"] = outstanding.count()
             ctx["show_invoice_kpis"] = True
 
-        # Top products this week (by revenue)
+        # Top products this week (by revenue). Group by the live product so the
+        # names shown follow the active language (the SaleItem snapshot is
+        # always the English name captured at sale time).
         if user.has_capability(Capability.VIEW_REPORTS):
             week_ago = now - timedelta(days=7)
-            ctx["top_products"] = (
+            top = list(
                 SaleItem.objects.filter(
                     sale__status=Sale.Status.COMPLETED,
                     sale__created_at__gte=week_ago,
                 )
-                .values("product_name")
+                .values("product")
                 .annotate(
                     qty=Sum("quantity"),
                     revenue=Coalesce(Sum("line_total"), ZERO, output_field=_money),
                 )
                 .order_by("-revenue")[:5]
             )
+            products = {
+                p.pk: p
+                for p in Product.objects.filter(pk__in=[r["product"] for r in top])
+            }
+            for row in top:
+                product = products.get(row["product"])
+                row["product_name"] = product.display_name if product else "—"
+            ctx["top_products"] = top
 
         return ctx
 

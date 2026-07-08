@@ -21,7 +21,7 @@
   <div class="divider"></div>
   <table>
     {% for i in items %}
-    <tr><td>{{ i.quantity|qty }} × {{ i.product_name|truncatechars:22 }}</td><td class="text-right">{{ i.line_total|currency }}</td></tr>
+    <tr><td>{{ i.quantity|qty }} × {{ i.display_name|truncatechars:22 }}</td><td class="text-right">{{ i.line_total|currency }}</td></tr>
     {% endfor %}
   </table>
   <div class="divider"></div>
