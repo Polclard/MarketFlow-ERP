@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}{{ STORE_NAME }}{% endblock %} · MarketFlow ERP</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="logo">M</span>
+      <span>MarketFlow</span>
+    </div>
+    <nav class="sidebar-nav">
+      {% for item in main_nav %}
+        <a href="{% url item.url %}" class="{% if item.active %}active{% endif %}">
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="flex gap items-center">
+        <button class="menu-toggle" data-menu-toggle aria-label="Toggle menu">☰</button>
+        <span class="page-title">{% block page_title %}{{ STORE_NAME }}{% endblock %}</span>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <span class="avatar">{{ request.user.username|first|upper }}</span>
+          <span>
+            <a href="{% url 'accounts:profile' %}">{{ request.user.get_full_name|default:request.user.username }}</a><br>
+            <span class="role-tag">{{ request.user.role_label }}</span>
+          </span>
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}" class="mb-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% include "partials/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

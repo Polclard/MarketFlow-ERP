@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My profile</h1><div class="subtitle">Manage your contact details and password.</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">Contact details</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Save changes</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Account</div>
+    <div class="card-body">
+      <ul class="detail-list">
+        <li><span class="label">Username</span><span>{{ request.user.username }}</span></li>
+        <li><span class="label">Role</span><span>{{ request.user.role_label }}</span></li>
+        <li><span class="label">Email</span><span>{{ request.user.email }}</span></li>
+        <li><span class="label">Last login</span><span>{{ request.user.last_login|default:"—" }}</span></li>
+      </ul>
+      <a href="{% url 'accounts:password_change' %}" class="btn btn-outline mt-2">Change password</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

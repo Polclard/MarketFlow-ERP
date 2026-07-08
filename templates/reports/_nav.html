@@ -1,0 +1,9 @@
+{% with v=request.resolver_match.view_name %}
+<div class="pill-nav">
+  <a href="{% url 'reports:index' %}" class="{% if v == 'reports:index' %}active{% endif %}">Overview</a>
+  <a href="{% url 'reports:sales' %}" class="{% if v == 'reports:sales' %}active{% endif %}">Sales</a>
+  <a href="{% url 'reports:top_products' %}" class="{% if v == 'reports:top_products' %}active{% endif %}">Top products</a>
+  <a href="{% url 'reports:inventory' %}" class="{% if v == 'reports:inventory' %}active{% endif %}">Inventory</a>
+  <a href="{% url 'reports:profit' %}" class="{% if v == 'reports:profit' %}active{% endif %}">Profit</a>
+</div>
+{% endwith %}

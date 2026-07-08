@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}Product{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'inventory:product_list' %}">Products</a> / {{ product.name }}</div>
+<div class="page-head">
+  <div><h1>{{ product.name }}</h1><div class="subtitle">SKU {{ product.sku }}{% if product.barcode %} · Barcode {{ product.barcode }}{% endif %}</div></div>
+  <div class="btn-row">
+    {% if can_adjust %}<a href="{% url 'inventory:stock_adjust' product.pk %}" class="btn btn-outline">Adjust stock</a>{% endif %}
+    {% if can_manage %}
+      <a href="{% url 'inventory:product_update' product.pk %}" class="btn btn-primary">Edit</a>
+      <form method="post" action="{% url 'inventory:product_toggle' product.pk %}" class="mb-0" data-confirm="{% if product.is_active %}Deactivate{% else %}Activate{% endif %} this product?">
+        {% csrf_token %}
+        <button class="btn btn-outline">{% if product.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi accent-blue"><div class="kpi-label">In stock</div><div class="kpi-value">{{ product.quantity_in_stock|qty }}</div><div class="kpi-sub">{{ product.get_unit_display }}</div></div>
+  <div class="kpi accent-green"><div class="kpi-label">Sale price</div><div class="kpi-value">{{ product.sale_price|currency }}</div><div class="kpi-sub">Tax {{ product.tax_rate }}%</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">Cost price</div><div class="kpi-value">{{ product.cost_price|currency }}</div><div class="kpi-sub">Margin {{ product.margin|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">Stock value</div><div class="kpi-value">{{ product.stock_value|currency }}</div><div class="kpi-sub">At cost</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">Details</div>
+    <div class="card-body">
+      <ul class="detail-list">
+        <li><span class="label">Category</span><span>{{ product.category.name }}</span></li>
+        <li><span class="label">Unit</span><span>{{ product.get_unit_display }}</span></li>
+        <li><span class="label">Reorder level</span><span>{{ product.reorder_level|qty }}</span></li>
+        <li><span class="label">Status</span><span>{% if product.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</span></li>
+        <li><span class="label">Created</span><span>{{ product.created_at|date:"M j, Y" }}</span></li>
+      </ul>
+      {% if product.description %}<p class="muted mt-2">{{ product.description }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Recent stock movements</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>When</th><th>Type</th><th class="num">Change</th><th class="num">After</th><th>Ref</th></tr></thead>
+          <tbody>
+            {% for m in movements %}
+            <tr>
+              <td>{{ m.created_at|date:"M j, H:i" }}</td>
+              <td>{{ m.get_movement_type_display }}</td>
+              <td class="num">{{ m.quantity|qty }}</td>
+              <td class="num">{{ m.stock_after|qty }}</td>
+              <td class="muted">{{ m.reference|default:m.reason|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="table-empty">No movements yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

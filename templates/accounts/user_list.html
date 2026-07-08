@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Employees</h1><div class="subtitle">Manage staff accounts and their roles.</div></div>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">+ Add employee</a>
+</div>
+
+<div class="toolbar">
+  <form method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search users…" class="form-input search-input">
+    <button class="btn btn-outline">Search</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td><a href="{% url 'accounts:user_detail' u.pk %}">{{ u.username }}</a></td>
+            <td>{{ u.get_full_name|default:"—" }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role_label }}</td>
+            <td>{% if u.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</td>
+            <td class="text-right"><a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-sm btn-outline">Edit</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="table-empty">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% include "partials/_pagination.html" with querystring="q="|add:search %}
+{% endblock %}

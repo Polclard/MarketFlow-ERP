@@ -1,0 +1,16 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access denied</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card text-center">
+    <div class="brand"><span class="logo">M</span></div>
+    <h1>403</h1>
+    <p class="muted">You don’t have permission to view this page.</p>
+    <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-block mt-2">Back to dashboard</a>
+  </div>
+</div>
+</body>
+</html>

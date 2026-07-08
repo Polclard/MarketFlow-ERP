@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block page_title %}Supplier{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'purchasing:supplier_list' %}">Suppliers</a> / {{ supplier.name }}</div>
+<div class="page-head">
+  <div><h1>{{ supplier.name }}</h1><div class="subtitle">{{ supplier.contact_person }}</div></div>
+  {% if can_manage %}<a href="{% url 'purchasing:supplier_update' supplier.pk %}" class="btn btn-primary">Edit</a>{% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">Contact</div>
+    <div class="card-body">
+      <ul class="detail-list">
+        <li><span class="label">Email</span><span>{{ supplier.email|default:"—" }}</span></li>
+        <li><span class="label">Phone</span><span>{{ supplier.phone|default:"—" }}</span></li>
+        <li><span class="label">Tax ID</span><span>{{ supplier.tax_id|default:"—" }}</span></li>
+        <li><span class="label">Address</span><span>{{ supplier.address|default:"—"|linebreaksbr }}</span></li>
+      </ul>
+      {% if supplier.notes %}<p class="muted mt-2">{{ supplier.notes }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Recent purchase orders</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>PO</th><th>Date</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td><a href="{% url 'purchasing:po_detail' o.pk %}">{{ o.number }}</a></td>
+              <td>{{ o.order_date|date:"M j, Y" }}</td>
+              <td class="num">{{ o.total|currency }}</td>
+              <td><span class="badge {{ o.status|badge_class }}">{{ o.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="table-empty">No purchase orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ target_user.username }}{% endblock %}
+{% block page_title %}Employee{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'accounts:user_list' %}">Employees</a> / {{ target_user.username }}</div>
+<div class="page-head">
+  <div><h1>{{ target_user.get_full_name|default:target_user.username }}</h1>
+    <div class="subtitle">{{ target_user.role_label }}</div></div>
+  <a href="{% url 'accounts:user_update' target_user.pk %}" class="btn btn-primary">Edit</a>
+</div>
+
+<div class="card w-narrow">
+  <div class="card-body">
+    <ul class="detail-list">
+      <li><span class="label">Username</span><span>{{ target_user.username }}</span></li>
+      <li><span class="label">Email</span><span>{{ target_user.email }}</span></li>
+      <li><span class="label">Phone</span><span>{{ target_user.phone|default:"—" }}</span></li>
+      <li><span class="label">Role</span><span>{{ target_user.role_label }}</span></li>
+      <li><span class="label">Status</span><span>{% if target_user.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</span></li>
+      <li><span class="label">Date joined</span><span>{{ target_user.date_joined|date:"M j, Y" }}</span></li>
+      <li><span class="label">Last login</span><span>{{ target_user.last_login|default:"—" }}</span></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

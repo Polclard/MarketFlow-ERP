@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Profit report{% endblock %}
+{% block page_title %}Profit report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profit report</h1><div class="subtitle">{{ start|date:"M j, Y" }} – {{ end|date:"M j, Y" }}</div></div></div>
+{% include "reports/_nav.html" %}
+{% include "reports/_daterange.html" %}
+
+<div class="kpi-grid">
+  <div class="kpi accent-blue"><div class="kpi-label">Net revenue</div><div class="kpi-value">{{ agg.revenue|currency }}</div><div class="kpi-sub">Excl. tax</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">Cost of goods</div><div class="kpi-value">{{ agg.cost|currency }}</div><div class="kpi-sub">At current cost price</div></div>
+  <div class="kpi accent-green"><div class="kpi-label">Gross profit</div><div class="kpi-value">{{ agg.gross_profit|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">Margin</div><div class="kpi-value">{{ agg.margin_pct|floatformat:1 }}%</div></div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <p class="muted">Gross profit is estimated as net revenue (excluding tax) minus the current cost price of the items sold. Tax collected in this period: {{ agg.tax|currency }}.</p>
+  </div>
+</div>
+{% endblock %}

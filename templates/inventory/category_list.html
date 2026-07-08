@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Categories</h1><div class="subtitle">Organise your product catalogue.</div></div>
+  <a href="{% url 'inventory:category_create' %}" class="btn btn-primary">+ Add category</a>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Name</th><th class="num">Products</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for c in categories %}
+          <tr>
+            <td>{{ c.name }}{% if c.description %}<br><span class="muted">{{ c.description|truncatechars:60 }}</span>{% endif %}</td>
+            <td class="num">{{ c.products.count }}</td>
+            <td>{% if c.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</td>
+            <td class="text-right"><a href="{% url 'inventory:category_update' c.pk %}" class="btn btn-sm btn-outline">Edit</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="table-empty">No categories yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

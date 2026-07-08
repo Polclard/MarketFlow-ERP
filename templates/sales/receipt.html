@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Receipt {{ sale.number }}{% endblock %}
+{% block page_title %}Receipt{% endblock %}
+{% block content %}
+<div class="no-print btn-row">
+  <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-outline">Back to sale</a>
+  <a href="{% url 'sales:pos' %}" class="btn btn-primary">New sale</a>
+</div>
+
+<div class="receipt mt-2">
+  <h2>{{ STORE_NAME }}</h2>
+  <div class="center muted">Sales receipt</div>
+  <div class="divider"></div>
+  <table>
+    <tr><td>Receipt</td><td class="text-right">{{ sale.number }}</td></tr>
+    <tr><td>Date</td><td class="text-right">{{ sale.created_at|date:"M j, Y H:i" }}</td></tr>
+    <tr><td>Cashier</td><td class="text-right">{{ sale.cashier.get_full_name|default:sale.cashier.username|default:"—" }}</td></tr>
+    <tr><td>Customer</td><td class="text-right">{{ sale.customer.name|default:"Walk-in" }}</td></tr>
+  </table>
+  <div class="divider"></div>
+  <table>
+    {% for i in items %}
+    <tr><td>{{ i.quantity|qty }} × {{ i.product_name|truncatechars:22 }}</td><td class="text-right">{{ i.line_total|currency }}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="divider"></div>
+  <table>
+    <tr><td>Subtotal</td><td class="text-right">{{ sale.subtotal|currency }}</td></tr>
+    <tr><td>Tax</td><td class="text-right">{{ sale.tax_total|currency }}</td></tr>
+    <tr><td>Discount</td><td class="text-right">−{{ sale.discount_total|currency }}</td></tr>
+    <tr><td><strong>Total</strong></td><td class="text-right"><strong>{{ sale.total|currency }}</strong></td></tr>
+    <tr><td>Paid ({{ sale.get_payment_method_display }})</td><td class="text-right">{{ sale.amount_tendered|currency }}</td></tr>
+    <tr><td>Change</td><td class="text-right">{{ sale.change_due|currency }}</td></tr>
+  </table>
+  <div class="divider"></div>
+  <div class="center muted">Thank you for shopping with us!</div>
+</div>
+{% endblock %}

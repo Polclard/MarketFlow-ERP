@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block page_title %}Purchase order{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'purchasing:po_list' %}">Purchase orders</a> / {{ order.number }}</div>
+<div class="page-head">
+  <div><h1>{{ order.number }} <span class="badge {{ order.status|badge_class }}">{{ order.get_status_display }}</span></h1>
+    <div class="subtitle">{{ order.supplier.name }} · ordered {{ order.order_date|date:"M j, Y" }}</div></div>
+  {% if can_manage %}
+  <div class="btn-row">
+    {% if order.is_editable %}<a href="{% url 'purchasing:po_update' order.pk %}" class="btn btn-outline">Edit</a>{% endif %}
+    {% if order.status == 'draft' and order.items.exists %}
+      <form method="post" action="{% url 'purchasing:po_order' order.pk %}" class="mb-0">{% csrf_token %}<button class="btn btn-outline">Mark ordered</button></form>
+    {% endif %}
+    {% if order.can_receive %}
+      <form method="post" action="{% url 'purchasing:po_receive' order.pk %}" class="mb-0" data-confirm="Receive all items into stock? This updates inventory.">{% csrf_token %}<button class="btn btn-success">Receive into stock</button></form>
+    {% endif %}
+    {% if order.can_cancel %}
+      <form method="post" action="{% url 'purchasing:po_cancel' order.pk %}" class="mb-0" data-confirm="Cancel this purchase order?">{% csrf_token %}<button class="btn btn-danger">Cancel</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head">Line items</div>
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Unit cost</th><th class="num">Line total</th></tr></thead>
+        <tbody>
+          {% for i in items %}
+          <tr>
+            <td>{{ i.product.name }}<br><span class="muted">{{ i.product.sku }}</span></td>
+            <td class="num">{{ i.quantity|qty }}</td>
+            <td class="num">{{ i.unit_cost|currency }}</td>
+            <td class="num">{{ i.line_total|currency }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="table-empty">No items on this order.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th colspan="3" class="num">Total</th><th class="num">{{ order.total|currency }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if order.notes %}<div class="card"><div class="card-body"><strong>Notes:</strong> {{ order.notes }}</div></div>{% endif %}
+
+{% if order.status == 'received' %}
+<p class="muted">Received {{ order.received_at|date:"M j, Y H:i" }}{% if order.received_by %} by {{ order.received_by.get_full_name|default:order.received_by.username }}{% endif %}.</p>
+{% endif %}
+{% endblock %}
