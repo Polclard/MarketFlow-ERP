@@ -235,6 +235,15 @@ TRANSLATIONS = {
     "Search products by name, SKU or barcode…":
         "Пребарај производи по име, шифра или баркод…",
     "Complete sale": "Заврши продажба",
+    # POS client-side (JavaScript) strings. {qty}/{name} are filled in the browser.
+    "Add": "Додади",
+    "No matching products.": "Нема пронајдени производи.",
+    "Search failed. Try again.": "Пребарувањето не успеа. Обидете се повторно.",
+    "{name} is out of stock.": "{name} го нема на залиха.",
+    "Only {qty} of {name} in stock.": "Само {qty} од {name} на залиха.",
+    "Only {qty} in stock.": "Само {qty} на залиха.",
+    "Add at least one product before completing the sale.":
+        "Додадете барем еден производ пред да ја завршите продажбата.",
     "Every completed and voided transaction.":
         "Секоја завршена и поништена трансакција.",
     "Open POS": "Отвори каса",
@@ -285,6 +294,8 @@ TRANSLATIONS = {
     "Overview": "Преглед",
     "Top products": "Најпродавани производи",
     "Profit": "Профит",
+    "Inventory report": "Извештај за залиха",
+    "Profit report": "Извештај за профит",
     "Reports & analytics": "Извештаи и аналитика",
     "Understand how your store is performing.":
         "Разберете како работи вашата продавница.",
@@ -381,6 +392,8 @@ TRANSLATIONS = {
     "active": "активен",
     "category": "категорија",
     "categories": "категории",
+    "unit": "единица",
+    "role": "улога",
     "Internal stock-keeping unit. Must be unique.":
         "Внатрешна шифра на артикл. Мора да биде уникатна.",
     "Determines which parts of the system this employee can access.":
@@ -439,6 +452,29 @@ TRANSLATIONS = {
     "Please enter a valid payment amount.":
         "Внесете важечки износ за плаќање.",
     "Payment recorded.": "Плаќањето е евидентирано.",
+
+    # -- Sale / payment validation errors (shown to the cashier) ----------
+    "Cannot complete a sale with an empty cart.":
+        "Не може да се заврши продажба со празна кошничка.",
+    "Discount cannot be negative.": "Попустот не може да биде негативен.",
+    "Amount tendered cannot be negative.": "Дадениот износ не може да биде негативен.",
+    "Malformed cart line.": "Неисправна ставка во кошничката.",
+    "Quantities must be greater than zero.":
+        "Количините мора да бидат поголеми од нула.",
+    "Product %(id)s is unavailable.": "Производот %(id)s е недостапен.",
+    "Not enough stock for %(name)s: have %(have)s, requested %(qty)s.":
+        "Нема доволно залиха за %(name)s: имате %(have)s, побарано %(qty)s.",
+    "Discount cannot exceed the sale total.":
+        "Попустот не може да го надмине вкупниот износ на продажбата.",
+    "Amount tendered (%(tendered)s) is less than the total due (%(total)s).":
+        "Дадениот износ (%(tendered)s) е помал од вкупниот за плаќање (%(total)s).",
+    "This sale has already been voided.": "Оваа продажба е веќе поништена.",
+    "Payment amount must be greater than zero.":
+        "Износот за плаќање мора да биде поголем од нула.",
+    "Cannot record a payment against a voided sale.":
+        "Не може да се евидентира плаќање за поништена продажба.",
+    "Payment exceeds the outstanding balance (%(balance)s).":
+        "Плаќањето го надминува преостанатото салдо (%(balance)s).",
     "Customer created.": "Клиентот е создаден.",
     "Customer updated.": "Клиентот е ажуриран.",
 }

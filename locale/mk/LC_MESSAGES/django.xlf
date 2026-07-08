@@ -59,1340 +59,1436 @@
         <target state="translated">Извршител</target>
       </trans-unit>
       <trans-unit id="mf15" xml:space="preserve">
+        <source>Add</source>
+        <target state="translated">Додади</target>
+      </trans-unit>
+      <trans-unit id="mf16" xml:space="preserve">
         <source>Add at least one item before ordering.</source>
         <target state="translated">Додадете барем една ставка пред нарачување.</target>
       </trans-unit>
-      <trans-unit id="mf16" xml:space="preserve">
+      <trans-unit id="mf17" xml:space="preserve">
+        <source>Add at least one product before completing the sale.</source>
+        <target state="translated">Додадете барем еден производ пред да ја завршите продажбата.</target>
+      </trans-unit>
+      <trans-unit id="mf18" xml:space="preserve">
         <source>Add category</source>
         <target state="translated">Додади категорија</target>
       </trans-unit>
-      <trans-unit id="mf17" xml:space="preserve">
+      <trans-unit id="mf19" xml:space="preserve">
         <source>Add customer</source>
         <target state="translated">Додади клиент</target>
       </trans-unit>
-      <trans-unit id="mf18" xml:space="preserve">
+      <trans-unit id="mf20" xml:space="preserve">
         <source>Add employee</source>
         <target state="translated">Додади вработен</target>
       </trans-unit>
-      <trans-unit id="mf19" xml:space="preserve">
+      <trans-unit id="mf21" xml:space="preserve">
         <source>Add product</source>
         <target state="translated">Додади производ</target>
       </trans-unit>
-      <trans-unit id="mf20" xml:space="preserve">
+      <trans-unit id="mf22" xml:space="preserve">
         <source>Add supplier</source>
         <target state="translated">Додади добавувач</target>
       </trans-unit>
-      <trans-unit id="mf21" xml:space="preserve">
+      <trans-unit id="mf23" xml:space="preserve">
         <source>Address</source>
         <target state="translated">Адреса</target>
       </trans-unit>
-      <trans-unit id="mf22" xml:space="preserve">
+      <trans-unit id="mf24" xml:space="preserve">
         <source>Adjust stock</source>
         <target state="translated">Прилагоди залиха</target>
       </trans-unit>
-      <trans-unit id="mf23" xml:space="preserve">
+      <trans-unit id="mf25" xml:space="preserve">
         <source>Adjustment</source>
         <target state="translated">Прилагодување</target>
       </trans-unit>
-      <trans-unit id="mf24" xml:space="preserve">
+      <trans-unit id="mf26" xml:space="preserve">
         <source>After</source>
         <target state="translated">Потоа</target>
       </trans-unit>
-      <trans-unit id="mf25" xml:space="preserve">
+      <trans-unit id="mf27" xml:space="preserve">
         <source>All actions</source>
         <target state="translated">Сите дејства</target>
       </trans-unit>
-      <trans-unit id="mf26" xml:space="preserve">
+      <trans-unit id="mf28" xml:space="preserve">
         <source>All categories</source>
         <target state="translated">Сите категории</target>
       </trans-unit>
-      <trans-unit id="mf27" xml:space="preserve">
+      <trans-unit id="mf29" xml:space="preserve">
         <source>All products are well stocked. 🎉</source>
         <target state="translated">Сите производи имаат доволна залиха. 🎉</target>
       </trans-unit>
-      <trans-unit id="mf28" xml:space="preserve">
+      <trans-unit id="mf30" xml:space="preserve">
         <source>All statuses</source>
         <target state="translated">Сите статуси</target>
       </trans-unit>
-      <trans-unit id="mf29" xml:space="preserve">
+      <trans-unit id="mf31" xml:space="preserve">
         <source>Amount</source>
         <target state="translated">Износ</target>
       </trans-unit>
-      <trans-unit id="mf30" xml:space="preserve">
+      <trans-unit id="mf32" xml:space="preserve">
         <source>Amount tendered</source>
         <target state="translated">Даден износ</target>
       </trans-unit>
-      <trans-unit id="mf31" xml:space="preserve">
+      <trans-unit id="mf33" xml:space="preserve">
+        <source>Amount tendered (%(tendered)s) is less than the total due (%(total)s).</source>
+        <target state="translated">Дадениот износ (%(tendered)s) е помал од вкупниот за плаќање (%(total)s).</target>
+      </trans-unit>
+      <trans-unit id="mf34" xml:space="preserve">
+        <source>Amount tendered cannot be negative.</source>
+        <target state="translated">Дадениот износ не може да биде негативен.</target>
+      </trans-unit>
+      <trans-unit id="mf35" xml:space="preserve">
         <source>Apply</source>
         <target state="translated">Примени</target>
       </trans-unit>
-      <trans-unit id="mf32" xml:space="preserve">
+      <trans-unit id="mf36" xml:space="preserve">
         <source>At cost</source>
         <target state="translated">По набавна цена</target>
       </trans-unit>
-      <trans-unit id="mf33" xml:space="preserve">
+      <trans-unit id="mf37" xml:space="preserve">
         <source>At current cost price</source>
         <target state="translated">По тековна набавна цена</target>
       </trans-unit>
-      <trans-unit id="mf34" xml:space="preserve">
+      <trans-unit id="mf38" xml:space="preserve">
         <source>Audit Log</source>
         <target state="translated">Дневник на активности</target>
       </trans-unit>
-      <trans-unit id="mf35" xml:space="preserve">
+      <trans-unit id="mf39" xml:space="preserve">
         <source>Audit log</source>
         <target state="translated">Дневник на активности</target>
       </trans-unit>
-      <trans-unit id="mf36" xml:space="preserve">
+      <trans-unit id="mf40" xml:space="preserve">
         <source>Average sale</source>
         <target state="translated">Просечна продажба</target>
       </trans-unit>
-      <trans-unit id="mf37" xml:space="preserve">
+      <trans-unit id="mf41" xml:space="preserve">
         <source>Back to dashboard</source>
         <target state="translated">Назад кон контролната табла</target>
       </trans-unit>
-      <trans-unit id="mf38" xml:space="preserve">
+      <trans-unit id="mf42" xml:space="preserve">
         <source>Back to sale</source>
         <target state="translated">Назад кон продажба</target>
       </trans-unit>
-      <trans-unit id="mf39" xml:space="preserve">
+      <trans-unit id="mf43" xml:space="preserve">
         <source>Back to sign in</source>
         <target state="translated">Назад кон најава</target>
       </trans-unit>
-      <trans-unit id="mf40" xml:space="preserve">
+      <trans-unit id="mf44" xml:space="preserve">
         <source>Balance</source>
         <target state="translated">Салдо</target>
       </trans-unit>
-      <trans-unit id="mf41" xml:space="preserve">
+      <trans-unit id="mf45" xml:space="preserve">
         <source>Balance due</source>
         <target state="translated">Салдо за плаќање</target>
       </trans-unit>
-      <trans-unit id="mf42" xml:space="preserve">
+      <trans-unit id="mf46" xml:space="preserve">
         <source>Barcode</source>
         <target state="translated">Баркод</target>
       </trans-unit>
-      <trans-unit id="mf43" xml:space="preserve">
+      <trans-unit id="mf47" xml:space="preserve">
         <source>Best sellers by revenue</source>
         <target state="translated">Најпродавани според приход</target>
       </trans-unit>
-      <trans-unit id="mf44" xml:space="preserve">
+      <trans-unit id="mf48" xml:space="preserve">
         <source>Billed to</source>
         <target state="translated">Фактурирано на</target>
       </trans-unit>
-      <trans-unit id="mf45" xml:space="preserve">
+      <trans-unit id="mf49" xml:space="preserve">
         <source>By</source>
         <target state="translated">Од</target>
       </trans-unit>
-      <trans-unit id="mf46" xml:space="preserve">
+      <trans-unit id="mf50" xml:space="preserve">
         <source>By payment method</source>
         <target state="translated">Според начин на плаќање</target>
       </trans-unit>
-      <trans-unit id="mf47" xml:space="preserve">
+      <trans-unit id="mf51" xml:space="preserve">
         <source>Cancel</source>
         <target state="translated">Откажи</target>
       </trans-unit>
-      <trans-unit id="mf48" xml:space="preserve">
+      <trans-unit id="mf52" xml:space="preserve">
         <source>Cancel this purchase order?</source>
         <target state="translated">Да се откаже оваа порачка за набавка?</target>
       </trans-unit>
-      <trans-unit id="mf49" xml:space="preserve">
+      <trans-unit id="mf53" xml:space="preserve">
         <source>Cancelled</source>
         <target state="translated">Откажано</target>
       </trans-unit>
-      <trans-unit id="mf50" xml:space="preserve">
+      <trans-unit id="mf54" xml:space="preserve">
+        <source>Cannot complete a sale with an empty cart.</source>
+        <target state="translated">Не може да се заврши продажба со празна кошничка.</target>
+      </trans-unit>
+      <trans-unit id="mf55" xml:space="preserve">
+        <source>Cannot record a payment against a voided sale.</source>
+        <target state="translated">Не може да се евидентира плаќање за поништена продажба.</target>
+      </trans-unit>
+      <trans-unit id="mf56" xml:space="preserve">
         <source>Card</source>
         <target state="translated">Картичка</target>
       </trans-unit>
-      <trans-unit id="mf51" xml:space="preserve">
+      <trans-unit id="mf57" xml:space="preserve">
         <source>Cart is empty. Add products to begin.</source>
         <target state="translated">Кошничката е празна. Додадете производи за да започнете.</target>
       </trans-unit>
-      <trans-unit id="mf52" xml:space="preserve">
+      <trans-unit id="mf58" xml:space="preserve">
         <source>Cash</source>
         <target state="translated">Готовина</target>
       </trans-unit>
-      <trans-unit id="mf53" xml:space="preserve">
+      <trans-unit id="mf59" xml:space="preserve">
         <source>Cashier</source>
         <target state="translated">Касиер</target>
       </trans-unit>
-      <trans-unit id="mf54" xml:space="preserve">
+      <trans-unit id="mf60" xml:space="preserve">
         <source>Categories</source>
         <target state="translated">Категории</target>
       </trans-unit>
-      <trans-unit id="mf55" xml:space="preserve">
+      <trans-unit id="mf61" xml:space="preserve">
         <source>Category</source>
         <target state="translated">Категорија</target>
       </trans-unit>
-      <trans-unit id="mf56" xml:space="preserve">
+      <trans-unit id="mf62" xml:space="preserve">
         <source>Category created.</source>
         <target state="translated">Категоријата е создадена.</target>
       </trans-unit>
-      <trans-unit id="mf57" xml:space="preserve">
+      <trans-unit id="mf63" xml:space="preserve">
         <source>Category updated.</source>
         <target state="translated">Категоријата е ажурирана.</target>
       </trans-unit>
-      <trans-unit id="mf58" xml:space="preserve">
+      <trans-unit id="mf64" xml:space="preserve">
         <source>Change</source>
         <target state="translated">Промена</target>
       </trans-unit>
-      <trans-unit id="mf59" xml:space="preserve">
+      <trans-unit id="mf65" xml:space="preserve">
         <source>Change due</source>
         <target state="translated">Кусур за враќање</target>
       </trans-unit>
-      <trans-unit id="mf60" xml:space="preserve">
+      <trans-unit id="mf66" xml:space="preserve">
         <source>Change given</source>
         <target state="translated">Вратен кусур</target>
       </trans-unit>
-      <trans-unit id="mf61" xml:space="preserve">
+      <trans-unit id="mf67" xml:space="preserve">
         <source>Change password</source>
         <target state="translated">Промени лозинка</target>
       </trans-unit>
-      <trans-unit id="mf62" xml:space="preserve">
+      <trans-unit id="mf68" xml:space="preserve">
         <source>Complete sale</source>
         <target state="translated">Заврши продажба</target>
       </trans-unit>
-      <trans-unit id="mf63" xml:space="preserve">
+      <trans-unit id="mf69" xml:space="preserve">
         <source>Completed</source>
         <target state="translated">Завршено</target>
       </trans-unit>
-      <trans-unit id="mf64" xml:space="preserve">
+      <trans-unit id="mf70" xml:space="preserve">
         <source>Contact</source>
         <target state="translated">Контакт</target>
       </trans-unit>
-      <trans-unit id="mf65" xml:space="preserve">
+      <trans-unit id="mf71" xml:space="preserve">
         <source>Contact details</source>
         <target state="translated">Контакт податоци</target>
       </trans-unit>
-      <trans-unit id="mf66" xml:space="preserve">
+      <trans-unit id="mf72" xml:space="preserve">
         <source>Cost of goods</source>
         <target state="translated">Набавна вредност</target>
       </trans-unit>
-      <trans-unit id="mf67" xml:space="preserve">
+      <trans-unit id="mf73" xml:space="preserve">
         <source>Cost price</source>
         <target state="translated">Набавна цена</target>
       </trans-unit>
-      <trans-unit id="mf68" xml:space="preserve">
+      <trans-unit id="mf74" xml:space="preserve">
         <source>Counted quantity on hand</source>
         <target state="translated">Изброена количина на залиха</target>
       </trans-unit>
-      <trans-unit id="mf69" xml:space="preserve">
+      <trans-unit id="mf75" xml:space="preserve">
         <source>Create</source>
         <target state="translated">Создавање</target>
       </trans-unit>
-      <trans-unit id="mf70" xml:space="preserve">
+      <trans-unit id="mf76" xml:space="preserve">
         <source>Created</source>
         <target state="translated">Создадено</target>
       </trans-unit>
-      <trans-unit id="mf71" xml:space="preserve">
+      <trans-unit id="mf77" xml:space="preserve">
         <source>Current sale</source>
         <target state="translated">Тековна продажба</target>
       </trans-unit>
-      <trans-unit id="mf72" xml:space="preserve">
+      <trans-unit id="mf78" xml:space="preserve">
         <source>Current stock position.</source>
         <target state="translated">Тековна состојба на залиха.</target>
       </trans-unit>
-      <trans-unit id="mf73" xml:space="preserve">
+      <trans-unit id="mf79" xml:space="preserve">
         <source>Customer</source>
         <target state="translated">Клиент</target>
       </trans-unit>
-      <trans-unit id="mf74" xml:space="preserve">
+      <trans-unit id="mf80" xml:space="preserve">
         <source>Customer created.</source>
         <target state="translated">Клиентот е создаден.</target>
       </trans-unit>
-      <trans-unit id="mf75" xml:space="preserve">
+      <trans-unit id="mf81" xml:space="preserve">
         <source>Customer updated.</source>
         <target state="translated">Клиентот е ажуриран.</target>
       </trans-unit>
-      <trans-unit id="mf76" xml:space="preserve">
+      <trans-unit id="mf82" xml:space="preserve">
         <source>Customers</source>
         <target state="translated">Клиенти</target>
       </trans-unit>
-      <trans-unit id="mf77" xml:space="preserve">
+      <trans-unit id="mf83" xml:space="preserve">
         <source>Daily revenue</source>
         <target state="translated">Дневен приход</target>
       </trans-unit>
-      <trans-unit id="mf78" xml:space="preserve">
+      <trans-unit id="mf84" xml:space="preserve">
         <source>Dashboard</source>
         <target state="translated">Контролна табла</target>
       </trans-unit>
-      <trans-unit id="mf79" xml:space="preserve">
+      <trans-unit id="mf85" xml:space="preserve">
         <source>Date</source>
         <target state="translated">Датум</target>
       </trans-unit>
-      <trans-unit id="mf80" xml:space="preserve">
+      <trans-unit id="mf86" xml:space="preserve">
         <source>Date joined</source>
         <target state="translated">Датум на приклучување</target>
       </trans-unit>
-      <trans-unit id="mf81" xml:space="preserve">
+      <trans-unit id="mf87" xml:space="preserve">
         <source>Deactivate</source>
         <target state="translated">Деактивирај</target>
       </trans-unit>
-      <trans-unit id="mf82" xml:space="preserve">
+      <trans-unit id="mf88" xml:space="preserve">
         <source>Deactivate this product?</source>
         <target state="translated">Да се деактивира овој производ?</target>
       </trans-unit>
-      <trans-unit id="mf83" xml:space="preserve">
+      <trans-unit id="mf89" xml:space="preserve">
         <source>Delete</source>
         <target state="translated">Бришење</target>
       </trans-unit>
-      <trans-unit id="mf84" xml:space="preserve">
+      <trans-unit id="mf90" xml:space="preserve">
         <source>Detail</source>
         <target state="translated">Детал</target>
       </trans-unit>
-      <trans-unit id="mf85" xml:space="preserve">
+      <trans-unit id="mf91" xml:space="preserve">
         <source>Details</source>
         <target state="translated">Детали</target>
       </trans-unit>
-      <trans-unit id="mf86" xml:space="preserve">
+      <trans-unit id="mf92" xml:space="preserve">
         <source>Determines which parts of the system this employee can access.</source>
         <target state="translated">Одредува кои делови од системот може да ги користи овој вработен.</target>
       </trans-unit>
-      <trans-unit id="mf87" xml:space="preserve">
+      <trans-unit id="mf93" xml:space="preserve">
         <source>Discount</source>
         <target state="translated">Попуст</target>
       </trans-unit>
-      <trans-unit id="mf88" xml:space="preserve">
+      <trans-unit id="mf94" xml:space="preserve">
+        <source>Discount cannot be negative.</source>
+        <target state="translated">Попустот не може да биде негативен.</target>
+      </trans-unit>
+      <trans-unit id="mf95" xml:space="preserve">
+        <source>Discount cannot exceed the sale total.</source>
+        <target state="translated">Попустот не може да го надмине вкупниот износ на продажбата.</target>
+      </trans-unit>
+      <trans-unit id="mf96" xml:space="preserve">
         <source>Discounts given</source>
         <target state="translated">Дадени попусти</target>
       </trans-unit>
-      <trans-unit id="mf89" xml:space="preserve">
+      <trans-unit id="mf97" xml:space="preserve">
         <source>Draft</source>
         <target state="translated">Нацрт</target>
       </trans-unit>
-      <trans-unit id="mf90" xml:space="preserve">
+      <trans-unit id="mf98" xml:space="preserve">
         <source>Each</source>
         <target state="translated">Парче</target>
       </trans-unit>
-      <trans-unit id="mf91" xml:space="preserve">
+      <trans-unit id="mf99" xml:space="preserve">
         <source>Edit</source>
         <target state="translated">Измени</target>
       </trans-unit>
-      <trans-unit id="mf92" xml:space="preserve">
+      <trans-unit id="mf100" xml:space="preserve">
         <source>Edit %(n)s</source>
         <target state="translated">Измени %(n)s</target>
       </trans-unit>
-      <trans-unit id="mf93" xml:space="preserve">
+      <trans-unit id="mf101" xml:space="preserve">
         <source>Edit %(u)s</source>
         <target state="translated">Измени %(u)s</target>
       </trans-unit>
-      <trans-unit id="mf94" xml:space="preserve">
+      <trans-unit id="mf102" xml:space="preserve">
         <source>Edit category</source>
         <target state="translated">Измени категорија</target>
       </trans-unit>
-      <trans-unit id="mf95" xml:space="preserve">
+      <trans-unit id="mf103" xml:space="preserve">
         <source>Email</source>
         <target state="translated">Е-пошта</target>
       </trans-unit>
-      <trans-unit id="mf96" xml:space="preserve">
+      <trans-unit id="mf104" xml:space="preserve">
         <source>Employee</source>
         <target state="translated">Вработен</target>
       </trans-unit>
-      <trans-unit id="mf97" xml:space="preserve">
+      <trans-unit id="mf105" xml:space="preserve">
         <source>Employees</source>
         <target state="translated">Вработени</target>
       </trans-unit>
-      <trans-unit id="mf98" xml:space="preserve">
+      <trans-unit id="mf106" xml:space="preserve">
         <source>English</source>
         <target state="translated">Англиски</target>
       </trans-unit>
-      <trans-unit id="mf99" xml:space="preserve">
+      <trans-unit id="mf107" xml:space="preserve">
         <source>Estimated gross margin</source>
         <target state="translated">Проценета бруто маржа</target>
       </trans-unit>
-      <trans-unit id="mf100" xml:space="preserve">
+      <trans-unit id="mf108" xml:space="preserve">
         <source>Every completed and voided transaction.</source>
         <target state="translated">Секоја завршена и поништена трансакција.</target>
       </trans-unit>
-      <trans-unit id="mf101" xml:space="preserve">
+      <trans-unit id="mf109" xml:space="preserve">
         <source>Everything is well stocked. 🎉</source>
         <target state="translated">Сè има доволна залиха. 🎉</target>
       </trans-unit>
-      <trans-unit id="mf102" xml:space="preserve">
+      <trans-unit id="mf110" xml:space="preserve">
         <source>Excl. tax</source>
         <target state="translated">Без данок</target>
       </trans-unit>
-      <trans-unit id="mf103" xml:space="preserve">
+      <trans-unit id="mf111" xml:space="preserve">
         <source>Failed login</source>
         <target state="translated">Неуспешна најава</target>
       </trans-unit>
-      <trans-unit id="mf104" xml:space="preserve">
+      <trans-unit id="mf112" xml:space="preserve">
         <source>Filter</source>
         <target state="translated">Филтрирај</target>
       </trans-unit>
-      <trans-unit id="mf105" xml:space="preserve">
+      <trans-unit id="mf113" xml:space="preserve">
         <source>From</source>
         <target state="translated">Од</target>
       </trans-unit>
-      <trans-unit id="mf106" xml:space="preserve">
+      <trans-unit id="mf114" xml:space="preserve">
         <source>Gram</source>
         <target state="translated">Грам</target>
       </trans-unit>
-      <trans-unit id="mf107" xml:space="preserve">
+      <trans-unit id="mf115" xml:space="preserve">
         <source>Gross profit</source>
         <target state="translated">Бруто профит</target>
       </trans-unit>
-      <trans-unit id="mf108" xml:space="preserve">
+      <trans-unit id="mf116" xml:space="preserve">
         <source>Gross profit is estimated as net revenue (excluding tax) minus the current cost price of the items sold. Tax collected in this period: %(tax)s.</source>
         <target state="translated">Бруто профитот е проценет како нето приход (без данок) минус тековната набавна цена на продадените производи. Наплатен данок во овој период: %(tax)s.</target>
       </trans-unit>
-      <trans-unit id="mf109" xml:space="preserve">
+      <trans-unit id="mf117" xml:space="preserve">
         <source>IP</source>
         <target state="translated">IP</target>
       </trans-unit>
-      <trans-unit id="mf110" xml:space="preserve">
+      <trans-unit id="mf118" xml:space="preserve">
         <source>In stock</source>
         <target state="translated">На залиха</target>
       </trans-unit>
-      <trans-unit id="mf111" xml:space="preserve">
+      <trans-unit id="mf119" xml:space="preserve">
         <source>Inactive</source>
         <target state="translated">Неактивен</target>
       </trans-unit>
-      <trans-unit id="mf112" xml:space="preserve">
+      <trans-unit id="mf120" xml:space="preserve">
         <source>Internal stock-keeping unit. Must be unique.</source>
         <target state="translated">Внатрешна шифра на артикл. Мора да биде уникатна.</target>
       </trans-unit>
-      <trans-unit id="mf113" xml:space="preserve">
+      <trans-unit id="mf121" xml:space="preserve">
         <source>Inventory</source>
         <target state="translated">Залиха</target>
       </trans-unit>
-      <trans-unit id="mf114" xml:space="preserve">
+      <trans-unit id="mf122" xml:space="preserve">
+        <source>Inventory report</source>
+        <target state="translated">Извештај за залиха</target>
+      </trans-unit>
+      <trans-unit id="mf123" xml:space="preserve">
         <source>Inventory valuation</source>
         <target state="translated">Вреднување на залиха</target>
       </trans-unit>
-      <trans-unit id="mf115" xml:space="preserve">
+      <trans-unit id="mf124" xml:space="preserve">
         <source>Invoice</source>
         <target state="translated">Фактура</target>
       </trans-unit>
-      <trans-unit id="mf116" xml:space="preserve">
+      <trans-unit id="mf125" xml:space="preserve">
         <source>Invoices</source>
         <target state="translated">Фактури</target>
       </trans-unit>
-      <trans-unit id="mf117" xml:space="preserve">
+      <trans-unit id="mf126" xml:space="preserve">
         <source>Issued</source>
         <target state="translated">Издадено</target>
       </trans-unit>
-      <trans-unit id="mf118" xml:space="preserve">
+      <trans-unit id="mf127" xml:space="preserve">
         <source>Issued %(issued)s</source>
         <target state="translated">Издадено %(issued)s</target>
       </trans-unit>
-      <trans-unit id="mf119" xml:space="preserve">
+      <trans-unit id="mf128" xml:space="preserve">
         <source>Items</source>
         <target state="translated">Ставки</target>
       </trans-unit>
-      <trans-unit id="mf120" xml:space="preserve">
+      <trans-unit id="mf129" xml:space="preserve">
         <source>Kilogram</source>
         <target state="translated">Килограм</target>
       </trans-unit>
-      <trans-unit id="mf121" xml:space="preserve">
+      <trans-unit id="mf130" xml:space="preserve">
         <source>Last login</source>
         <target state="translated">Последна најава</target>
       </trans-unit>
-      <trans-unit id="mf122" xml:space="preserve">
+      <trans-unit id="mf131" xml:space="preserve">
         <source>Line items</source>
         <target state="translated">Ставки</target>
       </trans-unit>
-      <trans-unit id="mf123" xml:space="preserve">
+      <trans-unit id="mf132" xml:space="preserve">
         <source>Line total</source>
         <target state="translated">Вкупно за ставка</target>
       </trans-unit>
-      <trans-unit id="mf124" xml:space="preserve">
+      <trans-unit id="mf133" xml:space="preserve">
         <source>Liter</source>
         <target state="translated">Литар</target>
       </trans-unit>
-      <trans-unit id="mf125" xml:space="preserve">
+      <trans-unit id="mf134" xml:space="preserve">
         <source>Log out</source>
         <target state="translated">Одјава</target>
       </trans-unit>
-      <trans-unit id="mf126" xml:space="preserve">
+      <trans-unit id="mf135" xml:space="preserve">
         <source>Login</source>
         <target state="translated">Најава</target>
       </trans-unit>
-      <trans-unit id="mf127" xml:space="preserve">
+      <trans-unit id="mf136" xml:space="preserve">
         <source>Logout</source>
         <target state="translated">Одјава</target>
       </trans-unit>
-      <trans-unit id="mf128" xml:space="preserve">
+      <trans-unit id="mf137" xml:space="preserve">
         <source>Low</source>
         <target state="translated">Ниска</target>
       </trans-unit>
-      <trans-unit id="mf129" xml:space="preserve">
+      <trans-unit id="mf138" xml:space="preserve">
         <source>Low &amp; out of stock</source>
         <target state="translated">Ниска и без залиха</target>
       </trans-unit>
-      <trans-unit id="mf130" xml:space="preserve">
+      <trans-unit id="mf139" xml:space="preserve">
         <source>Low stock alerts</source>
         <target state="translated">Известувања за ниска залиха</target>
       </trans-unit>
-      <trans-unit id="mf131" xml:space="preserve">
+      <trans-unit id="mf140" xml:space="preserve">
         <source>Low stock only</source>
         <target state="translated">Само ниска залиха</target>
       </trans-unit>
-      <trans-unit id="mf132" xml:space="preserve">
+      <trans-unit id="mf141" xml:space="preserve">
         <source>Macedonian</source>
         <target state="translated">Македонски</target>
       </trans-unit>
-      <trans-unit id="mf133" xml:space="preserve">
+      <trans-unit id="mf142" xml:space="preserve">
+        <source>Malformed cart line.</source>
+        <target state="translated">Неисправна ставка во кошничката.</target>
+      </trans-unit>
+      <trans-unit id="mf143" xml:space="preserve">
         <source>Manage staff accounts and their roles.</source>
         <target state="translated">Управувајте со сметките на вработените и нивните улоги.</target>
       </trans-unit>
-      <trans-unit id="mf134" xml:space="preserve">
+      <trans-unit id="mf144" xml:space="preserve">
         <source>Manage your contact details and password.</source>
         <target state="translated">Управувајте со вашите контакт податоци и лозинка.</target>
       </trans-unit>
-      <trans-unit id="mf135" xml:space="preserve">
+      <trans-unit id="mf145" xml:space="preserve">
         <source>Margin</source>
         <target state="translated">Маржа</target>
       </trans-unit>
-      <trans-unit id="mf136" xml:space="preserve">
+      <trans-unit id="mf146" xml:space="preserve">
         <source>Mark ordered</source>
         <target state="translated">Означи како нарачано</target>
       </trans-unit>
-      <trans-unit id="mf137" xml:space="preserve">
+      <trans-unit id="mf147" xml:space="preserve">
         <source>Method</source>
         <target state="translated">Начин</target>
       </trans-unit>
-      <trans-unit id="mf138" xml:space="preserve">
+      <trans-unit id="mf148" xml:space="preserve">
         <source>Milliliter</source>
         <target state="translated">Милилитар</target>
       </trans-unit>
-      <trans-unit id="mf139" xml:space="preserve">
+      <trans-unit id="mf149" xml:space="preserve">
         <source>Mobile / wallet</source>
         <target state="translated">Мобилен / паричник</target>
       </trans-unit>
-      <trans-unit id="mf140" xml:space="preserve">
+      <trans-unit id="mf150" xml:space="preserve">
         <source>My profile</source>
         <target state="translated">Мој профил</target>
       </trans-unit>
-      <trans-unit id="mf141" xml:space="preserve">
+      <trans-unit id="mf151" xml:space="preserve">
         <source>Name</source>
         <target state="translated">Име</target>
       </trans-unit>
-      <trans-unit id="mf142" xml:space="preserve">
+      <trans-unit id="mf152" xml:space="preserve">
         <source>Net revenue</source>
         <target state="translated">Нето приход</target>
       </trans-unit>
-      <trans-unit id="mf143" xml:space="preserve">
+      <trans-unit id="mf153" xml:space="preserve">
         <source>New</source>
         <target state="translated">Ново</target>
       </trans-unit>
-      <trans-unit id="mf144" xml:space="preserve">
+      <trans-unit id="mf154" xml:space="preserve">
         <source>New category</source>
         <target state="translated">Нова категорија</target>
       </trans-unit>
-      <trans-unit id="mf145" xml:space="preserve">
+      <trans-unit id="mf155" xml:space="preserve">
         <source>New order</source>
         <target state="translated">Нова порачка</target>
       </trans-unit>
-      <trans-unit id="mf146" xml:space="preserve">
+      <trans-unit id="mf156" xml:space="preserve">
         <source>New purchase order</source>
         <target state="translated">Нова порачка за набавка</target>
       </trans-unit>
-      <trans-unit id="mf147" xml:space="preserve">
+      <trans-unit id="mf157" xml:space="preserve">
         <source>New sale</source>
         <target state="translated">Нова продажба</target>
       </trans-unit>
-      <trans-unit id="mf148" xml:space="preserve">
+      <trans-unit id="mf158" xml:space="preserve">
         <source>No audit entries.</source>
         <target state="translated">Нема записи во дневникот.</target>
       </trans-unit>
-      <trans-unit id="mf149" xml:space="preserve">
+      <trans-unit id="mf159" xml:space="preserve">
         <source>No categories yet.</source>
         <target state="translated">Сè уште нема категории.</target>
       </trans-unit>
-      <trans-unit id="mf150" xml:space="preserve">
+      <trans-unit id="mf160" xml:space="preserve">
         <source>No change — counted quantity matched stock.</source>
         <target state="translated">Нема промена — изброената количина се совпаѓа со залихата.</target>
       </trans-unit>
-      <trans-unit id="mf151" xml:space="preserve">
+      <trans-unit id="mf161" xml:space="preserve">
         <source>No customers yet.</source>
         <target state="translated">Сè уште нема клиенти.</target>
       </trans-unit>
-      <trans-unit id="mf152" xml:space="preserve">
+      <trans-unit id="mf162" xml:space="preserve">
         <source>No data.</source>
         <target state="translated">Нема податоци.</target>
       </trans-unit>
-      <trans-unit id="mf153" xml:space="preserve">
+      <trans-unit id="mf163" xml:space="preserve">
         <source>No invoices found.</source>
         <target state="translated">Не се пронајдени фактури.</target>
       </trans-unit>
-      <trans-unit id="mf154" xml:space="preserve">
+      <trans-unit id="mf164" xml:space="preserve">
         <source>No items on this order.</source>
         <target state="translated">Нема ставки во оваа порачка.</target>
       </trans-unit>
-      <trans-unit id="mf155" xml:space="preserve">
+      <trans-unit id="mf165" xml:space="preserve">
+        <source>No matching products.</source>
+        <target state="translated">Нема пронајдени производи.</target>
+      </trans-unit>
+      <trans-unit id="mf166" xml:space="preserve">
         <source>No movements yet.</source>
         <target state="translated">Сè уште нема движења.</target>
       </trans-unit>
-      <trans-unit id="mf156" xml:space="preserve">
+      <trans-unit id="mf167" xml:space="preserve">
         <source>No payments recorded.</source>
         <target state="translated">Нема евидентирани плаќања.</target>
       </trans-unit>
-      <trans-unit id="mf157" xml:space="preserve">
+      <trans-unit id="mf168" xml:space="preserve">
         <source>No products found.</source>
         <target state="translated">Не се пронајдени производи.</target>
       </trans-unit>
-      <trans-unit id="mf158" xml:space="preserve">
+      <trans-unit id="mf169" xml:space="preserve">
         <source>No products.</source>
         <target state="translated">Нема производи.</target>
       </trans-unit>
-      <trans-unit id="mf159" xml:space="preserve">
+      <trans-unit id="mf170" xml:space="preserve">
         <source>No purchase orders yet.</source>
         <target state="translated">Сè уште нема порачки за набавка.</target>
       </trans-unit>
-      <trans-unit id="mf160" xml:space="preserve">
+      <trans-unit id="mf171" xml:space="preserve">
         <source>No purchases yet.</source>
         <target state="translated">Сè уште нема купувања.</target>
       </trans-unit>
-      <trans-unit id="mf161" xml:space="preserve">
+      <trans-unit id="mf172" xml:space="preserve">
         <source>No sales found.</source>
         <target state="translated">Не се пронајдени продажби.</target>
       </trans-unit>
-      <trans-unit id="mf162" xml:space="preserve">
+      <trans-unit id="mf173" xml:space="preserve">
         <source>No sales in this period.</source>
         <target state="translated">Нема продажби во овој период.</target>
       </trans-unit>
-      <trans-unit id="mf163" xml:space="preserve">
+      <trans-unit id="mf174" xml:space="preserve">
         <source>No sales yet.</source>
         <target state="translated">Сè уште нема продажби.</target>
       </trans-unit>
-      <trans-unit id="mf164" xml:space="preserve">
+      <trans-unit id="mf175" xml:space="preserve">
         <source>No suppliers yet.</source>
         <target state="translated">Сè уште нема добавувачи.</target>
       </trans-unit>
-      <trans-unit id="mf165" xml:space="preserve">
+      <trans-unit id="mf176" xml:space="preserve">
         <source>No users found.</source>
         <target state="translated">Не се пронајдени корисници.</target>
       </trans-unit>
-      <trans-unit id="mf166" xml:space="preserve">
+      <trans-unit id="mf177" xml:space="preserve">
+        <source>Not enough stock for %(name)s: have %(have)s, requested %(qty)s.</source>
+        <target state="translated">Нема доволно залиха за %(name)s: имате %(have)s, побарано %(qty)s.</target>
+      </trans-unit>
+      <trans-unit id="mf178" xml:space="preserve">
         <source>Not found</source>
         <target state="translated">Не е пронајдено</target>
       </trans-unit>
-      <trans-unit id="mf167" xml:space="preserve">
+      <trans-unit id="mf179" xml:space="preserve">
         <source>Notes:</source>
         <target state="translated">Белешки:</target>
       </trans-unit>
-      <trans-unit id="mf168" xml:space="preserve">
+      <trans-unit id="mf180" xml:space="preserve">
         <source>Only draft orders can be marked as ordered.</source>
         <target state="translated">Само нацрт-порачки може да се означат како нарачани.</target>
       </trans-unit>
-      <trans-unit id="mf169" xml:space="preserve">
+      <trans-unit id="mf181" xml:space="preserve">
         <source>Only draft purchase orders can be edited.</source>
         <target state="translated">Само нацрт-порачки може да се менуваат.</target>
       </trans-unit>
-      <trans-unit id="mf170" xml:space="preserve">
+      <trans-unit id="mf182" xml:space="preserve">
+        <source>Only {qty} in stock.</source>
+        <target state="translated">Само {qty} на залиха.</target>
+      </trans-unit>
+      <trans-unit id="mf183" xml:space="preserve">
+        <source>Only {qty} of {name} in stock.</source>
+        <target state="translated">Само {qty} од {name} на залиха.</target>
+      </trans-unit>
+      <trans-unit id="mf184" xml:space="preserve">
         <source>Open POS</source>
         <target state="translated">Отвори каса</target>
       </trans-unit>
-      <trans-unit id="mf171" xml:space="preserve">
+      <trans-unit id="mf185" xml:space="preserve">
         <source>Open the Point of Sale.</source>
         <target state="translated">Отвори ја касата.</target>
       </trans-unit>
-      <trans-unit id="mf172" xml:space="preserve">
+      <trans-unit id="mf186" xml:space="preserve">
         <source>Order date</source>
         <target state="translated">Датум на порачка</target>
       </trans-unit>
-      <trans-unit id="mf173" xml:space="preserve">
+      <trans-unit id="mf187" xml:space="preserve">
         <source>Order details</source>
         <target state="translated">Детали за порачка</target>
       </trans-unit>
-      <trans-unit id="mf174" xml:space="preserve">
+      <trans-unit id="mf188" xml:space="preserve">
         <source>Order stock from your suppliers.</source>
         <target state="translated">Нарачајте стока од вашите добавувачи.</target>
       </trans-unit>
-      <trans-unit id="mf175" xml:space="preserve">
+      <trans-unit id="mf189" xml:space="preserve">
         <source>Ordered</source>
         <target state="translated">Нарачано</target>
       </trans-unit>
-      <trans-unit id="mf176" xml:space="preserve">
+      <trans-unit id="mf190" xml:space="preserve">
         <source>Organise your product catalogue.</source>
         <target state="translated">Организирајте го вашиот каталог на производи.</target>
       </trans-unit>
-      <trans-unit id="mf177" xml:space="preserve">
+      <trans-unit id="mf191" xml:space="preserve">
         <source>Out of stock</source>
         <target state="translated">Нема на залиха</target>
       </trans-unit>
-      <trans-unit id="mf178" xml:space="preserve">
+      <trans-unit id="mf192" xml:space="preserve">
         <source>Outstanding invoices</source>
         <target state="translated">Неплатени фактури</target>
       </trans-unit>
-      <trans-unit id="mf179" xml:space="preserve">
+      <trans-unit id="mf193" xml:space="preserve">
         <source>Overview</source>
         <target state="translated">Преглед</target>
       </trans-unit>
-      <trans-unit id="mf180" xml:space="preserve">
+      <trans-unit id="mf194" xml:space="preserve">
         <source>Owner / Administrator</source>
         <target state="translated">Сопственик / Администратор</target>
       </trans-unit>
-      <trans-unit id="mf181" xml:space="preserve">
+      <trans-unit id="mf195" xml:space="preserve">
         <source>PO</source>
         <target state="translated">ПН</target>
       </trans-unit>
-      <trans-unit id="mf182" xml:space="preserve">
+      <trans-unit id="mf196" xml:space="preserve">
         <source>Pack</source>
         <target state="translated">Пакување</target>
       </trans-unit>
-      <trans-unit id="mf183" xml:space="preserve">
+      <trans-unit id="mf197" xml:space="preserve">
         <source>Paid</source>
         <target state="translated">Платено</target>
       </trans-unit>
-      <trans-unit id="mf184" xml:space="preserve">
+      <trans-unit id="mf198" xml:space="preserve">
         <source>Paid (%(method)s)</source>
         <target state="translated">Платено (%(method)s)</target>
       </trans-unit>
-      <trans-unit id="mf185" xml:space="preserve">
+      <trans-unit id="mf199" xml:space="preserve">
         <source>Partially paid</source>
         <target state="translated">Делумно платено</target>
       </trans-unit>
-      <trans-unit id="mf186" xml:space="preserve">
+      <trans-unit id="mf200" xml:space="preserve">
         <source>Payment</source>
         <target state="translated">Плаќање</target>
       </trans-unit>
-      <trans-unit id="mf187" xml:space="preserve">
+      <trans-unit id="mf201" xml:space="preserve">
+        <source>Payment amount must be greater than zero.</source>
+        <target state="translated">Износот за плаќање мора да биде поголем од нула.</target>
+      </trans-unit>
+      <trans-unit id="mf202" xml:space="preserve">
         <source>Payment due (credit sales)</source>
         <target state="translated">Рок за плаќање (продажба на кредит)</target>
       </trans-unit>
-      <trans-unit id="mf188" xml:space="preserve">
+      <trans-unit id="mf203" xml:space="preserve">
+        <source>Payment exceeds the outstanding balance (%(balance)s).</source>
+        <target state="translated">Плаќањето го надминува преостанатото салдо (%(balance)s).</target>
+      </trans-unit>
+      <trans-unit id="mf204" xml:space="preserve">
         <source>Payment recorded</source>
         <target state="translated">Евидентирано плаќање</target>
       </trans-unit>
-      <trans-unit id="mf189" xml:space="preserve">
+      <trans-unit id="mf205" xml:space="preserve">
         <source>Payment recorded.</source>
         <target state="translated">Плаќањето е евидентирано.</target>
       </trans-unit>
-      <trans-unit id="mf190" xml:space="preserve">
+      <trans-unit id="mf206" xml:space="preserve">
         <source>Payments</source>
         <target state="translated">Плаќања</target>
       </trans-unit>
-      <trans-unit id="mf191" xml:space="preserve">
+      <trans-unit id="mf207" xml:space="preserve">
         <source>Phone</source>
         <target state="translated">Телефон</target>
       </trans-unit>
-      <trans-unit id="mf192" xml:space="preserve">
+      <trans-unit id="mf208" xml:space="preserve">
         <source>Please correct the payment details and retry.</source>
         <target state="translated">Исправете ги деталите за плаќање и обидете се повторно.</target>
       </trans-unit>
-      <trans-unit id="mf193" xml:space="preserve">
+      <trans-unit id="mf209" xml:space="preserve">
         <source>Please enter a valid payment amount.</source>
         <target state="translated">Внесете важечки износ за плаќање.</target>
       </trans-unit>
-      <trans-unit id="mf194" xml:space="preserve">
+      <trans-unit id="mf210" xml:space="preserve">
         <source>Point of Sale</source>
         <target state="translated">Каса (POS)</target>
       </trans-unit>
-      <trans-unit id="mf195" xml:space="preserve">
+      <trans-unit id="mf211" xml:space="preserve">
         <source>Potential margin</source>
         <target state="translated">Потенцијална маржа</target>
       </trans-unit>
-      <trans-unit id="mf196" xml:space="preserve">
+      <trans-unit id="mf212" xml:space="preserve">
         <source>Price</source>
         <target state="translated">Цена</target>
       </trans-unit>
-      <trans-unit id="mf197" xml:space="preserve">
+      <trans-unit id="mf213" xml:space="preserve">
         <source>Product</source>
         <target state="translated">Производ</target>
       </trans-unit>
-      <trans-unit id="mf198" xml:space="preserve">
+      <trans-unit id="mf214" xml:space="preserve">
+        <source>Product %(id)s is unavailable.</source>
+        <target state="translated">Производот %(id)s е недостапен.</target>
+      </trans-unit>
+      <trans-unit id="mf215" xml:space="preserve">
         <source>Product “%(n)s” %(s)s.</source>
         <target state="translated">Производот „%(n)s“ е %(s)s.</target>
       </trans-unit>
-      <trans-unit id="mf199" xml:space="preserve">
+      <trans-unit id="mf216" xml:space="preserve">
         <source>Product “%(n)s” created.</source>
         <target state="translated">Производот „%(n)s“ е создаден.</target>
       </trans-unit>
-      <trans-unit id="mf200" xml:space="preserve">
+      <trans-unit id="mf217" xml:space="preserve">
         <source>Product “%(n)s” updated.</source>
         <target state="translated">Производот „%(n)s“ е ажуриран.</target>
       </trans-unit>
-      <trans-unit id="mf201" xml:space="preserve">
+      <trans-unit id="mf218" xml:space="preserve">
         <source>Products</source>
         <target state="translated">Производи</target>
       </trans-unit>
-      <trans-unit id="mf202" xml:space="preserve">
+      <trans-unit id="mf219" xml:space="preserve">
         <source>Profit</source>
         <target state="translated">Профит</target>
       </trans-unit>
-      <trans-unit id="mf203" xml:space="preserve">
+      <trans-unit id="mf220" xml:space="preserve">
+        <source>Profit report</source>
+        <target state="translated">Извештај за профит</target>
+      </trans-unit>
+      <trans-unit id="mf221" xml:space="preserve">
         <source>Purchase Orders</source>
         <target state="translated">Порачки за набавка</target>
       </trans-unit>
-      <trans-unit id="mf204" xml:space="preserve">
+      <trans-unit id="mf222" xml:space="preserve">
         <source>Purchase order</source>
         <target state="translated">Порачка за набавка</target>
       </trans-unit>
-      <trans-unit id="mf205" xml:space="preserve">
+      <trans-unit id="mf223" xml:space="preserve">
         <source>Purchase order %(n)s cancelled.</source>
         <target state="translated">Порачката за набавка %(n)s е откажана.</target>
       </trans-unit>
-      <trans-unit id="mf206" xml:space="preserve">
+      <trans-unit id="mf224" xml:space="preserve">
         <source>Purchase order %(n)s created.</source>
         <target state="translated">Порачката за набавка %(n)s е создадена.</target>
       </trans-unit>
-      <trans-unit id="mf207" xml:space="preserve">
+      <trans-unit id="mf225" xml:space="preserve">
         <source>Purchase order %(n)s marked as ordered.</source>
         <target state="translated">Порачката за набавка %(n)s е означена како нарачана.</target>
       </trans-unit>
-      <trans-unit id="mf208" xml:space="preserve">
+      <trans-unit id="mf226" xml:space="preserve">
         <source>Purchase order %(n)s received into stock.</source>
         <target state="translated">Порачката за набавка %(n)s е примена во залиха.</target>
       </trans-unit>
-      <trans-unit id="mf209" xml:space="preserve">
+      <trans-unit id="mf227" xml:space="preserve">
         <source>Purchase order %(n)s updated.</source>
         <target state="translated">Порачката за набавка %(n)s е ажурирана.</target>
       </trans-unit>
-      <trans-unit id="mf210" xml:space="preserve">
+      <trans-unit id="mf228" xml:space="preserve">
         <source>Purchase order received</source>
         <target state="translated">Примена порачка за набавка</target>
       </trans-unit>
-      <trans-unit id="mf211" xml:space="preserve">
+      <trans-unit id="mf229" xml:space="preserve">
         <source>Purchase orders</source>
         <target state="translated">Порачки за набавка</target>
       </trans-unit>
-      <trans-unit id="mf212" xml:space="preserve">
+      <trans-unit id="mf230" xml:space="preserve">
         <source>Qty</source>
         <target state="translated">Кол.</target>
       </trans-unit>
-      <trans-unit id="mf213" xml:space="preserve">
+      <trans-unit id="mf231" xml:space="preserve">
+        <source>Quantities must be greater than zero.</source>
+        <target state="translated">Количините мора да бидат поголеми од нула.</target>
+      </trans-unit>
+      <trans-unit id="mf232" xml:space="preserve">
         <source>Quantity</source>
         <target state="translated">Количина</target>
       </trans-unit>
-      <trans-unit id="mf214" xml:space="preserve">
+      <trans-unit id="mf233" xml:space="preserve">
         <source>Reason for voiding this sale</source>
         <target state="translated">Причина за поништување на оваа продажба</target>
       </trans-unit>
-      <trans-unit id="mf215" xml:space="preserve">
+      <trans-unit id="mf234" xml:space="preserve">
         <source>Receipt</source>
         <target state="translated">Сметка</target>
       </trans-unit>
-      <trans-unit id="mf216" xml:space="preserve">
+      <trans-unit id="mf235" xml:space="preserve">
         <source>Receipt %(n)s</source>
         <target state="translated">Сметка %(n)s</target>
       </trans-unit>
-      <trans-unit id="mf217" xml:space="preserve">
+      <trans-unit id="mf236" xml:space="preserve">
         <source>Receipts and outstanding balances.</source>
         <target state="translated">Сметки и неплатени салда.</target>
       </trans-unit>
-      <trans-unit id="mf218" xml:space="preserve">
+      <trans-unit id="mf237" xml:space="preserve">
         <source>Receive all items into stock? This updates inventory.</source>
         <target state="translated">Да се примат сите ставки во залиха? Ова ја ажурира залихата.</target>
       </trans-unit>
-      <trans-unit id="mf219" xml:space="preserve">
+      <trans-unit id="mf238" xml:space="preserve">
         <source>Receive into stock</source>
         <target state="translated">Прими во залиха</target>
       </trans-unit>
-      <trans-unit id="mf220" xml:space="preserve">
+      <trans-unit id="mf239" xml:space="preserve">
         <source>Received</source>
         <target state="translated">Примено</target>
       </trans-unit>
-      <trans-unit id="mf221" xml:space="preserve">
+      <trans-unit id="mf240" xml:space="preserve">
         <source>Received %(date)s by %(who)s.</source>
         <target state="translated">Примено %(date)s од %(who)s.</target>
       </trans-unit>
-      <trans-unit id="mf222" xml:space="preserve">
+      <trans-unit id="mf241" xml:space="preserve">
         <source>Recent purchase orders</source>
         <target state="translated">Неодамнешни порачки за набавка</target>
       </trans-unit>
-      <trans-unit id="mf223" xml:space="preserve">
+      <trans-unit id="mf242" xml:space="preserve">
         <source>Recent purchases</source>
         <target state="translated">Неодамнешни купувања</target>
       </trans-unit>
-      <trans-unit id="mf224" xml:space="preserve">
+      <trans-unit id="mf243" xml:space="preserve">
         <source>Recent sales</source>
         <target state="translated">Неодамнешни продажби</target>
       </trans-unit>
-      <trans-unit id="mf225" xml:space="preserve">
+      <trans-unit id="mf244" xml:space="preserve">
         <source>Recent stock movements</source>
         <target state="translated">Неодамнешни движења на залиха</target>
       </trans-unit>
-      <trans-unit id="mf226" xml:space="preserve">
+      <trans-unit id="mf245" xml:space="preserve">
         <source>Record payment</source>
         <target state="translated">Евидентирај плаќање</target>
       </trans-unit>
-      <trans-unit id="mf227" xml:space="preserve">
+      <trans-unit id="mf246" xml:space="preserve">
         <source>Ref</source>
         <target state="translated">Реф.</target>
       </trans-unit>
-      <trans-unit id="mf228" xml:space="preserve">
+      <trans-unit id="mf247" xml:space="preserve">
         <source>Regulars and account customers.</source>
         <target state="translated">Редовни клиенти и клиенти на кредит.</target>
       </trans-unit>
-      <trans-unit id="mf229" xml:space="preserve">
+      <trans-unit id="mf248" xml:space="preserve">
         <source>Remove</source>
         <target state="translated">Отстрани</target>
       </trans-unit>
-      <trans-unit id="mf230" xml:space="preserve">
+      <trans-unit id="mf249" xml:space="preserve">
         <source>Reorder at</source>
         <target state="translated">Нарачај на</target>
       </trans-unit>
-      <trans-unit id="mf231" xml:space="preserve">
+      <trans-unit id="mf250" xml:space="preserve">
         <source>Reorder level</source>
         <target state="translated">Праг за нарачка</target>
       </trans-unit>
-      <trans-unit id="mf232" xml:space="preserve">
+      <trans-unit id="mf251" xml:space="preserve">
         <source>Reports</source>
         <target state="translated">Извештаи</target>
       </trans-unit>
-      <trans-unit id="mf233" xml:space="preserve">
+      <trans-unit id="mf252" xml:space="preserve">
         <source>Reports &amp; analytics</source>
         <target state="translated">Извештаи и аналитика</target>
       </trans-unit>
-      <trans-unit id="mf234" xml:space="preserve">
+      <trans-unit id="mf253" xml:space="preserve">
         <source>Retail value</source>
         <target state="translated">Малопродажна вредност</target>
       </trans-unit>
-      <trans-unit id="mf235" xml:space="preserve">
+      <trans-unit id="mf254" xml:space="preserve">
         <source>Revenue</source>
         <target state="translated">Приход</target>
       </trans-unit>
-      <trans-unit id="mf236" xml:space="preserve">
+      <trans-unit id="mf255" xml:space="preserve">
         <source>Revenue over time &amp; payment mix</source>
         <target state="translated">Приход низ време и структура на плаќања</target>
       </trans-unit>
-      <trans-unit id="mf237" xml:space="preserve">
+      <trans-unit id="mf256" xml:space="preserve">
         <source>Revenue this month</source>
         <target state="translated">Приход овој месец</target>
       </trans-unit>
-      <trans-unit id="mf238" xml:space="preserve">
+      <trans-unit id="mf257" xml:space="preserve">
         <source>Role</source>
         <target state="translated">Улога</target>
       </trans-unit>
-      <trans-unit id="mf239" xml:space="preserve">
+      <trans-unit id="mf258" xml:space="preserve">
         <source>SKU</source>
         <target state="translated">Шифра</target>
       </trans-unit>
-      <trans-unit id="mf240" xml:space="preserve">
+      <trans-unit id="mf259" xml:space="preserve">
         <source>Sale</source>
         <target state="translated">Продажба</target>
       </trans-unit>
-      <trans-unit id="mf241" xml:space="preserve">
+      <trans-unit id="mf260" xml:space="preserve">
         <source>Sale %(n)s completed.</source>
         <target state="translated">Продажбата %(n)s е завршена.</target>
       </trans-unit>
-      <trans-unit id="mf242" xml:space="preserve">
+      <trans-unit id="mf261" xml:space="preserve">
         <source>Sale %(n)s voided and stock restored.</source>
         <target state="translated">Продажбата %(n)s е поништена и залихата е вратена.</target>
       </trans-unit>
-      <trans-unit id="mf243" xml:space="preserve">
+      <trans-unit id="mf262" xml:space="preserve">
         <source>Sale completed</source>
         <target state="translated">Завршена продажба</target>
       </trans-unit>
-      <trans-unit id="mf244" xml:space="preserve">
+      <trans-unit id="mf263" xml:space="preserve">
         <source>Sale price</source>
         <target state="translated">Продажна цена</target>
       </trans-unit>
-      <trans-unit id="mf245" xml:space="preserve">
+      <trans-unit id="mf264" xml:space="preserve">
         <source>Sale voided</source>
         <target state="translated">Поништена продажба</target>
       </trans-unit>
-      <trans-unit id="mf246" xml:space="preserve">
+      <trans-unit id="mf265" xml:space="preserve">
         <source>Sales</source>
         <target state="translated">Продажби</target>
       </trans-unit>
-      <trans-unit id="mf247" xml:space="preserve">
+      <trans-unit id="mf266" xml:space="preserve">
         <source>Sales receipt</source>
         <target state="translated">Сметка за продажба</target>
       </trans-unit>
-      <trans-unit id="mf248" xml:space="preserve">
+      <trans-unit id="mf267" xml:space="preserve">
         <source>Sales report</source>
         <target state="translated">Извештај за продажби</target>
       </trans-unit>
-      <trans-unit id="mf249" xml:space="preserve">
+      <trans-unit id="mf268" xml:space="preserve">
         <source>Sales today</source>
         <target state="translated">Продажби денес</target>
       </trans-unit>
-      <trans-unit id="mf250" xml:space="preserve">
+      <trans-unit id="mf269" xml:space="preserve">
         <source>Save</source>
         <target state="translated">Зачувај</target>
       </trans-unit>
-      <trans-unit id="mf251" xml:space="preserve">
+      <trans-unit id="mf270" xml:space="preserve">
         <source>Save adjustment</source>
         <target state="translated">Зачувај прилагодување</target>
       </trans-unit>
-      <trans-unit id="mf252" xml:space="preserve">
+      <trans-unit id="mf271" xml:space="preserve">
         <source>Save changes</source>
         <target state="translated">Зачувај промени</target>
       </trans-unit>
-      <trans-unit id="mf253" xml:space="preserve">
+      <trans-unit id="mf272" xml:space="preserve">
         <source>Save order</source>
         <target state="translated">Зачувај порачка</target>
       </trans-unit>
-      <trans-unit id="mf254" xml:space="preserve">
+      <trans-unit id="mf273" xml:space="preserve">
         <source>Save product</source>
         <target state="translated">Зачувај производ</target>
       </trans-unit>
-      <trans-unit id="mf255" xml:space="preserve">
+      <trans-unit id="mf274" xml:space="preserve">
         <source>Search</source>
         <target state="translated">Пребарај</target>
       </trans-unit>
-      <trans-unit id="mf256" xml:space="preserve">
+      <trans-unit id="mf275" xml:space="preserve">
         <source>Search a product or scan a barcode to start a sale.</source>
         <target state="translated">Пребарајте производ или скенирајте баркод за да започнете продажба.</target>
       </trans-unit>
-      <trans-unit id="mf257" xml:space="preserve">
+      <trans-unit id="mf276" xml:space="preserve">
         <source>Search customers…</source>
         <target state="translated">Пребарај клиенти…</target>
       </trans-unit>
-      <trans-unit id="mf258" xml:space="preserve">
+      <trans-unit id="mf277" xml:space="preserve">
+        <source>Search failed. Try again.</source>
+        <target state="translated">Пребарувањето не успеа. Обидете се повторно.</target>
+      </trans-unit>
+      <trans-unit id="mf278" xml:space="preserve">
         <source>Search invoice # or name…</source>
         <target state="translated">Пребарај бр. на фактура или име…</target>
       </trans-unit>
-      <trans-unit id="mf259" xml:space="preserve">
+      <trans-unit id="mf279" xml:space="preserve">
         <source>Search name, SKU, barcode…</source>
         <target state="translated">Пребарај по име, шифра, баркод…</target>
       </trans-unit>
-      <trans-unit id="mf260" xml:space="preserve">
+      <trans-unit id="mf280" xml:space="preserve">
         <source>Search products by name, SKU or barcode…</source>
         <target state="translated">Пребарај производи по име, шифра или баркод…</target>
       </trans-unit>
-      <trans-unit id="mf261" xml:space="preserve">
+      <trans-unit id="mf281" xml:space="preserve">
         <source>Search sale # or customer…</source>
         <target state="translated">Пребарај бр. на продажба или клиент…</target>
       </trans-unit>
-      <trans-unit id="mf262" xml:space="preserve">
+      <trans-unit id="mf282" xml:space="preserve">
         <source>Search suppliers…</source>
         <target state="translated">Пребарај добавувачи…</target>
       </trans-unit>
-      <trans-unit id="mf263" xml:space="preserve">
+      <trans-unit id="mf283" xml:space="preserve">
         <source>Search users…</source>
         <target state="translated">Пребарај корисници…</target>
       </trans-unit>
-      <trans-unit id="mf264" xml:space="preserve">
+      <trans-unit id="mf284" xml:space="preserve">
         <source>Server error</source>
         <target state="translated">Грешка на серверот</target>
       </trans-unit>
-      <trans-unit id="mf265" xml:space="preserve">
+      <trans-unit id="mf285" xml:space="preserve">
         <source>Share</source>
         <target state="translated">Удел</target>
       </trans-unit>
-      <trans-unit id="mf266" xml:space="preserve">
+      <trans-unit id="mf286" xml:space="preserve">
         <source>Sign in</source>
         <target state="translated">Најави се</target>
       </trans-unit>
-      <trans-unit id="mf267" xml:space="preserve">
+      <trans-unit id="mf287" xml:space="preserve">
         <source>Sign in to %(STORE_NAME)s</source>
         <target state="translated">Најавете се на %(STORE_NAME)s</target>
       </trans-unit>
-      <trans-unit id="mf268" xml:space="preserve">
+      <trans-unit id="mf288" xml:space="preserve">
         <source>Since the 1st</source>
         <target state="translated">Од 1-ви</target>
       </trans-unit>
-      <trans-unit id="mf269" xml:space="preserve">
+      <trans-unit id="mf289" xml:space="preserve">
         <source>Something went wrong on our end. Please try again.</source>
         <target state="translated">Нешто тргна наопаку кај нас. Обидете се повторно.</target>
       </trans-unit>
-      <trans-unit id="mf270" xml:space="preserve">
+      <trans-unit id="mf290" xml:space="preserve">
         <source>Spare rows are ignored if left blank. Products can be added once — edit quantities to combine.</source>
         <target state="translated">Празните редови се игнорираат. Секој производ се додава еднаш — изменете ги количините за да ги комбинирате.</target>
       </trans-unit>
-      <trans-unit id="mf271" xml:space="preserve">
+      <trans-unit id="mf291" xml:space="preserve">
         <source>Status</source>
         <target state="translated">Статус</target>
       </trans-unit>
-      <trans-unit id="mf272" xml:space="preserve">
+      <trans-unit id="mf292" xml:space="preserve">
         <source>Stock</source>
         <target state="translated">Залиха</target>
       </trans-unit>
-      <trans-unit id="mf273" xml:space="preserve">
+      <trans-unit id="mf293" xml:space="preserve">
         <source>Stock adjustment</source>
         <target state="translated">Прилагодување на залиха</target>
       </trans-unit>
-      <trans-unit id="mf274" xml:space="preserve">
+      <trans-unit id="mf294" xml:space="preserve">
         <source>Stock clerk</source>
         <target state="translated">Магационер</target>
       </trans-unit>
-      <trans-unit id="mf275" xml:space="preserve">
+      <trans-unit id="mf295" xml:space="preserve">
         <source>Stock for “%(n)s” set to %(q)s.</source>
         <target state="translated">Залихата за „%(n)s“ е поставена на %(q)s.</target>
       </trans-unit>
-      <trans-unit id="mf276" xml:space="preserve">
+      <trans-unit id="mf296" xml:space="preserve">
         <source>Stock in</source>
         <target state="translated">Влез на залиха</target>
       </trans-unit>
-      <trans-unit id="mf277" xml:space="preserve">
+      <trans-unit id="mf297" xml:space="preserve">
         <source>Stock out</source>
         <target state="translated">Излез на залиха</target>
       </trans-unit>
-      <trans-unit id="mf278" xml:space="preserve">
+      <trans-unit id="mf298" xml:space="preserve">
         <source>Stock value</source>
         <target state="translated">Вредност на залиха</target>
       </trans-unit>
-      <trans-unit id="mf279" xml:space="preserve">
+      <trans-unit id="mf299" xml:space="preserve">
         <source>Stock value &amp; low stock</source>
         <target state="translated">Вредност на залиха и ниска залиха</target>
       </trans-unit>
-      <trans-unit id="mf280" xml:space="preserve">
+      <trans-unit id="mf300" xml:space="preserve">
         <source>Stock value (cost)</source>
         <target state="translated">Вредност на залиха (набавна)</target>
       </trans-unit>
-      <trans-unit id="mf281" xml:space="preserve">
+      <trans-unit id="mf301" xml:space="preserve">
         <source>Stock value by category</source>
         <target state="translated">Вредност на залиха по категорија</target>
       </trans-unit>
-      <trans-unit id="mf282" xml:space="preserve">
+      <trans-unit id="mf302" xml:space="preserve">
         <source>Store credit (pay later)</source>
         <target state="translated">Кредит во продавница (подоцнежно плаќање)</target>
       </trans-unit>
-      <trans-unit id="mf283" xml:space="preserve">
+      <trans-unit id="mf303" xml:space="preserve">
         <source>Store manager</source>
         <target state="translated">Менаџер на продавница</target>
       </trans-unit>
-      <trans-unit id="mf284" xml:space="preserve">
+      <trans-unit id="mf304" xml:space="preserve">
         <source>Subtotal</source>
         <target state="translated">Меѓузбир</target>
       </trans-unit>
-      <trans-unit id="mf285" xml:space="preserve">
+      <trans-unit id="mf305" xml:space="preserve">
         <source>Summary</source>
         <target state="translated">Преглед</target>
       </trans-unit>
-      <trans-unit id="mf286" xml:space="preserve">
+      <trans-unit id="mf306" xml:space="preserve">
         <source>Supplier</source>
         <target state="translated">Добавувач</target>
       </trans-unit>
-      <trans-unit id="mf287" xml:space="preserve">
+      <trans-unit id="mf307" xml:space="preserve">
         <source>Supplier created.</source>
         <target state="translated">Добавувачот е создаден.</target>
       </trans-unit>
-      <trans-unit id="mf288" xml:space="preserve">
+      <trans-unit id="mf308" xml:space="preserve">
         <source>Supplier updated.</source>
         <target state="translated">Добавувачот е ажуриран.</target>
       </trans-unit>
-      <trans-unit id="mf289" xml:space="preserve">
+      <trans-unit id="mf309" xml:space="preserve">
         <source>Suppliers</source>
         <target state="translated">Добавувачи</target>
       </trans-unit>
-      <trans-unit id="mf290" xml:space="preserve">
+      <trans-unit id="mf310" xml:space="preserve">
         <source>Tamper-evident record of security &amp; business events.</source>
         <target state="translated">Заштитен запис на безбедносни и деловни настани.</target>
       </trans-unit>
-      <trans-unit id="mf291" xml:space="preserve">
+      <trans-unit id="mf311" xml:space="preserve">
         <source>Target</source>
         <target state="translated">Цел</target>
       </trans-unit>
-      <trans-unit id="mf292" xml:space="preserve">
+      <trans-unit id="mf312" xml:space="preserve">
         <source>Tax</source>
         <target state="translated">Данок</target>
       </trans-unit>
-      <trans-unit id="mf293" xml:space="preserve">
+      <trans-unit id="mf313" xml:space="preserve">
         <source>Tax ID</source>
         <target state="translated">Даночен број</target>
       </trans-unit>
-      <trans-unit id="mf294" xml:space="preserve">
+      <trans-unit id="mf314" xml:space="preserve">
         <source>Tax collected</source>
         <target state="translated">Наплатен данок</target>
       </trans-unit>
-      <trans-unit id="mf295" xml:space="preserve">
+      <trans-unit id="mf315" xml:space="preserve">
         <source>Thank you for shopping with us!</source>
         <target state="translated">Ви благодариме за купувањето!</target>
       </trans-unit>
-      <trans-unit id="mf296" xml:space="preserve">
+      <trans-unit id="mf316" xml:space="preserve">
         <source>The cart data was invalid. Please try again.</source>
         <target state="translated">Податоците за кошничката се неважечки. Обидете се повторно.</target>
       </trans-unit>
-      <trans-unit id="mf297" xml:space="preserve">
+      <trans-unit id="mf317" xml:space="preserve">
         <source>The page you’re looking for doesn’t exist.</source>
         <target state="translated">Страницата што ја барате не постои.</target>
       </trans-unit>
-      <trans-unit id="mf298" xml:space="preserve">
+      <trans-unit id="mf318" xml:space="preserve">
+        <source>This sale has already been voided.</source>
+        <target state="translated">Оваа продажба е веќе поништена.</target>
+      </trans-unit>
+      <trans-unit id="mf319" xml:space="preserve">
         <source>This sale was voided %(date)s by %(who)s. Reason: %(reason)s</source>
         <target state="translated">Оваа продажба беше поништена %(date)s од %(who)s. Причина: %(reason)s</target>
       </trans-unit>
-      <trans-unit id="mf299" xml:space="preserve">
+      <trans-unit id="mf320" xml:space="preserve">
         <source>To</source>
         <target state="translated">До</target>
       </trans-unit>
-      <trans-unit id="mf300" xml:space="preserve">
+      <trans-unit id="mf321" xml:space="preserve">
         <source>Toggle menu</source>
         <target state="translated">Мени</target>
       </trans-unit>
-      <trans-unit id="mf301" xml:space="preserve">
+      <trans-unit id="mf322" xml:space="preserve">
         <source>Too many failed sign-in attempts. For your security this account has been temporarily locked. Please try again later or contact your administrator.</source>
         <target state="translated">Премногу неуспешни обиди за најава. За ваша безбедност оваа сметка е привремено заклучена. Обидете се повторно подоцна или контактирајте го администраторот.</target>
       </trans-unit>
-      <trans-unit id="mf302" xml:space="preserve">
+      <trans-unit id="mf323" xml:space="preserve">
         <source>Top products</source>
         <target state="translated">Најпродавани производи</target>
       </trans-unit>
-      <trans-unit id="mf303" xml:space="preserve">
+      <trans-unit id="mf324" xml:space="preserve">
         <source>Top products this week</source>
         <target state="translated">Најпродавани производи оваа недела</target>
       </trans-unit>
-      <trans-unit id="mf304" xml:space="preserve">
+      <trans-unit id="mf325" xml:space="preserve">
         <source>Total</source>
         <target state="translated">Вкупно</target>
       </trans-unit>
-      <trans-unit id="mf305" xml:space="preserve">
+      <trans-unit id="mf326" xml:space="preserve">
         <source>Type</source>
         <target state="translated">Тип</target>
       </trans-unit>
-      <trans-unit id="mf306" xml:space="preserve">
+      <trans-unit id="mf327" xml:space="preserve">
         <source>Uncategorised</source>
         <target state="translated">Без категорија</target>
       </trans-unit>
-      <trans-unit id="mf307" xml:space="preserve">
+      <trans-unit id="mf328" xml:space="preserve">
         <source>Understand how your store is performing.</source>
         <target state="translated">Разберете како работи вашата продавница.</target>
       </trans-unit>
-      <trans-unit id="mf308" xml:space="preserve">
+      <trans-unit id="mf329" xml:space="preserve">
         <source>Unit</source>
         <target state="translated">Единица</target>
       </trans-unit>
-      <trans-unit id="mf309" xml:space="preserve">
+      <trans-unit id="mf330" xml:space="preserve">
         <source>Unit cost</source>
         <target state="translated">Единечна цена</target>
       </trans-unit>
-      <trans-unit id="mf310" xml:space="preserve">
+      <trans-unit id="mf331" xml:space="preserve">
         <source>Unit price</source>
         <target state="translated">Единечна цена</target>
       </trans-unit>
-      <trans-unit id="mf311" xml:space="preserve">
+      <trans-unit id="mf332" xml:space="preserve">
         <source>Units sold</source>
         <target state="translated">Продадени единици</target>
       </trans-unit>
-      <trans-unit id="mf312" xml:space="preserve">
+      <trans-unit id="mf333" xml:space="preserve">
         <source>Unpaid</source>
         <target state="translated">Неплатено</target>
       </trans-unit>
-      <trans-unit id="mf313" xml:space="preserve">
+      <trans-unit id="mf334" xml:space="preserve">
         <source>Update</source>
         <target state="translated">Ажурирање</target>
       </trans-unit>
-      <trans-unit id="mf314" xml:space="preserve">
+      <trans-unit id="mf335" xml:space="preserve">
         <source>Update password</source>
         <target state="translated">Ажурирај лозинка</target>
       </trans-unit>
-      <trans-unit id="mf315" xml:space="preserve">
+      <trans-unit id="mf336" xml:space="preserve">
         <source>User “%(u)s” created.</source>
         <target state="translated">Корисникот „%(u)s“ е создаден.</target>
       </trans-unit>
-      <trans-unit id="mf316" xml:space="preserve">
+      <trans-unit id="mf337" xml:space="preserve">
         <source>User “%(u)s” updated.</source>
         <target state="translated">Корисникот „%(u)s“ е ажуриран.</target>
       </trans-unit>
-      <trans-unit id="mf317" xml:space="preserve">
+      <trans-unit id="mf338" xml:space="preserve">
         <source>Username</source>
         <target state="translated">Корисничко име</target>
       </trans-unit>
-      <trans-unit id="mf318" xml:space="preserve">
+      <trans-unit id="mf339" xml:space="preserve">
         <source>Users</source>
         <target state="translated">Корисници</target>
       </trans-unit>
-      <trans-unit id="mf319" xml:space="preserve">
+      <trans-unit id="mf340" xml:space="preserve">
         <source>Value (cost)</source>
         <target state="translated">Вредност (набавна)</target>
       </trans-unit>
-      <trans-unit id="mf320" xml:space="preserve">
+      <trans-unit id="mf341" xml:space="preserve">
         <source>Vendors you buy stock from.</source>
         <target state="translated">Добавувачи од кои купувате стока.</target>
       </trans-unit>
-      <trans-unit id="mf321" xml:space="preserve">
+      <trans-unit id="mf342" xml:space="preserve">
         <source>View all</source>
         <target state="translated">Прикажи ги сите</target>
       </trans-unit>
-      <trans-unit id="mf322" xml:space="preserve">
+      <trans-unit id="mf343" xml:space="preserve">
         <source>Void sale</source>
         <target state="translated">Поништи продажба</target>
       </trans-unit>
-      <trans-unit id="mf323" xml:space="preserve">
+      <trans-unit id="mf344" xml:space="preserve">
         <source>Void this sale and restore stock?</source>
         <target state="translated">Да се поништи оваа продажба и да се врати залихата?</target>
       </trans-unit>
-      <trans-unit id="mf324" xml:space="preserve">
+      <trans-unit id="mf345" xml:space="preserve">
         <source>Voided</source>
         <target state="translated">Поништено</target>
       </trans-unit>
-      <trans-unit id="mf325" xml:space="preserve">
+      <trans-unit id="mf346" xml:space="preserve">
         <source>Voiding returns all items to stock and cannot be undone.</source>
         <target state="translated">Поништувањето ги враќа сите ставки во залиха и е неповратно.</target>
       </trans-unit>
-      <trans-unit id="mf326" xml:space="preserve">
+      <trans-unit id="mf347" xml:space="preserve">
         <source>Walk-in</source>
         <target state="translated">Готовински клиент</target>
       </trans-unit>
-      <trans-unit id="mf327" xml:space="preserve">
+      <trans-unit id="mf348" xml:space="preserve">
         <source>Walk-in customer</source>
         <target state="translated">Готовински клиент</target>
       </trans-unit>
-      <trans-unit id="mf328" xml:space="preserve">
+      <trans-unit id="mf349" xml:space="preserve">
         <source>Welcome back, %(name)s</source>
         <target state="translated">Добредојде повторно, %(name)s</target>
       </trans-unit>
-      <trans-unit id="mf329" xml:space="preserve">
+      <trans-unit id="mf350" xml:space="preserve">
         <source>When</source>
         <target state="translated">Кога</target>
       </trans-unit>
-      <trans-unit id="mf330" xml:space="preserve">
+      <trans-unit id="mf351" xml:space="preserve">
         <source>You don’t have permission to view this page.</source>
         <target state="translated">Немате дозвола да ја видите оваа страница.</target>
       </trans-unit>
-      <trans-unit id="mf331" xml:space="preserve">
+      <trans-unit id="mf352" xml:space="preserve">
         <source>Your full product catalogue and stock levels.</source>
         <target state="translated">Вашиот целосен каталог на производи и нивоа на залиха.</target>
       </trans-unit>
-      <trans-unit id="mf332" xml:space="preserve">
+      <trans-unit id="mf353" xml:space="preserve">
         <source>Your password has been changed.</source>
         <target state="translated">Вашата лозинка е променета.</target>
       </trans-unit>
-      <trans-unit id="mf333" xml:space="preserve">
+      <trans-unit id="mf354" xml:space="preserve">
         <source>Your profile has been updated.</source>
         <target state="translated">Вашиот профил е ажуриран.</target>
       </trans-unit>
-      <trans-unit id="mf334" xml:space="preserve">
+      <trans-unit id="mf355" xml:space="preserve">
         <source>activated</source>
         <target state="translated">активиран</target>
       </trans-unit>
-      <trans-unit id="mf335" xml:space="preserve">
+      <trans-unit id="mf356" xml:space="preserve">
         <source>active</source>
         <target state="translated">активен</target>
       </trans-unit>
-      <trans-unit id="mf336" xml:space="preserve">
+      <trans-unit id="mf357" xml:space="preserve">
         <source>categories</source>
         <target state="translated">категории</target>
       </trans-unit>
-      <trans-unit id="mf337" xml:space="preserve">
+      <trans-unit id="mf358" xml:space="preserve">
         <source>category</source>
         <target state="translated">категорија</target>
       </trans-unit>
-      <trans-unit id="mf338" xml:space="preserve">
+      <trans-unit id="mf359" xml:space="preserve">
         <source>deactivated</source>
         <target state="translated">деактивиран</target>
       </trans-unit>
-      <trans-unit id="mf339" xml:space="preserve">
+      <trans-unit id="mf360" xml:space="preserve">
         <source>description</source>
         <target state="translated">опис</target>
       </trans-unit>
-      <trans-unit id="mf340" xml:space="preserve">
+      <trans-unit id="mf361" xml:space="preserve">
         <source>description (Macedonian)</source>
         <target state="translated">опис (македонски)</target>
       </trans-unit>
-      <trans-unit id="mf341" xml:space="preserve">
+      <trans-unit id="mf362" xml:space="preserve">
         <source>due %(due)s</source>
         <target state="translated">рок %(due)s</target>
       </trans-unit>
-      <trans-unit id="mf342" xml:space="preserve">
+      <trans-unit id="mf363" xml:space="preserve">
         <source>e.g. stock take, damage, spoilage</source>
         <target state="translated">пр. попис, оштетување, расипување</target>
       </trans-unit>
-      <trans-unit id="mf343" xml:space="preserve">
+      <trans-unit id="mf364" xml:space="preserve">
         <source>low on stock</source>
         <target state="translated">со ниска залиха</target>
       </trans-unit>
-      <trans-unit id="mf344" xml:space="preserve">
+      <trans-unit id="mf365" xml:space="preserve">
         <source>name</source>
         <target state="translated">име</target>
       </trans-unit>
-      <trans-unit id="mf345" xml:space="preserve">
+      <trans-unit id="mf366" xml:space="preserve">
         <source>name (Macedonian)</source>
         <target state="translated">име (македонски)</target>
       </trans-unit>
-      <trans-unit id="mf346" xml:space="preserve">
+      <trans-unit id="mf367" xml:space="preserve">
+        <source>role</source>
+        <target state="translated">улога</target>
+      </trans-unit>
+      <trans-unit id="mf368" xml:space="preserve">
         <source>sales</source>
         <target state="translated">продажби</target>
       </trans-unit>
-      <trans-unit id="mf347" xml:space="preserve">
+      <trans-unit id="mf369" xml:space="preserve">
         <source>transactions</source>
         <target state="translated">трансакции</target>
       </trans-unit>
-      <trans-unit id="mf348" xml:space="preserve">
+      <trans-unit id="mf370" xml:space="preserve">
+        <source>unit</source>
+        <target state="translated">единица</target>
+      </trans-unit>
+      <trans-unit id="mf371" xml:space="preserve">
         <source>unpaid</source>
         <target state="translated">неплатени</target>
+      </trans-unit>
+      <trans-unit id="mf372" xml:space="preserve">
+        <source>{name} is out of stock.</source>
+        <target state="translated">{name} го нема на залиха.</target>
       </trans-unit>
     </body>
   </file>

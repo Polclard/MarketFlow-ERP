@@ -132,6 +132,20 @@ class SaleItem(models.Model):
     def __str__(self):
         return f"{self.quantity} × {self.product_name}"
 
+    @property
+    def display_name(self):
+        """Localized product name for display.
+
+        Prefers the live product's name in the active language (so a store
+        running in Macedonian sees Macedonian names on receipts and reports),
+        and falls back to the English snapshot captured at sale time.
+        """
+        if self.product_id:
+            name = self.product.display_name
+            if name:
+                return name
+        return self.product_name
+
 
 class Invoice(models.Model):
     class Status(models.TextChoices):

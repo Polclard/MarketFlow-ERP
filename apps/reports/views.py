@@ -10,6 +10,7 @@ from django.db.models import (
 )
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.views.generic import TemplateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
@@ -19,6 +20,21 @@ from apps.sales.models import Sale, SaleItem
 
 ZERO = Decimal("0.00")
 _money = DecimalField(max_digits=16, decimal_places=2)
+
+
+def _attach_product_names(rows):
+    """Populate ``product_name`` (localized) and ``sku`` on aggregated rows.
+
+    ``rows`` are dicts produced by ``.values("product").annotate(...)``. Names
+    follow the active language via ``Product.display_name``; if a product is
+    somehow missing we fall back to a dash so the report never breaks.
+    """
+    ids = [row["product"] for row in rows if row.get("product")]
+    products = {p.pk: p for p in Product.objects.filter(pk__in=ids)}
+    for row in rows:
+        product = products.get(row.get("product"))
+        row["product_name"] = product.display_name if product else "—"
+        row["sku"] = product.sku if product else ""
 
 
 def _parse_range(request):
@@ -114,7 +130,9 @@ class TopProductsReportView(CapabilityRequiredMixin, TemplateView):
                 sale__created_at__date__gte=start,
                 sale__created_at__date__lte=end,
             )
-            .values("product_name", "sku")
+            # Group by the live product so names follow the active language;
+            # the stored snapshot is only a fallback.
+            .values("product")
             .annotate(
                 qty=Coalesce(Sum("quantity"), Decimal("0"),
                              output_field=DecimalField(max_digits=16, decimal_places=3)),
@@ -123,6 +141,7 @@ class TopProductsReportView(CapabilityRequiredMixin, TemplateView):
             .order_by("-revenue")[:25]
         )
         items = list(items)
+        _attach_product_names(items)
         max_rev = max((row["revenue"] for row in items), default=ZERO) or Decimal("1")
         for row in items:
             row["pct"] = float(row["revenue"] / max_rev * 100)
@@ -159,16 +178,26 @@ class InventoryReportView(CapabilityRequiredMixin, TemplateView):
             valuation=valuation,
             low_stock=active.low_stock().select_related("category"),
             out_of_stock=active.filter(quantity_in_stock__lte=0).select_related("category"),
-            by_category=list(
-                active.values("category__name")
-                .annotate(
-                    count=Count("id"),
-                    stock_value=Coalesce(Sum(stock_value_expr), ZERO, output_field=_money),
-                )
-                .order_by("-stock_value")
-            ),
+            by_category=self._stock_by_category(active, stock_value_expr),
         )
         return ctx
+
+    @staticmethod
+    def _stock_by_category(active, stock_value_expr):
+        """Stock value grouped by category, with localized category names."""
+        rows = list(
+            active.values("category", "category__name", "category__name_mk")
+            .annotate(
+                count=Count("id"),
+                stock_value=Coalesce(Sum(stock_value_expr), ZERO, output_field=_money),
+            )
+            .order_by("-stock_value")
+        )
+        lang = (get_language() or "en").split("-")[0]
+        for row in rows:
+            translated = row.get(f"category__name_{lang}") if lang != "en" else ""
+            row["category_name"] = translated or row["category__name"]
+        return rows
 
 
 class ProfitReportView(CapabilityRequiredMixin, TemplateView):

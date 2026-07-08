@@ -50,8 +50,14 @@ msgstr "Активни производи"
 msgid "Actor"
 msgstr "Извршител"
 
+msgid "Add"
+msgstr "Додади"
+
 msgid "Add at least one item before ordering."
 msgstr "Додадете барем една ставка пред нарачување."
+
+msgid "Add at least one product before completing the sale."
+msgstr "Додадете барем еден производ пред да ја завршите продажбата."
 
 msgid "Add category"
 msgstr "Додади категорија"
@@ -97,6 +103,12 @@ msgstr "Износ"
 
 msgid "Amount tendered"
 msgstr "Даден износ"
+
+msgid "Amount tendered (%(tendered)s) is less than the total due (%(total)s)."
+msgstr "Дадениот износ (%(tendered)s) е помал од вкупниот за плаќање (%(total)s)."
+
+msgid "Amount tendered cannot be negative."
+msgstr "Дадениот износ не може да биде негативен."
 
 msgid "Apply"
 msgstr "Примени"
@@ -154,6 +166,12 @@ msgstr "Да се откаже оваа порачка за набавка?"
 
 msgid "Cancelled"
 msgstr "Откажано"
+
+msgid "Cannot complete a sale with an empty cart."
+msgstr "Не може да се заврши продажба со празна кошничка."
+
+msgid "Cannot record a payment against a voided sale."
+msgstr "Не може да се евидентира плаќање за поништена продажба."
 
 msgid "Card"
 msgstr "Картичка"
@@ -269,6 +287,12 @@ msgstr "Одредува кои делови од системот може да
 msgid "Discount"
 msgstr "Попуст"
 
+msgid "Discount cannot be negative."
+msgstr "Попустот не може да биде негативен."
+
+msgid "Discount cannot exceed the sale total."
+msgstr "Попустот не може да го надмине вкупниот износ на продажбата."
+
 msgid "Discounts given"
 msgstr "Дадени попусти"
 
@@ -347,6 +371,9 @@ msgstr "Внатрешна шифра на артикл. Мора да биде 
 msgid "Inventory"
 msgstr "Залиха"
 
+msgid "Inventory report"
+msgstr "Извештај за залиха"
+
 msgid "Inventory valuation"
 msgstr "Вреднување на залиха"
 
@@ -403,6 +430,9 @@ msgstr "Само ниска залиха"
 
 msgid "Macedonian"
 msgstr "Македонски"
+
+msgid "Malformed cart line."
+msgstr "Неисправна ставка во кошничката."
 
 msgid "Manage staff accounts and their roles."
 msgstr "Управувајте со сметките на вработените и нивните улоги."
@@ -470,6 +500,9 @@ msgstr "Не се пронајдени фактури."
 msgid "No items on this order."
 msgstr "Нема ставки во оваа порачка."
 
+msgid "No matching products."
+msgstr "Нема пронајдени производи."
+
 msgid "No movements yet."
 msgstr "Сè уште нема движења."
 
@@ -503,6 +536,9 @@ msgstr "Сè уште нема добавувачи."
 msgid "No users found."
 msgstr "Не се пронајдени корисници."
 
+msgid "Not enough stock for %(name)s: have %(have)s, requested %(qty)s."
+msgstr "Нема доволно залиха за %(name)s: имате %(have)s, побарано %(qty)s."
+
 msgid "Not found"
 msgstr "Не е пронајдено"
 
@@ -514,6 +550,12 @@ msgstr "Само нацрт-порачки може да се означат к�
 
 msgid "Only draft purchase orders can be edited."
 msgstr "Само нацрт-порачки може да се менуваат."
+
+msgid "Only {qty} in stock."
+msgstr "Само {qty} на залиха."
+
+msgid "Only {qty} of {name} in stock."
+msgstr "Само {qty} од {name} на залиха."
 
 msgid "Open POS"
 msgstr "Отвори каса"
@@ -566,8 +608,14 @@ msgstr "Делумно платено"
 msgid "Payment"
 msgstr "Плаќање"
 
+msgid "Payment amount must be greater than zero."
+msgstr "Износот за плаќање мора да биде поголем од нула."
+
 msgid "Payment due (credit sales)"
 msgstr "Рок за плаќање (продажба на кредит)"
+
+msgid "Payment exceeds the outstanding balance (%(balance)s)."
+msgstr "Плаќањето го надминува преостанатото салдо (%(balance)s)."
 
 msgid "Payment recorded"
 msgstr "Евидентирано плаќање"
@@ -599,6 +647,9 @@ msgstr "Цена"
 msgid "Product"
 msgstr "Производ"
 
+msgid "Product %(id)s is unavailable."
+msgstr "Производот %(id)s е недостапен."
+
 msgid "Product “%(n)s” %(s)s."
 msgstr "Производот „%(n)s“ е %(s)s."
 
@@ -613,6 +664,9 @@ msgstr "Производи"
 
 msgid "Profit"
 msgstr "Профит"
+
+msgid "Profit report"
+msgstr "Извештај за профит"
 
 msgid "Purchase Orders"
 msgstr "Порачки за набавка"
@@ -643,6 +697,9 @@ msgstr "Порачки за набавка"
 
 msgid "Qty"
 msgstr "Кол."
+
+msgid "Quantities must be greater than zero."
+msgstr "Количините мора да бидат поголеми од нула."
 
 msgid "Quantity"
 msgstr "Количина"
@@ -779,6 +836,9 @@ msgstr "Пребарајте производ или скенирајте бар
 msgid "Search customers…"
 msgstr "Пребарај клиенти…"
 
+msgid "Search failed. Try again."
+msgstr "Пребарувањето не успеа. Обидете се повторно."
+
 msgid "Search invoice # or name…"
 msgstr "Пребарај бр. на фактура или име…"
 
@@ -898,6 +958,9 @@ msgstr "Податоците за кошничката се неважечки. 
 
 msgid "The page you’re looking for doesn’t exist."
 msgstr "Страницата што ја барате не постои."
+
+msgid "This sale has already been voided."
+msgstr "Оваа продажба е веќе поништена."
 
 msgid "This sale was voided %(date)s by %(who)s. Reason: %(reason)s"
 msgstr "Оваа продажба беше поништена %(date)s од %(who)s. Причина: %(reason)s"
@@ -1043,11 +1106,20 @@ msgstr "име"
 msgid "name (Macedonian)"
 msgstr "име (македонски)"
 
+msgid "role"
+msgstr "улога"
+
 msgid "sales"
 msgstr "продажби"
 
 msgid "transactions"
 msgstr "трансакции"
 
+msgid "unit"
+msgstr "единица"
+
 msgid "unpaid"
 msgstr "неплатени"
+
+msgid "{name} is out of stock."
+msgstr "{name} го нема на залиха."
