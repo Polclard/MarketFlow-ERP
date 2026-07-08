@@ -85,6 +85,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    # LocaleMiddleware activates the user's chosen language (session/cookie).
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -108,6 +110,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
                 "apps.dashboard.context_processors.store_settings",
                 "apps.accounts.context_processors.navigation",
             ],
@@ -179,10 +182,25 @@ AXES_ENABLED = env.bool("AXES_ENABLED", default=True)
 # ---------------------------------------------------------------------------
 # Internationalization
 # ---------------------------------------------------------------------------
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = env("DJANGO_LANGUAGE_CODE", default="en")
 TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
+
+from django.utils.translation import gettext_lazy as _  # noqa: E402
+
+# The two supported interface languages. Macedonian ("mk") ships with a full
+# translation catalog compiled from locale/mk/LC_MESSAGES/django.xlf.
+LANGUAGES = [
+    ("en", _("English")),
+    ("mk", _("Macedonian")),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
+# Remember the language choice in a long-lived cookie.
+LANGUAGE_COOKIE_NAME = "marketflow_language"
+LANGUAGE_COOKIE_HTTPONLY = False
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 
 # ---------------------------------------------------------------------------
 # Static & media files
@@ -296,3 +314,11 @@ STORE_CURRENCY = env("STORE_CURRENCY")
 # variable interpolation, which would recurse on a bare currency symbol.
 STORE_CURRENCY_SYMBOL = os.environ.get("STORE_CURRENCY_SYMBOL", "$")
 STORE_DEFAULT_TAX_RATE = env("STORE_DEFAULT_TAX_RATE")
+
+# Per-language currency presentation. The `currency` template filter picks the
+# entry for the active language, so switching to Macedonian shows the denar.
+# Each value is (ISO code, symbol, symbol_after_amount).
+CURRENCY_BY_LANGUAGE = {
+    "en": (STORE_CURRENCY, STORE_CURRENCY_SYMBOL, False),
+    "mk": ("MKD", "ден", True),
+}

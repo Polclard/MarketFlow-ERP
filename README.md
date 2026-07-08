@@ -24,6 +24,7 @@ actually needs, and hardened for real-world use.
 | **Reports & analytics** | Sales trends, top products, inventory valuation, estimated gross profit — all from live aggregate queries |
 | **Auditing** | Tamper-evident audit log of logins, user changes, stock adjustments, sales, voids, payments and PO receipts |
 | **Concurrency-safe** | Stock changes and checkouts run in DB transactions with row locking so simultaneous cashiers can't oversell or corrupt stock |
+| **Bilingual (EN / MK)** | Full English + **Macedonian** interface with a per-user language switch, denar (ден) currency formatting, and translated product/category data. Translations are authored as an **XLIFF** catalog |
 
 ---
 
@@ -146,6 +147,36 @@ the full rundown. Highlights:
 
 ---
 
+## Localization (English / Macedonian)
+
+The interface ships in **English** and **Macedonian (Македонски)**. Employees
+switch language from the `EN | MK` toggle in the top bar (also on the login
+screen); the choice is stored per user. When Macedonian is active, money is
+formatted as the **denar** (e.g. `1.234,50 ден`) and product/category names show
+their Macedonian values.
+
+Translations are maintained as a standards-compliant **XLIFF 1.2** file at
+`locale/mk/LC_MESSAGES/django.xlf`, generated from the canonical catalog in
+`config/translations_mk.py`. The pipeline needs no gettext binaries:
+
+```bash
+# 1. (Re)generate the XLIFF from the canonical translations
+python manage.py make_xliff
+
+# 2. Compile the XLIFF into the .po (reference) and .mo (runtime) catalogs
+python manage.py compile_xliff
+```
+
+`compile_xliff` writes the binary `.mo` that Django loads at runtime, so after
+editing translations (either `config/translations_mk.py` then `make_xliff`, or
+the `.xlf` directly) just re-run `compile_xliff`. Product data is translated via
+`name_mk` / `description_mk` fields, shown automatically based on the active
+language.
+
+To add another language, add `("<code>", _("Name"))` to `LANGUAGES`, create a
+`locale/<code>/LC_MESSAGES/django.xlf`, add a `name_<code>` display path if you
+want translated product data, and run `compile_xliff --locale <code>`.
+
 ## Production deployment
 
 1. Set real environment variables (see `.env.example`):
@@ -160,8 +191,9 @@ the full rundown. Highlights:
    ```
 2. `pip install -r requirements.txt` (uncomment the `psycopg` line for Postgres).
 3. `python manage.py migrate`
-4. `python manage.py collectstatic --noinput`
-5. Serve with a production WSGI/ASGI server (gunicorn/uvicorn) behind a TLS
+4. `python manage.py compile_xliff` (builds the Macedonian `.mo` catalog)
+5. `python manage.py collectstatic --noinput`
+6. Serve with a production WSGI/ASGI server (gunicorn/uvicorn) behind a TLS
    terminating reverse proxy. `SECURE_PROXY_SSL_HEADER` is already configured for
    the common `X-Forwarded-Proto` setup.
 

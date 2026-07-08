@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'purchasing:po_list' %}">Purchase orders</a> / {{ title }}</div>
-<div class="page-head"><div><h1>{{ title }}</h1><div class="subtitle">Spare rows are ignored if left blank. Products can be added once — edit quantities to combine.</div></div></div>
+<div class="breadcrumbs"><a href="{% url 'purchasing:po_list' %}">{% trans "Purchase orders" %}</a> / {{ title }}</div>
+<div class="page-head"><div><h1>{{ title }}</h1><div class="subtitle">{% trans "Spare rows are ignored if left blank. Products can be added once — edit quantities to combine." %}</div></div></div>
 
 <form method="post">
   {% csrf_token %}
   <div class="card w-form">
-    <div class="card-head">Order details</div>
+    <div class="card-head">{% trans "Order details" %}</div>
     <div class="card-body">
       {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
       <div class="form-grid">
@@ -18,13 +19,13 @@
   </div>
 
   <div class="card">
-    <div class="card-head">Line items</div>
+    <div class="card-head">{% trans "Line items" %}</div>
     <div class="card-body tight">
       {{ formset.management_form }}
       {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th>Remove</th></tr></thead>
+          <thead><tr><th>{% trans "Product" %}</th><th>{% trans "Quantity" %}</th><th>{% trans "Unit cost" %}</th><th>{% trans "Remove" %}</th></tr></thead>
           <tbody>
             {% for f in formset %}
             <tr>
@@ -42,8 +43,8 @@
   </div>
 
   <div class="btn-row">
-    <button type="submit" class="btn btn-primary">Save order</button>
-    <a href="{% url 'purchasing:po_list' %}" class="btn btn-outline">Cancel</a>
+    <button type="submit" class="btn btn-primary">{% trans "Save order" %}</button>
+    <a href="{% url 'purchasing:po_list' %}" class="btn btn-outline">{% trans "Cancel" %}</a>
   </div>
 </form>
 {% endblock %}

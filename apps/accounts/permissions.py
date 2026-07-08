@@ -9,6 +9,8 @@ auditable, and easy to reason about during a security review.
 
 from __future__ import annotations
 
+from django.utils.translation import gettext_lazy as _
+
 
 class Role:
     """The roles an employee account can hold."""
@@ -20,11 +22,11 @@ class Role:
     ACCOUNTANT = "accountant"
 
     CHOICES = [
-        (OWNER, "Owner / Administrator"),
-        (MANAGER, "Store manager"),
-        (CASHIER, "Cashier"),
-        (STOCK_CLERK, "Stock clerk"),
-        (ACCOUNTANT, "Accountant"),
+        (OWNER, _("Owner / Administrator")),
+        (MANAGER, _("Store manager")),
+        (CASHIER, _("Cashier")),
+        (STOCK_CLERK, _("Stock clerk")),
+        (ACCOUNTANT, _("Accountant")),
     ]
 
 

@@ -1,10 +1,10 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Account locked · MarketFlow ERP</title>
+  <title>{% trans "Account locked" %} · MarketFlow ERP</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
@@ -12,10 +12,9 @@
   <div class="auth-card">
     <div class="brand"><span class="logo">M</span> MarketFlow ERP</div>
     <div class="alert alert-error">
-      Too many failed sign-in attempts. For your security this account has been
-      temporarily locked. Please try again later or contact your administrator.
+      {% trans "Too many failed sign-in attempts. For your security this account has been temporarily locked. Please try again later or contact your administrator." %}
     </div>
-    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-block mt-2">Back to sign in</a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-block mt-2">{% trans "Back to sign in" %}</a>
   </div>
 </div>
 </body>

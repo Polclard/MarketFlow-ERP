@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -40,7 +41,7 @@ class CategoryCreateView(CapabilityRequiredMixin, CreateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.CREATE, request=self.request,
                    target=f"category:{self.object.name}")
-        messages.success(self.request, "Category created.")
+        messages.success(self.request, _("Category created."))
         return response
 
 
@@ -55,7 +56,7 @@ class CategoryUpdateView(CapabilityRequiredMixin, UpdateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.UPDATE, request=self.request,
                    target=f"category:{self.object.name}")
-        messages.success(self.request, "Category updated.")
+        messages.success(self.request, _("Category updated."))
         return response
 
 
@@ -76,6 +77,7 @@ class ProductListView(CapabilityRequiredMixin, ListView):
         if search:
             qs = qs.filter(
                 Q(name__icontains=search)
+                | Q(name_mk__icontains=search)
                 | Q(sku__icontains=search)
                 | Q(barcode__icontains=search)
             )
@@ -122,12 +124,12 @@ class ProductCreateView(CapabilityRequiredMixin, CreateView):
         log_action(AuditLog.Action.CREATE, request=self.request,
                    target=f"product:{self.object.sku}",
                    detail=f"Created product “{self.object.name}”.")
-        messages.success(self.request, f"Product “{self.object.name}” created.")
+        messages.success(self.request, _("Product “%(n)s” created.") % {"n": self.object.name})
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = "Add product"
+        ctx["title"] = _("Add product")
         return ctx
 
 
@@ -141,12 +143,12 @@ class ProductUpdateView(CapabilityRequiredMixin, UpdateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.UPDATE, request=self.request,
                    target=f"product:{self.object.sku}")
-        messages.success(self.request, f"Product “{self.object.name}” updated.")
+        messages.success(self.request, _("Product “%(n)s” updated.") % {"n": self.object.name})
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = f"Edit {self.object.name}"
+        ctx["title"] = _("Edit %(n)s") % {"n": self.object.name}
         return ctx
 
 
@@ -159,10 +161,10 @@ class ProductToggleActiveView(CapabilityRequiredMixin, View):
         product = get_object_or_404(Product, pk=pk)
         product.is_active = not product.is_active
         product.save(update_fields=["is_active", "updated_at"])
-        state = "activated" if product.is_active else "deactivated"
+        state = _("activated") if product.is_active else _("deactivated")
         log_action(AuditLog.Action.UPDATE, request=request,
                    target=f"product:{product.sku}", detail=f"Product {state}.")
-        messages.success(request, f"Product “{product.name}” {state}.")
+        messages.success(request, _("Product “%(n)s” %(s)s.") % {"n": product.name, "s": state})
         return redirect("inventory:product_detail", pk=pk)
 
 
@@ -187,7 +189,7 @@ class StockAdjustView(CapabilityRequiredMixin, FormView):
             self.product, counted, reason=reason, user=self.request.user
         )
         if movement is None:
-            messages.info(self.request, "No change — counted quantity matched stock.")
+            messages.info(self.request, _("No change — counted quantity matched stock."))
         else:
             log_action(
                 AuditLog.Action.STOCK_ADJUST,
@@ -197,6 +199,6 @@ class StockAdjustView(CapabilityRequiredMixin, FormView):
             )
             messages.success(
                 self.request,
-                f"Stock for “{self.product.name}” set to {counted}.",
+                _("Stock for “%(n)s” set to %(q)s.") % {"n": self.product.name, "q": counted},
             )
         return redirect("inventory:product_detail", pk=self.product.pk)

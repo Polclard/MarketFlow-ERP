@@ -1,0 +1,444 @@
+# -*- coding: utf-8 -*-
+"""
+Canonical English → Macedonian translation catalog for MarketFlow ERP.
+
+This module is the single source of truth for the Macedonian interface. The
+``make_xliff`` management command renders it to a standards-compliant XLIFF 1.2
+file (``locale/mk/LC_MESSAGES/django.xlf``); ``compile_xliff`` turns that XLIFF
+into the ``.po`` / ``.mo`` catalog Django loads at runtime.
+
+Keys are the exact English source strings marked with ``{% trans %}`` /
+``gettext`` in templates and Python. For ``{% blocktrans %}`` and ``%``-format
+messages the placeholders (``%(name)s`` etc.) are part of the key and must be
+preserved verbatim in the translation.
+"""
+
+TRANSLATIONS = {
+    # -- Languages / chrome ------------------------------------------------
+    "English": "Англиски",
+    "Macedonian": "Македонски",
+    "Toggle menu": "Мени",
+    "Log out": "Одјава",
+
+    # -- Navigation --------------------------------------------------------
+    "Dashboard": "Контролна табла",
+    "Point of Sale": "Каса (POS)",
+    "Sales": "Продажби",
+    "Invoices": "Фактури",
+    "Customers": "Клиенти",
+    "Inventory": "Залиха",
+    "Categories": "Категории",
+    "Suppliers": "Добавувачи",
+    "Purchase Orders": "Порачки за набавка",
+    "Reports": "Извештаи",
+    "Users": "Корисници",
+    "Audit Log": "Дневник на активности",
+
+    # -- Auth / login ------------------------------------------------------
+    "Sign in": "Најави се",
+    "Sign in to %(STORE_NAME)s": "Најавете се на %(STORE_NAME)s",
+    "Account locked": "Сметката е заклучена",
+    "Too many failed sign-in attempts. For your security this account has been "
+    "temporarily locked. Please try again later or contact your administrator.":
+        "Премногу неуспешни обиди за најава. За ваша безбедност оваа сметка е "
+        "привремено заклучена. Обидете се повторно подоцна или контактирајте го "
+        "администраторот.",
+    "Back to sign in": "Назад кон најава",
+
+    # -- Errors ------------------------------------------------------------
+    "Access denied": "Забранет пристап",
+    "You don’t have permission to view this page.":
+        "Немате дозвола да ја видите оваа страница.",
+    "Back to dashboard": "Назад кон контролната табла",
+    "Not found": "Не е пронајдено",
+    "The page you’re looking for doesn’t exist.":
+        "Страницата што ја барате не постои.",
+    "Server error": "Грешка на серверот",
+    "Something went wrong on our end. Please try again.":
+        "Нешто тргна наопаку кај нас. Обидете се повторно.",
+
+    # -- Common actions / labels ------------------------------------------
+    "Save": "Зачувај",
+    "Save changes": "Зачувај промени",
+    "Cancel": "Откажи",
+    "Edit": "Измени",
+    "Search": "Пребарај",
+    "Filter": "Филтрирај",
+    "Apply": "Примени",
+    "Name": "Име",
+    "Email": "Е-пошта",
+    "Phone": "Телефон",
+    "Status": "Статус",
+    "Active": "Активен",
+    "Inactive": "Неактивен",
+    "Role": "Улога",
+    "Username": "Корисничко име",
+    "Date": "Датум",
+    "Total": "Вкупно",
+    "New": "Ново",
+    "Details": "Детали",
+    "Address": "Адреса",
+    "Tax ID": "Даночен број",
+    "Contact": "Контакт",
+    "From": "Од",
+    "To": "До",
+    "By": "Од",
+    "Type": "Тип",
+    "Method": "Начин",
+    "Amount": "Износ",
+    "Product": "Производ",
+    "Products": "Производи",
+    "Category": "Категорија",
+    "Price": "Цена",
+    "Stock": "Залиха",
+    "Tax": "Данок",
+    "Payment": "Плаќање",
+    "Sale": "Продажба",
+    "Cashier": "Касиер",
+    "Customer": "Клиент",
+    "Walk-in": "Готовински клиент",
+    "In stock": "На залиха",
+    "Reorder at": "Нарачај на",
+
+    # -- Dashboard ---------------------------------------------------------
+    "Welcome back, %(name)s": "Добредојде повторно, %(name)s",
+    "Sales today": "Продажби денес",
+    "transactions": "трансакции",
+    "Revenue this month": "Приход овој месец",
+    "Since the 1st": "Од 1-ви",
+    "Active products": "Активни производи",
+    "low on stock": "со ниска залиха",
+    "Outstanding invoices": "Неплатени фактури",
+    "unpaid": "неплатени",
+    "Recent sales": "Неодамнешни продажби",
+    "View all": "Прикажи ги сите",
+    "No sales yet.": "Сè уште нема продажби.",
+    "Open the Point of Sale.": "Отвори ја касата.",
+    "Low stock alerts": "Известувања за ниска залиха",
+    "All products are well stocked. 🎉": "Сите производи имаат доволна залиха. 🎉",
+    "Top products this week": "Најпродавани производи оваа недела",
+
+    # -- Accounts ----------------------------------------------------------
+    "My profile": "Мој профил",
+    "Manage your contact details and password.":
+        "Управувајте со вашите контакт податоци и лозинка.",
+    "Contact details": "Контакт податоци",
+    "Account": "Сметка",
+    "Last login": "Последна најава",
+    "Change password": "Промени лозинка",
+    "Update password": "Ажурирај лозинка",
+    "Employees": "Вработени",
+    "Manage staff accounts and their roles.":
+        "Управувајте со сметките на вработените и нивните улоги.",
+    "Add employee": "Додади вработен",
+    "Search users…": "Пребарај корисници…",
+    "No users found.": "Не се пронајдени корисници.",
+    "Date joined": "Датум на приклучување",
+    "Employee": "Вработен",
+    "Audit log": "Дневник на активности",
+    "Tamper-evident record of security & business events.":
+        "Заштитен запис на безбедносни и деловни настани.",
+    "All actions": "Сите дејства",
+    "When": "Кога",
+    "Actor": "Извршител",
+    "Action": "Дејство",
+    "Target": "Цел",
+    "Detail": "Детал",
+    "IP": "IP",
+    "No audit entries.": "Нема записи во дневникот.",
+
+    # -- Inventory ---------------------------------------------------------
+    "Your full product catalogue and stock levels.":
+        "Вашиот целосен каталог на производи и нивоа на залиха.",
+    "Add product": "Додади производ",
+    "Search name, SKU, barcode…": "Пребарај по име, шифра, баркод…",
+    "All categories": "Сите категории",
+    "Low stock only": "Само ниска залиха",
+    "Out of stock": "Нема на залиха",
+    "Low": "Ниска",
+    "No products found.": "Не се пронајдени производи.",
+    "SKU": "Шифра",
+    "Barcode": "Баркод",
+    "Deactivate this product?": "Да се деактивира овој производ?",
+    "Activate this product?": "Да се активира овој производ?",
+    "Deactivate": "Деактивирај",
+    "Activate": "Активирај",
+    "Sale price": "Продажна цена",
+    "Cost price": "Набавна цена",
+    "Margin": "Маржа",
+    "Stock value": "Вредност на залиха",
+    "At cost": "По набавна цена",
+    "Unit": "Единица",
+    "Reorder level": "Праг за нарачка",
+    "Created": "Создадено",
+    "Recent stock movements": "Неодамнешни движења на залиха",
+    "Change": "Промена",
+    "After": "Потоа",
+    "Ref": "Реф.",
+    "No movements yet.": "Сè уште нема движења.",
+    "Save product": "Зачувај производ",
+    "Adjust stock": "Прилагоди залиха",
+    "%(name)s — currently %(qty)s %(unit)s on hand.":
+        "%(name)s — тековно %(qty)s %(unit)s на залиха.",
+    "Save adjustment": "Зачувај прилагодување",
+    "Organise your product catalogue.": "Организирајте го вашиот каталог на производи.",
+    "Add category": "Додади категорија",
+    "No categories yet.": "Сè уште нема категории.",
+    "Edit category": "Измени категорија",
+    "New category": "Нова категорија",
+
+    # -- Purchasing --------------------------------------------------------
+    "Vendors you buy stock from.": "Добавувачи од кои купувате стока.",
+    "Add supplier": "Додади добавувач",
+    "Search suppliers…": "Пребарај добавувачи…",
+    "No suppliers yet.": "Сè уште нема добавувачи.",
+    "Supplier": "Добавувач",
+    "Recent purchase orders": "Неодамнешни порачки за набавка",
+    "PO": "ПН",
+    "No purchase orders yet.": "Сè уште нема порачки за набавка.",
+    "Purchase orders": "Порачки за набавка",
+    "Order stock from your suppliers.": "Нарачајте стока од вашите добавувачи.",
+    "New order": "Нова порачка",
+    "All statuses": "Сите статуси",
+    "Order date": "Датум на порачка",
+    "Purchase order": "Порачка за набавка",
+    "%(supplier)s · ordered %(date)s": "%(supplier)s · нарачано %(date)s",
+    "Mark ordered": "Означи како нарачано",
+    "Receive all items into stock? This updates inventory.":
+        "Да се примат сите ставки во залиха? Ова ја ажурира залихата.",
+    "Receive into stock": "Прими во залиха",
+    "Cancel this purchase order?": "Да се откаже оваа порачка за набавка?",
+    "Line items": "Ставки",
+    "Quantity": "Количина",
+    "Unit cost": "Единечна цена",
+    "Line total": "Вкупно за ставка",
+    "No items on this order.": "Нема ставки во оваа порачка.",
+    "Notes:": "Белешки:",
+    "Received %(date)s by %(who)s.": "Примено %(date)s од %(who)s.",
+    "Order details": "Детали за порачка",
+    "Spare rows are ignored if left blank. Products can be added once — edit "
+    "quantities to combine.":
+        "Празните редови се игнорираат. Секој производ се додава еднаш — изменете "
+        "ги количините за да ги комбинирате.",
+    "Remove": "Отстрани",
+    "Save order": "Зачувај порачка",
+
+    # -- Sales / POS -------------------------------------------------------
+    "Search a product or scan a barcode to start a sale.":
+        "Пребарајте производ или скенирајте баркод за да започнете продажба.",
+    "Current sale": "Тековна продажба",
+    "Cart is empty. Add products to begin.":
+        "Кошничката е празна. Додадете производи за да започнете.",
+    "Subtotal": "Меѓузбир",
+    "Discount": "Попуст",
+    "Change due": "Кусур за враќање",
+    "Search products by name, SKU or barcode…":
+        "Пребарај производи по име, шифра или баркод…",
+    "Complete sale": "Заврши продажба",
+    "Every completed and voided transaction.":
+        "Секоја завршена и поништена трансакција.",
+    "Open POS": "Отвори каса",
+    "Search sale # or customer…": "Пребарај бр. на продажба или клиент…",
+    "No sales found.": "Не се пронајдени продажби.",
+    "Receipt %(n)s": "Сметка %(n)s",
+    "Receipt": "Сметка",
+    "Invoice": "Фактура",
+    "Items": "Ставки",
+    "Qty": "Кол.",
+    "Unit price": "Единечна цена",
+    "Amount tendered": "Даден износ",
+    "Change given": "Вратен кусур",
+    "Void sale": "Поништи продажба",
+    "Voiding returns all items to stock and cannot be undone.":
+        "Поништувањето ги враќа сите ставки во залиха и е неповратно.",
+    "Void this sale and restore stock?":
+        "Да се поништи оваа продажба и да се врати залихата?",
+    "This sale was voided %(date)s by %(who)s. Reason: %(reason)s":
+        "Оваа продажба беше поништена %(date)s од %(who)s. Причина: %(reason)s",
+    "Sales receipt": "Сметка за продажба",
+    "Back to sale": "Назад кон продажба",
+    "New sale": "Нова продажба",
+    "Paid (%(method)s)": "Платено (%(method)s)",
+    "Thank you for shopping with us!": "Ви благодариме за купувањето!",
+    "Receipts and outstanding balances.": "Сметки и неплатени салда.",
+    "Search invoice # or name…": "Пребарај бр. на фактура или име…",
+    "Billed to": "Фактурирано на",
+    "Issued": "Издадено",
+    "Balance": "Салдо",
+    "No invoices found.": "Не се пронајдени фактури.",
+    "Issued %(issued)s": "Издадено %(issued)s",
+    "due %(due)s": "рок %(due)s",
+    "Summary": "Преглед",
+    "Paid": "Платено",
+    "Balance due": "Салдо за плаќање",
+    "Payments": "Плаќања",
+    "No payments recorded.": "Нема евидентирани плаќања.",
+    "Record payment": "Евидентирај плаќање",
+    "Regulars and account customers.": "Редовни клиенти и клиенти на кредит.",
+    "Add customer": "Додади клиент",
+    "Search customers…": "Пребарај клиенти…",
+    "No customers yet.": "Сè уште нема клиенти.",
+    "Recent purchases": "Неодамнешни купувања",
+    "No purchases yet.": "Сè уште нема купувања.",
+
+    # -- Reports -----------------------------------------------------------
+    "Overview": "Преглед",
+    "Top products": "Најпродавани производи",
+    "Profit": "Профит",
+    "Reports & analytics": "Извештаи и аналитика",
+    "Understand how your store is performing.":
+        "Разберете како работи вашата продавница.",
+    "Sales report": "Извештај за продажби",
+    "Revenue over time & payment mix":
+        "Приход низ време и структура на плаќања",
+    "Best sellers by revenue": "Најпродавани според приход",
+    "Inventory valuation": "Вреднување на залиха",
+    "Stock value & low stock": "Вредност на залиха и ниска залиха",
+    "Estimated gross margin": "Проценета бруто маржа",
+    "Revenue": "Приход",
+    "sales": "продажби",
+    "Average sale": "Просечна продажба",
+    "Tax collected": "Наплатен данок",
+    "Discounts given": "Дадени попусти",
+    "Daily revenue": "Дневен приход",
+    "No sales in this period.": "Нема продажби во овој период.",
+    "By payment method": "Според начин на плаќање",
+    "No data.": "Нема податоци.",
+    "Units sold": "Продадени единици",
+    "Share": "Удел",
+    "Current stock position.": "Тековна состојба на залиха.",
+    "Stock value (cost)": "Вредност на залиха (набавна)",
+    "Retail value": "Малопродажна вредност",
+    "Potential margin": "Потенцијална маржа",
+    "Stock value by category": "Вредност на залиха по категорија",
+    "Value (cost)": "Вредност (набавна)",
+    "Uncategorised": "Без категорија",
+    "No products.": "Нема производи.",
+    "Low & out of stock": "Ниска и без залиха",
+    "Everything is well stocked. 🎉": "Сè има доволна залиха. 🎉",
+    "Net revenue": "Нето приход",
+    "Excl. tax": "Без данок",
+    "Cost of goods": "Набавна вредност",
+    "At current cost price": "По тековна набавна цена",
+    "Gross profit": "Бруто профит",
+    "Gross profit is estimated as net revenue (excluding tax) minus the current "
+    "cost price of the items sold. Tax collected in this period: %(tax)s.":
+        "Бруто профитот е проценет како нето приход (без данок) минус тековната "
+        "набавна цена на продадените производи. Наплатен данок во овој период: "
+        "%(tax)s.",
+
+    # -- Model choices: roles ---------------------------------------------
+    "Owner / Administrator": "Сопственик / Администратор",
+    "Store manager": "Менаџер на продавница",
+    "Cashier": "Касиер",
+    "Stock clerk": "Магационер",
+    "Accountant": "Сметководител",
+
+    # -- Model choices: audit actions -------------------------------------
+    "Login": "Најава",
+    "Failed login": "Неуспешна најава",
+    "Logout": "Одјава",
+    "Account lockout": "Заклучување сметка",
+    "Create": "Создавање",
+    "Update": "Ажурирање",
+    "Delete": "Бришење",
+    "Stock adjustment": "Прилагодување на залиха",
+    "Sale completed": "Завршена продажба",
+    "Sale voided": "Поништена продажба",
+    "Payment recorded": "Евидентирано плаќање",
+    "Purchase order received": "Примена порачка за набавка",
+
+    # -- Model choices: units ---------------------------------------------
+    "Each": "Парче",
+    "Kilogram": "Килограм",
+    "Gram": "Грам",
+    "Liter": "Литар",
+    "Milliliter": "Милилитар",
+    "Pack": "Пакување",
+
+    # -- Model choices: stock movement / statuses -------------------------
+    "Stock in": "Влез на залиха",
+    "Stock out": "Излез на залиха",
+    "Adjustment": "Прилагодување",
+    "Draft": "Нацрт",
+    "Ordered": "Нарачано",
+    "Received": "Примено",
+    "Cancelled": "Откажано",
+    "Completed": "Завршено",
+    "Voided": "Поништено",
+    "Cash": "Готовина",
+    "Card": "Картичка",
+    "Mobile / wallet": "Мобилен / паричник",
+    "Store credit (pay later)": "Кредит во продавница (подоцнежно плаќање)",
+    "Unpaid": "Неплатено",
+    "Partially paid": "Делумно платено",
+
+    # -- Model field labels / help ----------------------------------------
+    "name": "име",
+    "name (Macedonian)": "име (македонски)",
+    "description": "опис",
+    "description (Macedonian)": "опис (македонски)",
+    "active": "активен",
+    "category": "категорија",
+    "categories": "категории",
+    "Internal stock-keeping unit. Must be unique.":
+        "Внатрешна шифра на артикл. Мора да биде уникатна.",
+    "Determines which parts of the system this employee can access.":
+        "Одредува кои делови од системот може да ги користи овој вработен.",
+
+    # -- Form labels / placeholders ---------------------------------------
+    "Walk-in customer": "Готовински клиент",
+    "Payment due (credit sales)": "Рок за плаќање (продажба на кредит)",
+    "Reason for voiding this sale": "Причина за поништување на оваа продажба",
+    "Counted quantity on hand": "Изброена количина на залиха",
+    "e.g. stock take, damage, spoilage": "пр. попис, оштетување, расипување",
+
+    # -- Flash messages ----------------------------------------------------
+    "Your profile has been updated.": "Вашиот профил е ажуриран.",
+    "Your password has been changed.": "Вашата лозинка е променета.",
+    "User “%(u)s” created.": "Корисникот „%(u)s“ е создаден.",
+    "User “%(u)s” updated.": "Корисникот „%(u)s“ е ажуриран.",
+    "Edit %(u)s": "Измени %(u)s",
+    "Edit %(n)s": "Измени %(n)s",
+    "Supplier created.": "Добавувачот е создаден.",
+    "Supplier updated.": "Добавувачот е ажуриран.",
+    "Purchase order %(n)s created.": "Порачката за набавка %(n)s е создадена.",
+    "New purchase order": "Нова порачка за набавка",
+    "Only draft purchase orders can be edited.":
+        "Само нацрт-порачки може да се менуваат.",
+    "Purchase order %(n)s updated.": "Порачката за набавка %(n)s е ажурирана.",
+    "Purchase order %(n)s received into stock.":
+        "Порачката за набавка %(n)s е примена во залиха.",
+    "Purchase order %(n)s cancelled.": "Порачката за набавка %(n)s е откажана.",
+    "Only draft orders can be marked as ordered.":
+        "Само нацрт-порачки може да се означат како нарачани.",
+    "Add at least one item before ordering.":
+        "Додадете барем една ставка пред нарачување.",
+    "Purchase order %(n)s marked as ordered.":
+        "Порачката за набавка %(n)s е означена како нарачана.",
+    "Category created.": "Категоријата е создадена.",
+    "Category updated.": "Категоријата е ажурирана.",
+    "Product “%(n)s” created.": "Производот „%(n)s“ е создаден.",
+    "Product “%(n)s” updated.": "Производот „%(n)s“ е ажуриран.",
+    "activated": "активиран",
+    "deactivated": "деактивиран",
+    "Product “%(n)s” %(s)s.": "Производот „%(n)s“ е %(s)s.",
+    "No change — counted quantity matched stock.":
+        "Нема промена — изброената количина се совпаѓа со залихата.",
+    "Stock for “%(n)s” set to %(q)s.":
+        "Залихата за „%(n)s“ е поставена на %(q)s.",
+    "The cart data was invalid. Please try again.":
+        "Податоците за кошничката се неважечки. Обидете се повторно.",
+    "Please correct the payment details and retry.":
+        "Исправете ги деталите за плаќање и обидете се повторно.",
+    "Sale %(n)s completed.": "Продажбата %(n)s е завршена.",
+    "A reason is required to void a sale.":
+        "Потребна е причина за поништување продажба.",
+    "Sale %(n)s voided and stock restored.":
+        "Продажбата %(n)s е поништена и залихата е вратена.",
+    "Please enter a valid payment amount.":
+        "Внесете важечки износ за плаќање.",
+    "Payment recorded.": "Плаќањето е евидентирано.",
+    "Customer created.": "Клиентот е создаден.",
+    "Customer updated.": "Клиентот е ажуриран.",
+}

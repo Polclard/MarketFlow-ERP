@@ -5,6 +5,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Customer(models.Model):
@@ -29,14 +30,14 @@ class Customer(models.Model):
 
 class Sale(models.Model):
     class Status(models.TextChoices):
-        COMPLETED = "completed", "Completed"
-        VOIDED = "voided", "Voided"
+        COMPLETED = "completed", _("Completed")
+        VOIDED = "voided", _("Voided")
 
     class PaymentMethod(models.TextChoices):
-        CASH = "cash", "Cash"
-        CARD = "card", "Card"
-        MOBILE = "mobile", "Mobile / wallet"
-        CREDIT = "credit", "Store credit (pay later)"
+        CASH = "cash", _("Cash")
+        CARD = "card", _("Card")
+        MOBILE = "mobile", _("Mobile / wallet")
+        CREDIT = "credit", _("Store credit (pay later)")
 
     number = models.CharField(max_length=20, unique=True, editable=False, blank=True)
     customer = models.ForeignKey(
@@ -134,9 +135,9 @@ class SaleItem(models.Model):
 
 class Invoice(models.Model):
     class Status(models.TextChoices):
-        PAID = "paid", "Paid"
-        UNPAID = "unpaid", "Unpaid"
-        PARTIAL = "partial", "Partially paid"
+        PAID = "paid", _("Paid")
+        UNPAID = "unpaid", _("Unpaid")
+        PARTIAL = "partial", _("Partially paid")
 
     number = models.CharField(max_length=20, unique=True, editable=False, blank=True)
     sale = models.OneToOneField(

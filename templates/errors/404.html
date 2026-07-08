@@ -1,15 +1,15 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not found</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<title>{% trans "Not found" %}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
 <body>
 <div class="auth-wrap">
   <div class="auth-card text-center">
     <div class="brand"><span class="logo">M</span></div>
     <h1>404</h1>
-    <p class="muted">The page you’re looking for doesn’t exist.</p>
-    <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-block mt-2">Back to dashboard</a>
+    <p class="muted">{% trans "The page you’re looking for doesn’t exist." %}</p>
+    <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-block mt-2">{% trans "Back to dashboard" %}</a>
   </div>
 </div>
 </body>

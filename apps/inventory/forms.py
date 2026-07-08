@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
 
@@ -10,7 +11,7 @@ from .models import Category, Product
 class CategoryForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "description", "is_active"]
+        fields = ["name", "name_mk", "description", "description_mk", "is_active"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -22,10 +23,12 @@ class ProductForm(StyledFormMixin, forms.ModelForm):
         model = Product
         fields = [
             "name",
+            "name_mk",
             "sku",
             "barcode",
             "category",
             "description",
+            "description_mk",
             "unit",
             "cost_price",
             "sale_price",
@@ -71,12 +74,12 @@ class StockAdjustmentForm(StyledFormMixin, forms.Form):
         min_value=Decimal("0"),
         max_digits=12,
         decimal_places=3,
-        label="Counted quantity on hand",
+        label=_("Counted quantity on hand"),
     )
     reason = forms.CharField(
         max_length=255,
         required=True,
-        widget=forms.TextInput(attrs={"placeholder": "e.g. stock take, damage, spoilage"}),
+        widget=forms.TextInput(attrs={"placeholder": _("e.g. stock take, damage, spoilage")}),
     )
 
     def __init__(self, *args, **kwargs):

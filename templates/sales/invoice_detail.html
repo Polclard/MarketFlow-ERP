@@ -1,49 +1,49 @@
 {% extends "base.html" %}
-{% load marketflow %}
+{% load marketflow i18n %}
 {% block title %}{{ invoice.number }}{% endblock %}
-{% block page_title %}Invoice{% endblock %}
+{% block page_title %}{% trans "Invoice" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs no-print"><a href="{% url 'sales:invoice_list' %}">Invoices</a> / {{ invoice.number }}</div>
+<div class="breadcrumbs no-print"><a href="{% url 'sales:invoice_list' %}">{% trans "Invoices" %}</a> / {{ invoice.number }}</div>
 <div class="page-head">
   <div><h1>{{ invoice.number }} <span class="badge {{ invoice.status|badge_class }}">{{ invoice.get_status_display }}</span></h1>
-    <div class="subtitle">Issued {{ invoice.issued_at|date:"M j, Y" }}{% if invoice.due_date %} · due {{ invoice.due_date|date:"M j, Y" }}{% endif %}</div></div>
+    <div class="subtitle">{% blocktrans with issued=invoice.issued_at|date:"M j, Y" %}Issued {{ issued }}{% endblocktrans %}{% if invoice.due_date %} · {% blocktrans with due=invoice.due_date|date:"M j, Y" %}due {{ due }}{% endblocktrans %}{% endif %}</div></div>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <div class="card-head">Billed to</div>
+    <div class="card-head">{% trans "Billed to" %}</div>
     <div class="card-body">
       <p><strong>{{ invoice.billing_name }}</strong><br>{{ invoice.billing_address|linebreaksbr }}</p>
       <ul class="detail-list">
-        <li><span class="label">Sale</span><span><a href="{% url 'sales:sale_detail' invoice.sale.pk %}">{{ invoice.sale.number }}</a></span></li>
-        <li><span class="label">Cashier</span><span>{{ invoice.sale.cashier.get_full_name|default:invoice.sale.cashier.username|default:"—" }}</span></li>
+        <li><span class="label">{% trans "Sale" %}</span><span><a href="{% url 'sales:sale_detail' invoice.sale.pk %}">{{ invoice.sale.number }}</a></span></li>
+        <li><span class="label">{% trans "Cashier" %}</span><span>{{ invoice.sale.cashier.get_full_name|default:invoice.sale.cashier.username|default:"—" }}</span></li>
       </ul>
     </div>
   </div>
   <div class="card">
-    <div class="card-head">Summary</div>
+    <div class="card-head">{% trans "Summary" %}</div>
     <div class="card-body">
       <ul class="detail-list">
-        <li><span class="label">Total</span><span>{{ invoice.total|currency }}</span></li>
-        <li><span class="label">Paid</span><span>{{ invoice.amount_paid|currency }}</span></li>
-        <li><span class="label">Balance due</span><span><strong>{{ invoice.balance_due|currency }}</strong></span></li>
+        <li><span class="label">{% trans "Total" %}</span><span>{{ invoice.total|currency }}</span></li>
+        <li><span class="label">{% trans "Paid" %}</span><span>{{ invoice.amount_paid|currency }}</span></li>
+        <li><span class="label">{% trans "Balance due" %}</span><span><strong>{{ invoice.balance_due|currency }}</strong></span></li>
       </ul>
     </div>
   </div>
 </div>
 
 <div class="card">
-  <div class="card-head">Items</div>
+  <div class="card-head">{% trans "Items" %}</div>
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead>
+        <thead><tr><th>{% trans "Product" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Unit price" %}</th><th class="num">{% trans "Line total" %}</th></tr></thead>
         <tbody>
           {% for i in items %}
           <tr><td>{{ i.product_name }}</td><td class="num">{{ i.quantity|qty }}</td><td class="num">{{ i.unit_price|currency }}</td><td class="num">{{ i.line_total|currency }}</td></tr>
           {% endfor %}
         </tbody>
-        <tfoot><tr><th colspan="3" class="num">Total</th><th class="num">{{ invoice.total|currency }}</th></tr></tfoot>
+        <tfoot><tr><th colspan="3" class="num">{% trans "Total" %}</th><th class="num">{{ invoice.total|currency }}</th></tr></tfoot>
       </table>
     </div>
   </div>
@@ -51,16 +51,16 @@
 
 <div class="grid-2">
   <div class="card">
-    <div class="card-head">Payments</div>
+    <div class="card-head">{% trans "Payments" %}</div>
     <div class="card-body tight">
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Date</th><th>Method</th><th class="num">Amount</th><th>By</th></tr></thead>
+          <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Method" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "By" %}</th></tr></thead>
           <tbody>
             {% for p in payments %}
             <tr><td>{{ p.created_at|date:"M j, Y H:i" }}</td><td>{{ p.get_method_display }}</td><td class="num">{{ p.amount|currency }}</td><td>{{ p.received_by.get_full_name|default:p.received_by.username|default:"—" }}</td></tr>
             {% empty %}
-            <tr><td colspan="4" class="table-empty">No payments recorded.</td></tr>
+            <tr><td colspan="4" class="table-empty">{% trans "No payments recorded." %}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -70,12 +70,12 @@
 
   {% if can_manage and invoice.balance_due > 0 and not invoice.sale.is_voided %}
   <div class="card no-print">
-    <div class="card-head">Record payment</div>
+    <div class="card-head">{% trans "Record payment" %}</div>
     <div class="card-body">
       <form method="post" action="{% url 'sales:invoice_pay' invoice.pk %}">
         {% csrf_token %}
         {% for field in payment_form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
-        <button class="btn btn-primary">Record payment</button>
+        <button class="btn btn-primary">{% trans "Record payment" %}</button>
       </form>
     </div>
   </div>

@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% load marketflow %}
-{% block title %}Products{% endblock %}
-{% block page_title %}Inventory{% endblock %}
+{% load marketflow i18n %}
+{% block title %}{% trans "Products" %}{% endblock %}
+{% block page_title %}{% trans "Inventory" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Products</h1><div class="subtitle">Your full product catalogue and stock levels.</div></div>
-  {% if can_manage %}<a href="{% url 'inventory:product_create' %}" class="btn btn-primary">+ Add product</a>{% endif %}
+  <div><h1>{% trans "Products" %}</h1><div class="subtitle">{% trans "Your full product catalogue and stock levels." %}</div></div>
+  {% if can_manage %}<a href="{% url 'inventory:product_create' %}" class="btn btn-primary">+ {% trans "Add product" %}</a>{% endif %}
 </div>
 
 <div class="toolbar">
   <form method="get">
-    <input type="search" name="q" value="{{ search }}" placeholder="Search name, SKU, barcode…" class="form-input search-input">
+    <input type="search" name="q" value="{{ search }}" placeholder="{% trans 'Search name, SKU, barcode…' %}" class="form-input search-input">
     <select name="category" class="form-select">
-      <option value="">All categories</option>
-      {% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      <option value="">{% trans "All categories" %}</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.display_name }}</option>{% endfor %}
     </select>
-    <label class="form-check-row"><input type="checkbox" name="low" value="1" {% if low_only %}checked{% endif %}> Low stock only</label>
-    <button class="btn btn-outline">Filter</button>
+    <label class="form-check-row"><input type="checkbox" name="low" value="1" {% if low_only %}checked{% endif %}> {% trans "Low stock only" %}</label>
+    <button class="btn btn-outline">{% trans "Filter" %}</button>
   </form>
 </div>
 
@@ -24,26 +24,26 @@
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{% trans "Product" %}</th><th>{% trans "Category" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Stock" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
         <tbody>
           {% for p in products %}
           <tr>
-            <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a><br><span class="muted">{{ p.sku }}</span></td>
-            <td>{{ p.category.name }}</td>
+            <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.display_name }}</a><br><span class="muted">{{ p.sku }}</span></td>
+            <td>{{ p.category.display_name }}</td>
             <td class="num">{{ p.sale_price|currency }}</td>
             <td class="num">{{ p.quantity_in_stock|qty }} {{ p.get_unit_display|lower }}</td>
             <td>
-              {% if not p.is_active %}<span class="badge badge-muted">Inactive</span>
-              {% elif p.is_out_of_stock %}<span class="badge badge-danger">Out of stock</span>
-              {% elif p.is_low_stock %}<span class="badge badge-warning">Low</span>
-              {% else %}<span class="badge badge-success">In stock</span>{% endif %}
+              {% if not p.is_active %}<span class="badge badge-muted">{% trans "Inactive" %}</span>
+              {% elif p.is_out_of_stock %}<span class="badge badge-danger">{% trans "Out of stock" %}</span>
+              {% elif p.is_low_stock %}<span class="badge badge-warning">{% trans "Low" %}</span>
+              {% else %}<span class="badge badge-success">{% trans "In stock" %}</span>{% endif %}
             </td>
             <td class="text-right">
-              {% if can_manage %}<a href="{% url 'inventory:product_update' p.pk %}" class="btn btn-sm btn-outline">Edit</a>{% endif %}
+              {% if can_manage %}<a href="{% url 'inventory:product_update' p.pk %}" class="btn btn-sm btn-outline">{% trans "Edit" %}</a>{% endif %}
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="6" class="table-empty">No products found.</td></tr>
+          <tr><td colspan="6" class="table-empty">{% trans "No products found." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

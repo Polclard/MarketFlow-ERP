@@ -108,6 +108,16 @@ a:hover { text-decoration: underline; }
   color: var(--text-muted);
 }
 
+.lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lang-btn {
+  border: none; background: var(--surface); color: var(--text-muted);
+  padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.lang-btn + .lang-btn { border-left: 1px solid var(--border); }
+.lang-btn.active { background: var(--primary); color: #fff; }
+.lang-btn:hover:not(.active) { background: var(--surface-alt); }
+.auth-lang { margin: 0 auto 18px; width: fit-content; }
+
 .content { padding: 24px; max-width: 1200px; width: 100%; }
 
 .menu-toggle {

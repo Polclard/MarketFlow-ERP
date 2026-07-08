@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% load marketflow %}
-{% block title %}Receipt {{ sale.number }}{% endblock %}
-{% block page_title %}Receipt{% endblock %}
+{% load marketflow i18n %}
+{% block title %}{% blocktrans with n=sale.number %}Receipt {{ n }}{% endblocktrans %}{% endblock %}
+{% block page_title %}{% trans "Receipt" %}{% endblock %}
 {% block content %}
 <div class="no-print btn-row">
-  <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-outline">Back to sale</a>
-  <a href="{% url 'sales:pos' %}" class="btn btn-primary">New sale</a>
+  <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-outline">{% trans "Back to sale" %}</a>
+  <a href="{% url 'sales:pos' %}" class="btn btn-primary">{% trans "New sale" %}</a>
 </div>
 
 <div class="receipt mt-2">
   <h2>{{ STORE_NAME }}</h2>
-  <div class="center muted">Sales receipt</div>
+  <div class="center muted">{% trans "Sales receipt" %}</div>
   <div class="divider"></div>
   <table>
-    <tr><td>Receipt</td><td class="text-right">{{ sale.number }}</td></tr>
-    <tr><td>Date</td><td class="text-right">{{ sale.created_at|date:"M j, Y H:i" }}</td></tr>
-    <tr><td>Cashier</td><td class="text-right">{{ sale.cashier.get_full_name|default:sale.cashier.username|default:"—" }}</td></tr>
-    <tr><td>Customer</td><td class="text-right">{{ sale.customer.name|default:"Walk-in" }}</td></tr>
+    <tr><td>{% trans "Receipt" %}</td><td class="text-right">{{ sale.number }}</td></tr>
+    <tr><td>{% trans "Date" %}</td><td class="text-right">{{ sale.created_at|date:"M j, Y H:i" }}</td></tr>
+    <tr><td>{% trans "Cashier" %}</td><td class="text-right">{{ sale.cashier.get_full_name|default:sale.cashier.username|default:"—" }}</td></tr>
+    <tr><td>{% trans "Customer" %}</td><td class="text-right">{% if sale.customer %}{{ sale.customer.name }}{% else %}{% trans "Walk-in" %}{% endif %}</td></tr>
   </table>
   <div class="divider"></div>
   <table>
@@ -26,14 +26,14 @@
   </table>
   <div class="divider"></div>
   <table>
-    <tr><td>Subtotal</td><td class="text-right">{{ sale.subtotal|currency }}</td></tr>
-    <tr><td>Tax</td><td class="text-right">{{ sale.tax_total|currency }}</td></tr>
-    <tr><td>Discount</td><td class="text-right">−{{ sale.discount_total|currency }}</td></tr>
-    <tr><td><strong>Total</strong></td><td class="text-right"><strong>{{ sale.total|currency }}</strong></td></tr>
-    <tr><td>Paid ({{ sale.get_payment_method_display }})</td><td class="text-right">{{ sale.amount_tendered|currency }}</td></tr>
-    <tr><td>Change</td><td class="text-right">{{ sale.change_due|currency }}</td></tr>
+    <tr><td>{% trans "Subtotal" %}</td><td class="text-right">{{ sale.subtotal|currency }}</td></tr>
+    <tr><td>{% trans "Tax" %}</td><td class="text-right">{{ sale.tax_total|currency }}</td></tr>
+    <tr><td>{% trans "Discount" %}</td><td class="text-right">−{{ sale.discount_total|currency }}</td></tr>
+    <tr><td><strong>{% trans "Total" %}</strong></td><td class="text-right"><strong>{{ sale.total|currency }}</strong></td></tr>
+    <tr><td>{% blocktrans with method=sale.get_payment_method_display %}Paid ({{ method }}){% endblocktrans %}</td><td class="text-right">{{ sale.amount_tendered|currency }}</td></tr>
+    <tr><td>{% trans "Change given" %}</td><td class="text-right">{{ sale.change_due|currency }}</td></tr>
   </table>
   <div class="divider"></div>
-  <div class="center muted">Thank you for shopping with us!</div>
+  <div class="center muted">{% trans "Thank you for shopping with us!" %}</div>
 </div>
 {% endblock %}

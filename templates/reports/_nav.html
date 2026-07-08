@@ -1,9 +1,10 @@
+{% load i18n %}
 {% with v=request.resolver_match.view_name %}
 <div class="pill-nav">
-  <a href="{% url 'reports:index' %}" class="{% if v == 'reports:index' %}active{% endif %}">Overview</a>
-  <a href="{% url 'reports:sales' %}" class="{% if v == 'reports:sales' %}active{% endif %}">Sales</a>
-  <a href="{% url 'reports:top_products' %}" class="{% if v == 'reports:top_products' %}active{% endif %}">Top products</a>
-  <a href="{% url 'reports:inventory' %}" class="{% if v == 'reports:inventory' %}active{% endif %}">Inventory</a>
-  <a href="{% url 'reports:profit' %}" class="{% if v == 'reports:profit' %}active{% endif %}">Profit</a>
+  <a href="{% url 'reports:index' %}" class="{% if v == 'reports:index' %}active{% endif %}">{% trans "Overview" %}</a>
+  <a href="{% url 'reports:sales' %}" class="{% if v == 'reports:sales' %}active{% endif %}">{% trans "Sales" %}</a>
+  <a href="{% url 'reports:top_products' %}" class="{% if v == 'reports:top_products' %}active{% endif %}">{% trans "Top products" %}</a>
+  <a href="{% url 'reports:inventory' %}" class="{% if v == 'reports:inventory' %}active{% endif %}">{% trans "Inventory" %}</a>
+  <a href="{% url 'reports:profit' %}" class="{% if v == 'reports:profit' %}active{% endif %}">{% trans "Profit" %}</a>
 </div>
 {% endwith %}

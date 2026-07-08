@@ -1,6 +1,6 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,10 +28,18 @@
   <div class="main">
     <header class="topbar">
       <div class="flex gap items-center">
-        <button class="menu-toggle" data-menu-toggle aria-label="Toggle menu">☰</button>
+        <button class="menu-toggle" data-menu-toggle aria-label="{% trans 'Toggle menu' %}">☰</button>
         <span class="page-title">{% block page_title %}{{ STORE_NAME }}{% endblock %}</span>
       </div>
       <div class="topbar-right">
+        <form method="post" action="{% url 'set_language' %}" class="lang-switch mb-0">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% for code, name in LANGUAGES %}
+            <button type="submit" name="language" value="{{ code }}"
+                    class="lang-btn {% if code == LANGUAGE_CODE %}active{% endif %}">{{ code|upper }}</button>
+          {% endfor %}
+        </form>
         <div class="user-chip">
           <span class="avatar">{{ request.user.username|first|upper }}</span>
           <span>
@@ -41,7 +49,7 @@
         </div>
         <form method="post" action="{% url 'accounts:logout' %}" class="mb-0">
           {% csrf_token %}
-          <button type="submit" class="btn btn-outline btn-sm">Log out</button>
+          <button type="submit" class="btn btn-outline btn-sm">{% trans "Log out" %}</button>
         </form>
       </div>
     </header>

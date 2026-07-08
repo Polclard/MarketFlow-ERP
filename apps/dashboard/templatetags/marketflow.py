@@ -2,18 +2,47 @@ from decimal import Decimal, InvalidOperation
 
 from django import template
 from django.conf import settings
+from django.utils.translation import get_language
 
 register = template.Library()
 
 
+def _currency_config():
+    """Return (code, symbol, symbol_after) for the active language."""
+    mapping = getattr(settings, "CURRENCY_BY_LANGUAGE", {})
+    lang = (get_language() or "en").split("-")[0]
+    default = (
+        getattr(settings, "STORE_CURRENCY", "USD"),
+        getattr(settings, "STORE_CURRENCY_SYMBOL", "$"),
+        False,
+    )
+    return mapping.get(lang, mapping.get("en", default))
+
+
 @register.filter(name="currency")
 def currency(value):
-    """Format a numeric value as store currency, e.g. ``$1,234.50``."""
+    """Format a value as the active language's currency.
+
+    English: ``$1,234.50`` · Macedonian: ``1.234,50 ден``.
+    """
     try:
         amount = Decimal(value)
     except (InvalidOperation, TypeError, ValueError):
         amount = Decimal("0")
-    symbol = getattr(settings, "STORE_CURRENCY_SYMBOL", "$")
+
+    _code, symbol, symbol_after = _currency_config()
+    symbol = str(symbol)
+
+    if symbol_after:
+        # Macedonian grouping: "." for thousands, "," for decimals. Swap the
+        # en-style separators via a neutral placeholder token.
+        formatted = (
+            f"{amount:,.2f}"
+            .replace(",", "\x00")   # thousands sep -> placeholder
+            .replace(".", ",")      # decimal point -> comma
+            .replace("\x00", ".")   # placeholder -> dot
+        )
+        return f"{formatted} {symbol}"
     return f"{symbol}{amount:,.2f}"
 
 

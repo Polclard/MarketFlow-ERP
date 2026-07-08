@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Category{% endblock %}
-{% block page_title %}Category{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Category" %}{% endblock %}
+{% block page_title %}{% trans "Category" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'inventory:category_list' %}">Categories</a> / {% if form.instance.pk %}Edit{% else %}New{% endif %}</div>
-<div class="page-head"><div><h1>{% if form.instance.pk %}Edit category{% else %}New category{% endif %}</h1></div></div>
+<div class="breadcrumbs"><a href="{% url 'inventory:category_list' %}">{% trans "Categories" %}</a> / {% if form.instance.pk %}{% trans "Edit" %}{% else %}{% trans "New" %}{% endif %}</div>
+<div class="page-head"><div><h1>{% if form.instance.pk %}{% trans "Edit category" %}{% else %}{% trans "New category" %}{% endif %}</h1></div></div>
 
 <div class="card w-narrow">
   <div class="card-body">
@@ -11,8 +12,8 @@
       {% csrf_token %}
       {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a href="{% url 'inventory:category_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        <a href="{% url 'inventory:category_list' %}" class="btn btn-outline">{% trans "Cancel" %}</a>
       </div>
     </form>
   </div>

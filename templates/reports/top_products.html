@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% load marketflow %}
-{% block title %}Top products{% endblock %}
-{% block page_title %}Top products{% endblock %}
+{% load marketflow i18n %}
+{% block title %}{% trans "Top products" %}{% endblock %}
+{% block page_title %}{% trans "Top products" %}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Top products</h1><div class="subtitle">{{ start|date:"M j, Y" }} – {{ end|date:"M j, Y" }}</div></div></div>
+<div class="page-head"><div><h1>{% trans "Top products" %}</h1><div class="subtitle">{{ start|date:"M j, Y" }} – {{ end|date:"M j, Y" }}</div></div></div>
 {% include "reports/_nav.html" %}
 {% include "reports/_daterange.html" %}
 
 <div class="card">
-  <div class="card-head">Best sellers by revenue</div>
+  <div class="card-head">{% trans "Best sellers by revenue" %}</div>
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>#</th><th>Product</th><th class="num">Units sold</th><th class="num">Revenue</th><th>Share</th></tr></thead>
+        <thead><tr><th>#</th><th>{% trans "Product" %}</th><th class="num">{% trans "Units sold" %}</th><th class="num">{% trans "Revenue" %}</th><th>{% trans "Share" %}</th></tr></thead>
         <tbody>
           {% for row in items %}
           <tr>
@@ -23,7 +23,7 @@
             <td><div class="bar-track"><div class="bar-fill green" data-width="{{ row.pct }}"></div></div></td>
           </tr>
           {% empty %}
-          <tr><td colspan="5" class="table-empty">No sales in this period.</td></tr>
+          <tr><td colspan="5" class="table-empty">{% trans "No sales in this period." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

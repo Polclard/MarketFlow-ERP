@@ -34,26 +34,37 @@ DEMO_USERS = [
     ("accountant", Role.ACCOUNTANT, "Amina", "Accountant"),
 ]
 
+# Macedonian names for the demo categories.
+CATEGORY_MK = {
+    "Dairy": "Млечни производи",
+    "Produce": "Овошје и зеленчук",
+    "Bakery": "Пекара",
+    "Beverages": "Пијалоци",
+    "Snacks": "Грицки",
+    "Pantry": "Намирници",
+    "Household": "Домаќинство",
+}
+
 PRODUCTS = [
-    # (name, category, unit, cost, price, tax, reorder)
-    ("Whole Milk 1L", "Dairy", "each", "0.90", "1.49", "0", 20),
-    ("Cheddar Cheese 200g", "Dairy", "each", "2.10", "3.49", "0", 10),
-    ("Free-range Eggs (dozen)", "Dairy", "pack", "2.40", "3.99", "0", 15),
-    ("Bananas", "Produce", "kg", "0.80", "1.60", "0", 25),
-    ("Tomatoes", "Produce", "kg", "1.20", "2.40", "0", 20),
-    ("Apples", "Produce", "kg", "1.10", "2.20", "0", 20),
-    ("White Bread Loaf", "Bakery", "each", "0.70", "1.30", "0", 12),
-    ("Croissant", "Bakery", "each", "0.55", "1.20", "0", 10),
-    ("Sparkling Water 1.5L", "Beverages", "each", "0.60", "1.10", "8.5", 30),
-    ("Orange Juice 1L", "Beverages", "each", "1.30", "2.60", "8.5", 15),
-    ("Ground Coffee 500g", "Beverages", "each", "4.20", "7.50", "8.5", 8),
-    ("Potato Chips 150g", "Snacks", "each", "0.80", "1.80", "8.5", 20),
-    ("Chocolate Bar", "Snacks", "each", "0.45", "1.10", "8.5", 40),
-    ("Spaghetti 500g", "Pantry", "each", "0.70", "1.40", "0", 18),
-    ("Olive Oil 750ml", "Pantry", "each", "3.80", "6.90", "0", 6),
-    ("Canned Tomatoes 400g", "Pantry", "each", "0.60", "1.20", "0", 24),
-    ("Dish Soap 500ml", "Household", "each", "1.10", "2.30", "8.5", 10),
-    ("Paper Towels (2 rolls)", "Household", "pack", "1.60", "3.20", "8.5", 12),
+    # (name, category, unit, cost, price, tax, reorder, macedonian_name)
+    ("Whole Milk 1L", "Dairy", "each", "0.90", "1.49", "0", 20, "Полномасно млеко 1Л"),
+    ("Cheddar Cheese 200g", "Dairy", "each", "2.10", "3.49", "0", 10, "Чедар сирење 200г"),
+    ("Free-range Eggs (dozen)", "Dairy", "pack", "2.40", "3.99", "0", 15, "Јајца од слободен узгој (дузина)"),
+    ("Bananas", "Produce", "kg", "0.80", "1.60", "0", 25, "Банани"),
+    ("Tomatoes", "Produce", "kg", "1.20", "2.40", "0", 20, "Домати"),
+    ("Apples", "Produce", "kg", "1.10", "2.20", "0", 20, "Јаболка"),
+    ("White Bread Loaf", "Bakery", "each", "0.70", "1.30", "0", 12, "Бел леб"),
+    ("Croissant", "Bakery", "each", "0.55", "1.20", "0", 10, "Кроасан"),
+    ("Sparkling Water 1.5L", "Beverages", "each", "0.60", "1.10", "8.5", 30, "Газирана вода 1.5Л"),
+    ("Orange Juice 1L", "Beverages", "each", "1.30", "2.60", "8.5", 15, "Портокалов сок 1Л"),
+    ("Ground Coffee 500g", "Beverages", "each", "4.20", "7.50", "8.5", 8, "Мелено кафе 500г"),
+    ("Potato Chips 150g", "Snacks", "each", "0.80", "1.80", "8.5", 20, "Чипс 150г"),
+    ("Chocolate Bar", "Snacks", "each", "0.45", "1.10", "8.5", 40, "Чоколадо"),
+    ("Spaghetti 500g", "Pantry", "each", "0.70", "1.40", "0", 18, "Шпагети 500г"),
+    ("Olive Oil 750ml", "Pantry", "each", "3.80", "6.90", "0", 6, "Маслиново масло 750мл"),
+    ("Canned Tomatoes 400g", "Pantry", "each", "0.60", "1.20", "0", 24, "Конзервирани домати 400г"),
+    ("Dish Soap 500ml", "Household", "each", "1.10", "2.30", "8.5", 10, "Средство за миење садови 500мл"),
+    ("Paper Towels (2 rolls)", "Household", "pack", "1.60", "3.20", "8.5", 12, "Хартиени крпи (2 ролни)"),
 ]
 
 
@@ -98,16 +109,28 @@ class Command(BaseCommand):
 
         self.stdout.write("Creating categories & products…")
         categories = {}
-        for _, cat_name, *_ in PRODUCTS:
+        for row in PRODUCTS:
+            cat_name = row[1]
             if cat_name not in categories:
-                categories[cat_name] = Category.objects.get_or_create(name=cat_name)[0]
+                cat_obj = Category.objects.get_or_create(
+                    name=cat_name,
+                    defaults={"name_mk": CATEGORY_MK.get(cat_name, "")},
+                )[0]
+                # Backfill the translation on pre-existing rows.
+                if not cat_obj.name_mk and CATEGORY_MK.get(cat_name):
+                    cat_obj.name_mk = CATEGORY_MK[cat_name]
+                    cat_obj.save(update_fields=["name_mk"])
+                categories[cat_name] = cat_obj
 
         products = []
-        for i, (name, cat, unit, cost, price, tax, reorder) in enumerate(PRODUCTS, start=1):
+        for i, (name, cat, unit, cost, price, tax, reorder, name_mk) in enumerate(
+            PRODUCTS, start=1
+        ):
             product, created = Product.objects.get_or_create(
                 sku=f"SKU{i:04d}",
                 defaults={
                     "name": name,
+                    "name_mk": name_mk,
                     "category": categories[cat],
                     "unit": unit,
                     "cost_price": Decimal(cost),
@@ -118,6 +141,9 @@ class Command(BaseCommand):
                     "created_by": owner,
                 },
             )
+            if not created and not product.name_mk:
+                product.name_mk = name_mk
+                product.save(update_fields=["name_mk"])
             products.append(product)
 
         self.stdout.write("Creating suppliers…")

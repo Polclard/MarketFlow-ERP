@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
 
@@ -27,21 +28,21 @@ class CheckoutForm(StyledFormMixin, forms.Form):
     customer = forms.ModelChoiceField(
         queryset=Customer.objects.filter(is_active=True),
         required=False,
-        empty_label="Walk-in customer",
+        empty_label=_("Walk-in customer"),
     )
     payment_method = forms.ChoiceField(choices=Sale.PaymentMethod.choices)
     discount_total = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
-        required=False, initial=Decimal("0.00"), label="Discount",
+        required=False, initial=Decimal("0.00"), label=_("Discount"),
     )
     amount_tendered = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
-        required=False, initial=Decimal("0.00"), label="Amount tendered",
+        required=False, initial=Decimal("0.00"), label=_("Amount tendered"),
     )
     due_date = forms.DateField(
         required=False,
         widget=forms.DateInput(attrs={"type": "date"}),
-        label="Payment due (credit sales)",
+        label=_("Payment due (credit sales)"),
     )
 
     def __init__(self, *args, **kwargs):
@@ -58,7 +59,7 @@ class CheckoutForm(StyledFormMixin, forms.Form):
 class VoidSaleForm(StyledFormMixin, forms.Form):
     reason = forms.CharField(
         max_length=255,
-        widget=forms.TextInput(attrs={"placeholder": "Reason for voiding this sale"}),
+        widget=forms.TextInput(attrs={"placeholder": _("Reason for voiding this sale")}),
     )
 
     def __init__(self, *args, **kwargs):
