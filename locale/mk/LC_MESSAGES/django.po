@@ -692,6 +692,9 @@ msgstr "Производ"
 msgid "Product %(id)s is unavailable."
 msgstr "Производот %(id)s е недостапен."
 
+msgid "Product Image"
+msgstr "Слика на производ"
+
 msgid "Product “%(n)s” %(s)s."
 msgstr "Производот „%(n)s“ е %(s)s."
 
