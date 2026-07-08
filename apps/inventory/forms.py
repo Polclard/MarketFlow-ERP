@@ -40,6 +40,27 @@ class ProductForm(StyledFormMixin, forms.ModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }
+        # Fields whose model verbose_name is not a translatable string get an
+        # explicit translated label / help text here so the form reads fully in
+        # the active language.
+        labels = {
+            "sku": _("SKU"),
+            "barcode": _("Barcode"),
+            "category": _("Category"),
+            "cost_price": _("Cost price"),
+            "sale_price": _("Sale price"),
+            "tax_rate": _("Tax rate"),
+            "reorder_level": _("Reorder level"),
+            "image": _("Image"),
+            "is_active": _("Active"),
+        }
+        help_texts = {
+            "barcode": _("Scannable barcode (EAN/UPC). Optional but must be unique."),
+            "cost_price": _("What the store pays per unit."),
+            "sale_price": _("Retail price per unit (before tax)."),
+            "tax_rate": _("Sales tax percentage applied at checkout (e.g. 8.50)."),
+            "reorder_level": _("Trigger a low-stock alert at or below this quantity."),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -62,7 +83,7 @@ class ProductForm(StyledFormMixin, forms.ModelForm):
         if cost is not None and price is not None and price < cost:
             self.add_error(
                 "sale_price",
-                "Sale price is below cost price — this product would sell at a loss.",
+                _("Sale price is below cost price — this product would sell at a loss."),
             )
         return cleaned
 
@@ -79,6 +100,7 @@ class StockAdjustmentForm(StyledFormMixin, forms.Form):
     reason = forms.CharField(
         max_length=255,
         required=True,
+        label=_("Reason"),
         widget=forms.TextInput(attrs={"placeholder": _("e.g. stock take, damage, spoilage")}),
     )
 

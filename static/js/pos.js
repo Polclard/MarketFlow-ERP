@@ -19,7 +19,8 @@
     var i18n = { add: "Add", remove: "Remove", noMatches: "No matching products.",
       searchFailed: "Search failed. Try again.", outOfStock: "{name} is out of stock.",
       onlyOf: "Only {qty} of {name} in stock.", only: "Only {qty} in stock.",
-      addFirst: "Add at least one product before completing the sale." };
+      addFirst: "Add at least one product before completing the sale.",
+      inStock: "in stock" };
     var i18nEl = document.getElementById("pos-i18n");
     if (i18nEl) {
       try { i18n = JSON.parse(i18nEl.textContent); } catch (e) { /* keep defaults */ }
@@ -204,7 +205,7 @@
         name.textContent = p.name;
         var meta = document.createElement("div");
         meta.className = "p-meta";
-        meta.textContent = p.sku + " · " + money(p.price) + " · " + p.stock + " in stock";
+        meta.textContent = p.sku + " · " + money(p.price) + " · " + p.stock + " " + t("inStock");
         info.appendChild(name);
         info.appendChild(meta);
 

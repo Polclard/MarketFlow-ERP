@@ -13,6 +13,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from .models import Product, StockMovement
 
@@ -41,7 +42,7 @@ def apply_stock_movement(
     """
     delta = Decimal(delta)
     if delta == 0:
-        raise ValidationError("Stock movement quantity cannot be zero.")
+        raise ValidationError(_("Stock movement quantity cannot be zero."))
 
     # Lock this product's row for the duration of the transaction.
     locked = Product.objects.select_for_update().get(pk=product.pk)
@@ -49,8 +50,12 @@ def apply_stock_movement(
     new_quantity = locked.quantity_in_stock + delta
     if new_quantity < 0 and not allow_negative:
         raise InsufficientStockError(
-            f"Not enough stock for {locked.name}: "
-            f"have {locked.quantity_in_stock}, need {abs(delta)}."
+            _("Not enough stock for %(name)s: have %(have)s, need %(delta)s.")
+            % {
+                "name": locked.name,
+                "have": locked.quantity_in_stock,
+                "delta": abs(delta),
+            }
         )
 
     locked.quantity_in_stock = new_quantity
@@ -98,7 +103,7 @@ def adjust_stock(product, new_quantity, *, reason="", user=None):
     """Set stock to an exact counted value (manual correction / stock take)."""
     new_quantity = Decimal(new_quantity)
     if new_quantity < 0:
-        raise ValidationError("Adjusted quantity cannot be negative.")
+        raise ValidationError(_("Adjusted quantity cannot be negative."))
     delta = new_quantity - product.quantity_in_stock
     if delta == 0:
         return None

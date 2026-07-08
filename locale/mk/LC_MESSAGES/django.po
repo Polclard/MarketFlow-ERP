@@ -14,6 +14,9 @@ msgstr "%(name)s — тековно %(qty)s %(unit)s на залиха."
 msgid "%(supplier)s · ordered %(date)s"
 msgstr "%(supplier)s · нарачано %(date)s"
 
+msgid "A cancelled purchase order cannot be received."
+msgstr "Откажана порачка за набавка не може да се прими."
+
 msgid "A reason is required to void a sale."
 msgstr "Потребна е причина за поништување продажба."
 
@@ -79,6 +82,9 @@ msgstr "Адреса"
 
 msgid "Adjust stock"
 msgstr "Прилагоди залиха"
+
+msgid "Adjusted quantity cannot be negative."
+msgstr "Прилагодената количина не може да биде негативна."
 
 msgid "Adjustment"
 msgstr "Прилагодување"
@@ -170,6 +176,9 @@ msgstr "Откажано"
 msgid "Cannot complete a sale with an empty cart."
 msgstr "Не може да се заврши продажба со празна кошничка."
 
+msgid "Cannot receive a purchase order with no line items."
+msgstr "Не може да се прими порачка за набавка без ставки."
+
 msgid "Cannot record a payment against a voided sale."
 msgstr "Не може да се евидентира плаќање за поништена продажба."
 
@@ -221,6 +230,9 @@ msgstr "Контакт"
 msgid "Contact details"
 msgstr "Контакт податоци"
 
+msgid "Contact person"
+msgstr "Лице за контакт"
+
 msgid "Cost of goods"
 msgstr "Набавна вредност"
 
@@ -268,6 +280,9 @@ msgstr "Датум на приклучување"
 
 msgid "Deactivate"
 msgstr "Деактивирај"
+
+msgid "Deactivate instead of deleting to preserve sales history."
+msgstr "Деактивирајте наместо да бришете за да се зачува историјата на продажби."
 
 msgid "Deactivate this product?"
 msgstr "Да се деактивира овој производ?"
@@ -326,6 +341,9 @@ msgstr "Вработени"
 msgid "English"
 msgstr "Англиски"
 
+msgid "Enter a valid phone number."
+msgstr "Внесете важечки телефонски број."
+
 msgid "Estimated gross margin"
 msgstr "Проценета бруто маржа"
 
@@ -337,6 +355,9 @@ msgstr "Сè има доволна залиха. 🎉"
 
 msgid "Excl. tax"
 msgstr "Без данок"
+
+msgid "Expected date"
+msgstr "Очекуван датум"
 
 msgid "Failed login"
 msgstr "Неуспешна најава"
@@ -359,6 +380,9 @@ msgstr "Бруто профитот е проценет како нето при
 msgid "IP"
 msgstr "IP"
 
+msgid "Image"
+msgstr "Слика"
+
 msgid "In stock"
 msgstr "На залиха"
 
@@ -367,6 +391,9 @@ msgstr "Неактивен"
 
 msgid "Internal stock-keeping unit. Must be unique."
 msgstr "Внатрешна шифра на артикл. Мора да биде уникатна."
+
+msgid "Invalid numeric value for %(field)s."
+msgstr "Неважечка бројчена вредност за %(field)s."
 
 msgid "Inventory"
 msgstr "Залиха"
@@ -479,6 +506,9 @@ msgstr "Нова порачка за набавка"
 msgid "New sale"
 msgstr "Нова продажба"
 
+msgid "Next"
+msgstr "Следна"
+
 msgid "No audit entries."
 msgstr "Нема записи во дневникот."
 
@@ -536,11 +566,17 @@ msgstr "Сè уште нема добавувачи."
 msgid "No users found."
 msgstr "Не се пронајдени корисници."
 
+msgid "Not enough stock for %(name)s: have %(have)s, need %(delta)s."
+msgstr "Нема доволно залиха за %(name)s: имате %(have)s, потребно %(delta)s."
+
 msgid "Not enough stock for %(name)s: have %(have)s, requested %(qty)s."
 msgstr "Нема доволно залиха за %(name)s: имате %(have)s, побарано %(qty)s."
 
 msgid "Not found"
 msgstr "Не е пронајдено"
+
+msgid "Notes"
+msgstr "Белешки"
 
 msgid "Notes:"
 msgstr "Белешки:"
@@ -617,6 +653,9 @@ msgstr "Рок за плаќање (продажба на кредит)"
 msgid "Payment exceeds the outstanding balance (%(balance)s)."
 msgstr "Плаќањето го надминува преостанатото салдо (%(balance)s)."
 
+msgid "Payment method"
+msgstr "Начин на плаќање"
+
 msgid "Payment recorded"
 msgstr "Евидентирано плаќање"
 
@@ -640,6 +679,9 @@ msgstr "Каса (POS)"
 
 msgid "Potential margin"
 msgstr "Потенцијална маржа"
+
+msgid "Prev"
+msgstr "Претходна"
 
 msgid "Price"
 msgstr "Цена"
@@ -704,6 +746,9 @@ msgstr "Количините мора да бидат поголеми од ну
 msgid "Quantity"
 msgstr "Количина"
 
+msgid "Reason"
+msgstr "Причина"
+
 msgid "Reason for voiding this sale"
 msgstr "Причина за поништување на оваа продажба"
 
@@ -746,6 +791,9 @@ msgstr "Евидентирај плаќање"
 msgid "Ref"
 msgstr "Реф."
 
+msgid "Reference"
+msgstr "Референца"
+
 msgid "Regulars and account customers."
 msgstr "Редовни клиенти и клиенти на кредит."
 
@@ -763,6 +811,9 @@ msgstr "Извештаи"
 
 msgid "Reports & analytics"
 msgstr "Извештаи и аналитика"
+
+msgid "Retail price per unit (before tax)."
+msgstr "Малопродажна цена по единица (пред данок)."
 
 msgid "Retail value"
 msgstr "Малопродажна вредност"
@@ -797,6 +848,9 @@ msgstr "Завршена продажба"
 msgid "Sale price"
 msgstr "Продажна цена"
 
+msgid "Sale price is below cost price — this product would sell at a loss."
+msgstr "Продажната цена е под набавната цена — овој производ би се продавал со загуба."
+
 msgid "Sale voided"
 msgstr "Поништена продажба"
 
@@ -808,6 +862,9 @@ msgstr "Сметка за продажба"
 
 msgid "Sales report"
 msgstr "Извештај за продажби"
+
+msgid "Sales tax percentage applied at checkout (e.g. 8.50)."
+msgstr "Процент на данок на промет што се применува при наплата (пр. 8.50)."
 
 msgid "Sales today"
 msgstr "Продажби денес"
@@ -826,6 +883,9 @@ msgstr "Зачувај порачка"
 
 msgid "Save product"
 msgstr "Зачувај производ"
+
+msgid "Scannable barcode (EAN/UPC). Optional but must be unique."
+msgstr "Баркод за скенирање (EAN/UPC). Изборно, но мора да биде уникатен."
 
 msgid "Search"
 msgstr "Пребарај"
@@ -896,6 +956,9 @@ msgstr "Залихата за „%(n)s“ е поставена на %(q)s."
 msgid "Stock in"
 msgstr "Влез на залиха"
 
+msgid "Stock movement quantity cannot be zero."
+msgstr "Количината на движење на залиха не може да биде нула."
+
 msgid "Stock out"
 msgstr "Излез на залиха"
 
@@ -950,6 +1013,9 @@ msgstr "Даночен број"
 msgid "Tax collected"
 msgstr "Наплатен данок"
 
+msgid "Tax rate"
+msgstr "Даночна стапка"
+
 msgid "Thank you for shopping with us!"
 msgstr "Ви благодариме за купувањето!"
 
@@ -958,6 +1024,15 @@ msgstr "Податоците за кошничката се неважечки. 
 
 msgid "The page you’re looking for doesn’t exist."
 msgstr "Страницата што ја барате не постои."
+
+msgid "The two password fields didn’t match."
+msgstr "Двете полиња за лозинка не се совпаѓаат."
+
+msgid "This purchase order can no longer be cancelled."
+msgstr "Оваа порачка за набавка не може повеќе да се откаже."
+
+msgid "This purchase order has already been received."
+msgstr "Оваа порачка за набавка е веќе примена."
 
 msgid "This sale has already been voided."
 msgstr "Оваа продажба е веќе поништена."
@@ -982,6 +1057,9 @@ msgstr "Најпродавани производи оваа недела"
 
 msgid "Total"
 msgstr "Вкупно"
+
+msgid "Trigger a low-stock alert at or below this quantity."
+msgstr "Активирај известување за ниска залиха на или под оваа количина."
 
 msgid "Type"
 msgstr "Тип"
@@ -1055,14 +1133,32 @@ msgstr "Готовински клиент"
 msgid "Welcome back, %(name)s"
 msgstr "Добредојде повторно, %(name)s"
 
+msgid "What the store pays per unit."
+msgstr "Колку продавницата плаќа по единица."
+
 msgid "When"
 msgstr "Кога"
+
+msgid "You cannot change your own Owner role."
+msgstr "Не можете да ја промените сопствената улога на сопственик."
+
+msgid "You cannot deactivate your own account."
+msgstr "Не можете да ја деактивирате сопствената сметка."
 
 msgid "You don’t have permission to view this page."
 msgstr "Немате дозвола да ја видите оваа страница."
 
 msgid "Your full product catalogue and stock levels."
 msgstr "Вашиот целосен каталог на производи и нивоа на залиха."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Вашата лозинка не смее да биде често користена лозинка."
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Вашата лозинка не смее да биде составена само од бројки."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Вашата лозинка не смее да биде премногу слична со другите ваши лични податоци."
 
 msgid "Your password has been changed."
 msgstr "Вашата лозинка е променета."
@@ -1096,6 +1192,9 @@ msgstr "рок %(due)s"
 
 msgid "e.g. stock take, damage, spoilage"
 msgstr "пр. попис, оштетување, расипување"
+
+msgid "in stock"
+msgstr "на залиха"
 
 msgid "low on stock"
 msgstr "со ниска залиха"

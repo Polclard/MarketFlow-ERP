@@ -1,5 +1,6 @@
 from django import forms
 from django.forms import inlineformset_factory
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
 from apps.inventory.models import Product
@@ -18,6 +19,16 @@ class SupplierForm(StyledFormMixin, forms.ModelForm):
             "address": forms.Textarea(attrs={"rows": 2}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
+        labels = {
+            "name": _("Name"),
+            "contact_person": _("Contact person"),
+            "email": _("Email"),
+            "phone": _("Phone"),
+            "address": _("Address"),
+            "tax_id": _("Tax ID"),
+            "notes": _("Notes"),
+            "is_active": _("Active"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -33,6 +44,12 @@ class PurchaseOrderForm(StyledFormMixin, forms.ModelForm):
             "expected_date": forms.DateInput(attrs={"type": "date"}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
+        labels = {
+            "supplier": _("Supplier"),
+            "order_date": _("Order date"),
+            "expected_date": _("Expected date"),
+            "notes": _("Notes"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -44,6 +61,11 @@ class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = PurchaseOrderItem
         fields = ["product", "quantity", "unit_cost"]
+        labels = {
+            "product": _("Product"),
+            "quantity": _("Quantity"),
+            "unit_cost": _("Unit cost"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
