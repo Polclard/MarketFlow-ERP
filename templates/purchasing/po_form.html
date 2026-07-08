@@ -24,12 +24,13 @@
       {{ formset.management_form }}
       {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
       <div class="table-wrap">
-        <table class="data">
-          <thead><tr><th>{% trans "Product" %}</th><th>{% trans "Quantity" %}</th><th>{% trans "Unit cost" %}</th><th>{% trans "Remove" %}</th></tr></thead>
+        <table class="data" id="po-items">
+          <thead><tr><th>{% trans "Image" %}</th><th>{% trans "Product" %}</th><th>{% trans "Quantity" %}</th><th>{% trans "Unit cost" %}</th><th>{% trans "Remove" %}</th></tr></thead>
           <tbody>
             {% for f in formset %}
             <tr>
               {{ f.id }}
+              <td class="po-thumb-cell"><img class="po-thumb" alt="{% trans 'Product Image' %}" hidden></td>
               <td>{{ f.product }}{% if f.product.errors %}<ul class="errorlist">{% for e in f.product.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
               <td>{{ f.quantity }}{% if f.quantity.errors %}<ul class="errorlist">{% for e in f.quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
               <td>{{ f.unit_cost }}{% if f.unit_cost.errors %}<ul class="errorlist">{% for e in f.unit_cost.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
@@ -47,4 +48,35 @@
     <a href="{% url 'purchasing:po_list' %}" class="btn btn-outline">{% trans "Cancel" %}</a>
   </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Show the picture of the chosen product in the first column of each line.
+  (function () {
+    function syncThumb(select) {
+      var row = select.closest("tr");
+      if (!row) return;
+      var img = row.querySelector(".po-thumb");
+      if (!img) return;
+      var option = select.options[select.selectedIndex];
+      var url = option ? option.getAttribute("data-image") : null;
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+      } else {
+        img.removeAttribute("src");
+        img.hidden = true;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var selects = document.querySelectorAll('#po-items select[name$="-product"]');
+      selects.forEach(function (select) {
+        syncThumb(select);
+        select.addEventListener("change", function () { syncThumb(select); });
+      });
+    });
+  })();
+</script>
 {% endblock %}
