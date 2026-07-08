@@ -405,6 +405,34 @@ TRANSLATIONS = {
     "Reason for voiding this sale": "Причина за поништување на оваа продажба",
     "Counted quantity on hand": "Изброена количина на залиха",
     "e.g. stock take, damage, spoilage": "пр. попис, оштетување, расипување",
+    "Reason": "Причина",
+    "Tax rate": "Даночна стапка",
+    "Contact person": "Лице за контакт",
+    "Notes": "Белешки",
+    "Expected date": "Очекуван датум",
+    "Payment method": "Начин на плаќање",
+    "Reference": "Референца",
+    "Image": "Слика",
+
+    # -- Form field help text ---------------------------------------------
+    "Scannable barcode (EAN/UPC). Optional but must be unique.":
+        "Баркод за скенирање (EAN/UPC). Изборно, но мора да биде уникатен.",
+    "What the store pays per unit.": "Колку продавницата плаќа по единица.",
+    "Retail price per unit (before tax).":
+        "Малопродажна цена по единица (пред данок).",
+    "Sales tax percentage applied at checkout (e.g. 8.50).":
+        "Процент на данок на промет што се применува при наплата (пр. 8.50).",
+    "Trigger a low-stock alert at or below this quantity.":
+        "Активирај известување за ниска залиха на или под оваа количина.",
+    "Deactivate instead of deleting to preserve sales history.":
+        "Деактивирајте наместо да бришете за да се зачува историјата на продажби.",
+
+    # -- Pagination --------------------------------------------------------
+    "Prev": "Претходна",
+    "Next": "Следна",
+
+    # -- POS client-side (JavaScript) -------------------------------------
+    "in stock": "на залиха",
 
     # -- Flash messages ----------------------------------------------------
     "Your profile has been updated.": "Вашиот профил е ажуриран.",
@@ -477,4 +505,39 @@ TRANSLATIONS = {
         "Плаќањето го надминува преостанатото салдо (%(balance)s).",
     "Customer created.": "Клиентот е создаден.",
     "Customer updated.": "Клиентот е ажуриран.",
+
+    # -- Form / service validation errors ---------------------------------
+    "Sale price is below cost price — this product would sell at a loss.":
+        "Продажната цена е под набавната цена — овој производ би се продавал со загуба.",
+    "You cannot deactivate your own account.":
+        "Не можете да ја деактивирате сопствената сметка.",
+    "You cannot change your own Owner role.":
+        "Не можете да ја промените сопствената улога на сопственик.",
+    "Enter a valid phone number.": "Внесете важечки телефонски број.",
+    "Stock movement quantity cannot be zero.":
+        "Количината на движење на залиха не може да биде нула.",
+    "Adjusted quantity cannot be negative.":
+        "Прилагодената количина не може да биде негативна.",
+    "Not enough stock for %(name)s: have %(have)s, need %(delta)s.":
+        "Нема доволно залиха за %(name)s: имате %(have)s, потребно %(delta)s.",
+    "This purchase order has already been received.":
+        "Оваа порачка за набавка е веќе примена.",
+    "A cancelled purchase order cannot be received.":
+        "Откажана порачка за набавка не може да се прими.",
+    "Cannot receive a purchase order with no line items.":
+        "Не може да се прими порачка за набавка без ставки.",
+    "This purchase order can no longer be cancelled.":
+        "Оваа порачка за набавка не може повеќе да се откаже.",
+    "Invalid numeric value for %(field)s.":
+        "Неважечка бројчена вредност за %(field)s.",
+
+    # -- Django built-in strings not covered by Django's own mk catalog ---
+    "The two password fields didn’t match.":
+        "Двете полиња за лозинка не се совпаѓаат.",
+    "Your password can’t be too similar to your other personal information.":
+        "Вашата лозинка не смее да биде премногу слична со другите ваши лични податоци.",
+    "Your password can’t be a commonly used password.":
+        "Вашата лозинка не смее да биде често користена лозинка.",
+    "Your password can’t be entirely numeric.":
+        "Вашата лозинка не смее да биде составена само од бројки.",
 }

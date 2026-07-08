@@ -3,6 +3,7 @@ from django.contrib.auth.forms import (
     AuthenticationForm,
     UserCreationForm,
 )
+from django.utils.translation import gettext_lazy as _
 
 from .models import User
 from .permissions import Role
@@ -41,6 +42,10 @@ class UserCreateForm(StyledFormMixin, UserCreationForm):
     class Meta:
         model = User
         fields = ["username", "first_name", "last_name", "email", "phone", "role"]
+        labels = {
+            "email": _("Email"),
+            "phone": _("Phone"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -62,6 +67,14 @@ class UserUpdateForm(StyledFormMixin, forms.ModelForm):
             "role",
             "is_active",
         ]
+        labels = {
+            "email": _("Email"),
+            "phone": _("Phone"),
+            "is_active": _("Active"),
+        }
+        help_texts = {
+            "is_active": _("Deactivate instead of deleting to preserve sales history."),
+        }
 
     def __init__(self, *args, current_user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -77,7 +90,7 @@ class UserUpdateForm(StyledFormMixin, forms.ModelForm):
             and self.instance.pk == self.current_user.pk
             and not is_active
         ):
-            raise forms.ValidationError("You cannot deactivate your own account.")
+            raise forms.ValidationError(_("You cannot deactivate your own account."))
         return is_active
 
     def clean_role(self):
@@ -89,7 +102,7 @@ class UserUpdateForm(StyledFormMixin, forms.ModelForm):
             and self.instance.role == Role.OWNER
             and role != Role.OWNER
         ):
-            raise forms.ValidationError("You cannot change your own Owner role.")
+            raise forms.ValidationError(_("You cannot change your own Owner role."))
         return role
 
 
@@ -99,6 +112,10 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "email", "phone"]
+        labels = {
+            "email": _("Email"),
+            "phone": _("Phone"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -46,6 +46,7 @@ class POSView(CapabilityRequiredMixin, View):
                     "onlyOf": _("Only {qty} of {name} in stock."),
                     "only": _("Only {qty} in stock."),
                     "addFirst": _("Add at least one product before completing the sale."),
+                    "inStock": _("in stock"),
                 },
             },
         )

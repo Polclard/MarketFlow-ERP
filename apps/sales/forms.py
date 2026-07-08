@@ -16,6 +16,15 @@ class CustomerForm(StyledFormMixin, forms.ModelForm):
             "address": forms.Textarea(attrs={"rows": 2}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
+        labels = {
+            "name": _("Name"),
+            "email": _("Email"),
+            "phone": _("Phone"),
+            "address": _("Address"),
+            "tax_id": _("Tax ID"),
+            "notes": _("Notes"),
+            "is_active": _("Active"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -29,8 +38,11 @@ class CheckoutForm(StyledFormMixin, forms.Form):
         queryset=Customer.objects.filter(is_active=True),
         required=False,
         empty_label=_("Walk-in customer"),
+        label=_("Customer"),
     )
-    payment_method = forms.ChoiceField(choices=Sale.PaymentMethod.choices)
+    payment_method = forms.ChoiceField(
+        choices=Sale.PaymentMethod.choices, label=_("Payment method")
+    )
     discount_total = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
         required=False, initial=Decimal("0.00"), label=_("Discount"),
@@ -59,6 +71,7 @@ class CheckoutForm(StyledFormMixin, forms.Form):
 class VoidSaleForm(StyledFormMixin, forms.Form):
     reason = forms.CharField(
         max_length=255,
+        label=_("Reason"),
         widget=forms.TextInput(attrs={"placeholder": _("Reason for voiding this sale")}),
     )
 
@@ -68,9 +81,11 @@ class VoidSaleForm(StyledFormMixin, forms.Form):
 
 
 class PaymentForm(StyledFormMixin, forms.Form):
-    amount = forms.DecimalField(min_value=Decimal("0.01"), max_digits=14, decimal_places=2)
-    method = forms.ChoiceField(choices=Sale.PaymentMethod.choices)
-    reference = forms.CharField(max_length=100, required=False)
+    amount = forms.DecimalField(
+        min_value=Decimal("0.01"), max_digits=14, decimal_places=2, label=_("Amount")
+    )
+    method = forms.ChoiceField(choices=Sale.PaymentMethod.choices, label=_("Method"))
+    reference = forms.CharField(max_length=100, required=False, label=_("Reference"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

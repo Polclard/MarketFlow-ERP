@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.inventory.services import receive_stock
 
@@ -22,13 +23,13 @@ def receive_purchase_order(po: PurchaseOrder, *, user=None) -> PurchaseOrder:
     locked = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
 
     if locked.status == PurchaseOrder.Status.RECEIVED:
-        raise ValidationError("This purchase order has already been received.")
+        raise ValidationError(_("This purchase order has already been received."))
     if locked.status == PurchaseOrder.Status.CANCELLED:
-        raise ValidationError("A cancelled purchase order cannot be received.")
+        raise ValidationError(_("A cancelled purchase order cannot be received."))
 
     items = list(locked.items.select_related("product"))
     if not items:
-        raise ValidationError("Cannot receive a purchase order with no line items.")
+        raise ValidationError(_("Cannot receive a purchase order with no line items."))
 
     for item in items:
         receive_stock(
@@ -54,7 +55,7 @@ def receive_purchase_order(po: PurchaseOrder, *, user=None) -> PurchaseOrder:
 def cancel_purchase_order(po: PurchaseOrder, *, user=None) -> PurchaseOrder:
     locked = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
     if not locked.can_cancel:
-        raise ValidationError("This purchase order can no longer be cancelled.")
+        raise ValidationError(_("This purchase order can no longer be cancelled."))
     locked.status = PurchaseOrder.Status.CANCELLED
     locked.save(update_fields=["status", "updated_at"])
     return locked

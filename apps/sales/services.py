@@ -37,7 +37,7 @@ def _to_decimal(value, field):
     try:
         return Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError):
-        raise SaleError(f"Invalid numeric value for {field}.")
+        raise SaleError(_("Invalid numeric value for %(field)s.") % {"field": field})
 
 
 @transaction.atomic

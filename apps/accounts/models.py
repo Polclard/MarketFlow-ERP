@@ -33,7 +33,7 @@ class User(AbstractUser):
         validators=[
             RegexValidator(
                 r"^[0-9+()\-\s]{6,32}$",
-                "Enter a valid phone number.",
+                _("Enter a valid phone number."),
             )
         ],
     )
