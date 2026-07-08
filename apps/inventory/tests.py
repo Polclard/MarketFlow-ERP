@@ -74,3 +74,45 @@ class ProductModelTests(TestCase):
                          sale_price=Decimal("2.50"))
         self.assertEqual(p.margin, Decimal("1.00"))
         self.assertEqual(p.stock_value, Decimal("6.00"))
+
+
+class CaseInsensitiveSearchTests(TestCase):
+    """Search must fold case for non-ASCII scripts (e.g. Macedonian Cyrillic).
+
+    SQLite's native LIKE only lowercases ASCII, so ``icontains`` used to miss
+    Cyrillic matches unless the exact case was typed. The Unicode ``like()``
+    override in ``config.db_search`` fixes this for every case-insensitive
+    lookup in the app.
+    """
+
+    def _search(self, term):
+        return set(
+            Product.objects.filter(name_mk__icontains=term).values_list(
+                "name_mk", flat=True
+            )
+        )
+
+    def test_lowercase_cyrillic_matches_capitalised_name(self):
+        make_product(name="Apples", name_mk="Јаболка")
+        # The exact bug from the issue: typing the lowercase "јаб" must find
+        # the product stored as "Јаболка".
+        self.assertEqual(self._search("јаб"), {"Јаболка"})
+
+    def test_uppercase_cyrillic_still_matches(self):
+        make_product(name="Apples", name_mk="Јаболка")
+        self.assertEqual(self._search("Јаб"), {"Јаболка"})
+
+    def test_mixed_case_cyrillic_in_the_middle(self):
+        make_product(name="Milk", name_mk="Млеко Козјо")
+        self.assertEqual(self._search("козјо"), {"Млеко Козјо"})
+
+    def test_ascii_case_insensitivity_preserved(self):
+        make_product(name="Apples", name_mk="APPLE Juice")
+        self.assertEqual(self._search("apple"), {"APPLE Juice"})
+
+    def test_special_like_characters_are_literal(self):
+        make_product(name="Discount", name_mk="Попуст 50% off", sku="T-001")
+        # "%" from the search term must be matched literally, not as a wildcard.
+        self.assertEqual(self._search("50%"), {"Попуст 50% off"})
+        make_product(name="Under", name_mk="под_црта", sku="T-002")
+        self.assertEqual(self._search("д_ц"), {"под_црта"})
