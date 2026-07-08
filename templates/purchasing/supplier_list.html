@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Suppliers</h1><div class="subtitle">Vendors you buy stock from.</div></div>
+  {% if can_manage %}<a href="{% url 'purchasing:supplier_create' %}" class="btn btn-primary">+ Add supplier</a>{% endif %}
+</div>
+
+<div class="toolbar">
+  <form method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search suppliers…" class="form-input search-input">
+    <button class="btn btn-outline">Search</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for s in suppliers %}
+          <tr>
+            <td><a href="{% url 'purchasing:supplier_detail' s.pk %}">{{ s.name }}</a></td>
+            <td>{{ s.contact_person|default:"—" }}</td>
+            <td>{{ s.email|default:"—" }}</td>
+            <td>{{ s.phone|default:"—" }}</td>
+            <td>{% if s.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</td>
+            <td class="text-right">{% if can_manage %}<a href="{% url 'purchasing:supplier_update' s.pk %}" class="btn btn-sm btn-outline">Edit</a>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="table-empty">No suppliers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

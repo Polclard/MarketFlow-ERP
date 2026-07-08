@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Adjust stock{% endblock %}
+{% block page_title %}Adjust stock{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'inventory:product_detail' product.pk %}">{{ product.name }}</a> / Adjust stock</div>
+<div class="page-head"><div><h1>Adjust stock</h1><div class="subtitle">{{ product.name }} — currently {{ product.quantity_in_stock|qty }} {{ product.get_unit_display|lower }} on hand.</div></div></div>
+
+<div class="card w-narrow">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save adjustment</button>
+        <a href="{% url 'inventory:product_detail' product.pk %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

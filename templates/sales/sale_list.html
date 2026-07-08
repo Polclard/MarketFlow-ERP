@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Sales{% endblock %}
+{% block page_title %}Sales{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Sales</h1><div class="subtitle">Every completed and voided transaction.</div></div>
+  <a href="{% url 'sales:pos' %}" class="btn btn-primary">Open POS</a>
+</div>
+
+<div class="toolbar">
+  <form method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search sale # or customer…" class="form-input search-input">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}<option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Sale</th><th>Date</th><th>Cashier</th><th>Customer</th><th class="num">Total</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in sales %}
+          <tr>
+            <td><a href="{% url 'sales:sale_detail' s.pk %}">{{ s.number }}</a></td>
+            <td>{{ s.created_at|date:"M j, Y H:i" }}</td>
+            <td>{{ s.cashier.get_full_name|default:s.cashier.username|default:"—" }}</td>
+            <td>{{ s.customer.name|default:"Walk-in" }}</td>
+            <td class="num">{{ s.total|currency }}</td>
+            <td>{{ s.get_payment_method_display }}</td>
+            <td><span class="badge {{ s.status|badge_class }}">{{ s.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="table-empty">No sales found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Invoices{% endblock %}
+{% block page_title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Invoices</h1><div class="subtitle">Receipts and outstanding balances.</div></div></div>
+
+<div class="toolbar">
+  <form method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search invoice # or name…" class="form-input search-input">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}<option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Invoice</th><th>Sale</th><th>Billed to</th><th>Issued</th><th class="num">Total</th><th class="num">Balance</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr>
+            <td><a href="{% url 'sales:invoice_detail' inv.pk %}">{{ inv.number }}</a></td>
+            <td><a href="{% url 'sales:sale_detail' inv.sale.pk %}">{{ inv.sale.number }}</a></td>
+            <td>{{ inv.billing_name|default:"—" }}</td>
+            <td>{{ inv.issued_at|date:"M j, Y" }}</td>
+            <td class="num">{{ inv.total|currency }}</td>
+            <td class="num">{{ inv.balance_due|currency }}</td>
+            <td><span class="badge {{ inv.status|badge_class }}">{{ inv.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="table-empty">No invoices found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

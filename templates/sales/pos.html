@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point of Sale{% endblock %}
+{% block page_title %}Point of Sale{% endblock %}
+{% block content %}
+<div id="pos" data-search-url="{% url 'sales:product_search' %}" data-currency="{{ STORE_CURRENCY_SYMBOL }}">
+  <div class="page-head">
+    <div><h1>Point of Sale</h1><div class="subtitle">Search a product or scan a barcode to start a sale.</div></div>
+  </div>
+
+  <div class="pos-layout">
+    <!-- Product search -->
+    <div class="card">
+      <div class="card-body">
+        <input type="search" id="pos-search" class="form-input" placeholder="Search products by name, SKU or barcode…" autocomplete="off">
+        <div id="pos-results" class="pos-results mt-2"></div>
+      </div>
+    </div>
+
+    <!-- Cart & checkout -->
+    <div class="card">
+      <div class="card-head">Current sale</div>
+      <div class="card-body">
+        <div id="pos-cart"></div>
+        <div id="cart-empty" class="pos-empty">Cart is empty. Add products to begin.</div>
+
+        <div class="pos-totals">
+          <div class="row"><span>Subtotal</span><span id="sum-subtotal">{{ STORE_CURRENCY_SYMBOL }}0.00</span></div>
+          <div class="row"><span>Tax</span><span id="sum-tax">{{ STORE_CURRENCY_SYMBOL }}0.00</span></div>
+          <div class="row"><span>Discount</span><span id="sum-discount">{{ STORE_CURRENCY_SYMBOL }}0.00</span></div>
+          <div class="row grand"><span>Total</span><span id="sum-total">{{ STORE_CURRENCY_SYMBOL }}0.00</span></div>
+          <div class="row"><span>Change due</span><span id="sum-change">{{ STORE_CURRENCY_SYMBOL }}0.00</span></div>
+        </div>
+
+        <form method="post" action="{% url 'sales:checkout' %}" id="checkout-form" class="mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="cart" id="cart-data" value="[]">
+          {% include "partials/_form_field.html" with field=checkout_form.customer %}
+          {% include "partials/_form_field.html" with field=checkout_form.payment_method %}
+          <div class="form-grid">
+            {% include "partials/_form_field.html" with field=checkout_form.discount_total %}
+            {% include "partials/_form_field.html" with field=checkout_form.amount_tendered %}
+          </div>
+          {% include "partials/_form_field.html" with field=checkout_form.due_date %}
+          <button type="submit" id="checkout-btn" class="btn btn-primary btn-block" disabled>Complete sale</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pos.js' %}"></script>
+{% endblock %}

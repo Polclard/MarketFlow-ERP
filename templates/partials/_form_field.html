@@ -1,0 +1,14 @@
+{# Render a single bound form field with label, help text and errors. #}
+<div class="form-group{% if field.errors %} field-error{% endif %}">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <div class="form-check-row">
+      {{ field }}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>

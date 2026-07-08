@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Category{% endblock %}
+{% block page_title %}Category{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'inventory:category_list' %}">Categories</a> / {% if form.instance.pk %}Edit{% else %}New{% endif %}</div>
+<div class="page-head"><div><h1>{% if form.instance.pk %}Edit category{% else %}New category{% endif %}</h1></div></div>
+
+<div class="card w-narrow">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'inventory:category_list' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

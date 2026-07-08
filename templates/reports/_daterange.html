@@ -1,0 +1,8 @@
+{# Reusable date-range filter form for report pages #}
+<div class="toolbar">
+  <form method="get">
+    <label class="form-check-row">From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-input"></label>
+    <label class="form-check-row">To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-input"></label>
+    <button class="btn btn-primary">Apply</button>
+  </form>
+</div>

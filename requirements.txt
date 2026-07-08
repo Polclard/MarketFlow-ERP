@@ -1,0 +1,12 @@
+# MarketFlow ERP — Python dependencies
+# Pinned for reproducible, auditable builds.
+
+Django==5.1.15              # Web framework (LTS-track 5.1.x with security patches)
+django-environ==0.14.0      # 12-factor style env configuration (keeps secrets out of code)
+argon2-cffi==25.1.0         # Argon2 password hashing (stronger than default PBKDF2)
+django-axes==8.3.1          # Brute-force / credential-stuffing protection on login
+whitenoise==6.12.0          # Secure, compressed static file serving in production
+Pillow==12.3.0              # Image handling for product photos
+
+# Optional production database driver (PostgreSQL). Uncomment when deploying with Postgres.
+# psycopg[binary]==3.2.3

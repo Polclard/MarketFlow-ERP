@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Sales report{% endblock %}
+{% block page_title %}Sales report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Sales report</h1><div class="subtitle">{{ start|date:"M j, Y" }} – {{ end|date:"M j, Y" }}</div></div></div>
+{% include "reports/_nav.html" %}
+{% include "reports/_daterange.html" %}
+
+<div class="kpi-grid">
+  <div class="kpi accent-green"><div class="kpi-label">Revenue</div><div class="kpi-value">{{ totals.revenue|currency }}</div><div class="kpi-sub">{{ totals.count }} sale{{ totals.count|pluralize }}</div></div>
+  <div class="kpi accent-blue"><div class="kpi-label">Average sale</div><div class="kpi-value">{{ avg_sale|currency }}</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">Tax collected</div><div class="kpi-value">{{ totals.tax|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">Discounts given</div><div class="kpi-value">{{ totals.discount|currency }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">Daily revenue</div>
+    <div class="card-body">
+      {% for row in daily %}
+      <div class="chart-row">
+        <span class="chart-label">{{ row.day|date:"M j" }}</span>
+        <div class="bar-track"><div class="bar-fill" data-width="{{ row.pct }}"></div></div>
+        <span class="chart-value">{{ row.revenue|currency }}</span>
+      </div>
+      {% empty %}
+      <p class="muted">No sales in this period.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">By payment method</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Method</th><th class="num">Sales</th><th class="num">Revenue</th></tr></thead>
+          <tbody>
+            {% for row in by_method %}
+            <tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.revenue|currency }}</td></tr>
+            {% empty %}
+            <tr><td colspan="3" class="table-empty">No data.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

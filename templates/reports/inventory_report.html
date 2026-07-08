@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load marketflow %}
+{% block title %}Inventory report{% endblock %}
+{% block page_title %}Inventory report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Inventory valuation</h1><div class="subtitle">Current stock position.</div></div></div>
+{% include "reports/_nav.html" %}
+
+<div class="kpi-grid">
+  <div class="kpi accent-blue"><div class="kpi-label">Active products</div><div class="kpi-value">{{ valuation.product_count }}</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">Stock value (cost)</div><div class="kpi-value">{{ valuation.cost_value|currency }}</div></div>
+  <div class="kpi accent-green"><div class="kpi-label">Retail value</div><div class="kpi-value">{{ valuation.retail_value|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">Potential margin</div><div class="kpi-value">{{ valuation.potential_margin|currency }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">Stock value by category</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Category</th><th class="num">Products</th><th class="num">Value (cost)</th></tr></thead>
+          <tbody>
+            {% for row in by_category %}
+            <tr><td>{{ row.category__name|default:"Uncategorised" }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.stock_value|currency }}</td></tr>
+            {% empty %}
+            <tr><td colspan="3" class="table-empty">No products.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Low &amp; out of stock</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Reorder at</th></tr></thead>
+          <tbody>
+            {% for p in low_stock %}
+            <tr>
+              <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a></td>
+              <td class="num">{% if p.is_out_of_stock %}<span class="badge badge-danger">{{ p.quantity_in_stock|qty }}</span>{% else %}<span class="badge badge-warning">{{ p.quantity_in_stock|qty }}</span>{% endif %}</td>
+              <td class="num">{{ p.reorder_level|qty }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="table-empty">Everything is well stocked. 🎉</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

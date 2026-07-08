@@ -1,0 +1,76 @@
+from decimal import Decimal
+
+from django import forms
+
+from apps.accounts.forms import StyledFormMixin
+
+from .models import Customer, Sale
+
+
+class CustomerForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = ["name", "email", "phone", "address", "tax_id", "notes", "is_active"]
+        widgets = {
+            "address": forms.Textarea(attrs={"rows": 2}),
+            "notes": forms.Textarea(attrs={"rows": 2}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+
+class CheckoutForm(StyledFormMixin, forms.Form):
+    """Payment details submitted alongside the POS cart."""
+
+    customer = forms.ModelChoiceField(
+        queryset=Customer.objects.filter(is_active=True),
+        required=False,
+        empty_label="Walk-in customer",
+    )
+    payment_method = forms.ChoiceField(choices=Sale.PaymentMethod.choices)
+    discount_total = forms.DecimalField(
+        min_value=Decimal("0"), max_digits=14, decimal_places=2,
+        required=False, initial=Decimal("0.00"), label="Discount",
+    )
+    amount_tendered = forms.DecimalField(
+        min_value=Decimal("0"), max_digits=14, decimal_places=2,
+        required=False, initial=Decimal("0.00"), label="Amount tendered",
+    )
+    due_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+        label="Payment due (credit sales)",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+    def clean_discount_total(self):
+        return self.cleaned_data.get("discount_total") or Decimal("0.00")
+
+    def clean_amount_tendered(self):
+        return self.cleaned_data.get("amount_tendered") or Decimal("0.00")
+
+
+class VoidSaleForm(StyledFormMixin, forms.Form):
+    reason = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(attrs={"placeholder": "Reason for voiding this sale"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+
+class PaymentForm(StyledFormMixin, forms.Form):
+    amount = forms.DecimalField(min_value=Decimal("0.01"), max_digits=14, decimal_places=2)
+    method = forms.ChoiceField(choices=Sale.PaymentMethod.choices)
+    reference = forms.CharField(max_length=100, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()

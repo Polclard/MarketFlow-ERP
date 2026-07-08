@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports &amp; analytics{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports &amp; analytics</h1><div class="subtitle">Understand how your store is performing.</div></div></div>
+{% include "reports/_nav.html" %}
+
+<div class="kpi-grid">
+  <a class="kpi accent-blue" href="{% url 'reports:sales' %}"><div class="kpi-label">Sales report</div><div class="kpi-value">💰</div><div class="kpi-sub">Revenue over time &amp; payment mix</div></a>
+  <a class="kpi accent-green" href="{% url 'reports:top_products' %}"><div class="kpi-label">Top products</div><div class="kpi-value">🏆</div><div class="kpi-sub">Best sellers by revenue</div></a>
+  <a class="kpi accent-amber" href="{% url 'reports:inventory' %}"><div class="kpi-label">Inventory valuation</div><div class="kpi-value">📦</div><div class="kpi-sub">Stock value &amp; low stock</div></a>
+  <a class="kpi accent-red" href="{% url 'reports:profit' %}"><div class="kpi-label">Profit</div><div class="kpi-value">📈</div><div class="kpi-sub">Estimated gross margin</div></a>
+</div>
+{% endblock %}
