@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% load marketflow %}
+{% load marketflow i18n %}
 {% block title %}{{ sale.number }}{% endblock %}
-{% block page_title %}Sale{% endblock %}
+{% block page_title %}{% trans "Sale" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'sales:sale_list' %}">Sales</a> / {{ sale.number }}</div>
+<div class="breadcrumbs"><a href="{% url 'sales:sale_list' %}">{% trans "Sales" %}</a> / {{ sale.number }}</div>
 <div class="page-head">
   <div><h1>{{ sale.number }} <span class="badge {{ sale.status|badge_class }}">{{ sale.get_status_display }}</span></h1>
     <div class="subtitle">{{ sale.created_at|date:"M j, Y H:i" }} · {{ sale.cashier.get_full_name|default:sale.cashier.username|default:"—" }}</div></div>
   <div class="btn-row">
-    <a href="{% url 'sales:sale_receipt' sale.pk %}" class="btn btn-outline">Receipt</a>
-    {% if invoice %}<a href="{% url 'sales:invoice_detail' invoice.pk %}" class="btn btn-outline">Invoice</a>{% endif %}
+    <a href="{% url 'sales:sale_receipt' sale.pk %}" class="btn btn-outline">{% trans "Receipt" %}</a>
+    {% if invoice %}<a href="{% url 'sales:invoice_detail' invoice.pk %}" class="btn btn-outline">{% trans "Invoice" %}</a>{% endif %}
   </div>
 </div>
 
 {% if sale.is_voided %}
-<div class="alert alert-warning">This sale was voided {{ sale.voided_at|date:"M j, Y H:i" }}{% if sale.voided_by %} by {{ sale.voided_by.get_full_name|default:sale.voided_by.username }}{% endif %}. Reason: {{ sale.void_reason }}</div>
+<div class="alert alert-warning">{% blocktrans with date=sale.voided_at|date:"M j, Y H:i" who=sale.voided_by.get_full_name|default:sale.voided_by.username reason=sale.void_reason %}This sale was voided {{ date }} by {{ who }}. Reason: {{ reason }}{% endblocktrans %}</div>
 {% endif %}
 
 <div class="card">
-  <div class="card-head">Items</div>
+  <div class="card-head">{% trans "Items" %}</div>
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Tax</th><th class="num">Line total</th></tr></thead>
+        <thead><tr><th>{% trans "Product" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Unit price" %}</th><th class="num">{% trans "Tax" %}</th><th class="num">{% trans "Line total" %}</th></tr></thead>
         <tbody>
           {% for i in items %}
           <tr>
@@ -35,10 +35,10 @@
           {% endfor %}
         </tbody>
         <tfoot>
-          <tr><th colspan="4" class="num">Subtotal</th><th class="num">{{ sale.subtotal|currency }}</th></tr>
-          <tr><th colspan="4" class="num">Tax</th><th class="num">{{ sale.tax_total|currency }}</th></tr>
-          <tr><th colspan="4" class="num">Discount</th><th class="num">−{{ sale.discount_total|currency }}</th></tr>
-          <tr><th colspan="4" class="num">Total</th><th class="num">{{ sale.total|currency }}</th></tr>
+          <tr><th colspan="4" class="num">{% trans "Subtotal" %}</th><th class="num">{{ sale.subtotal|currency }}</th></tr>
+          <tr><th colspan="4" class="num">{% trans "Tax" %}</th><th class="num">{{ sale.tax_total|currency }}</th></tr>
+          <tr><th colspan="4" class="num">{% trans "Discount" %}</th><th class="num">−{{ sale.discount_total|currency }}</th></tr>
+          <tr><th colspan="4" class="num">{% trans "Total" %}</th><th class="num">{{ sale.total|currency }}</th></tr>
         </tfoot>
       </table>
     </div>
@@ -47,26 +47,26 @@
 
 <div class="grid-2">
   <div class="card">
-    <div class="card-head">Payment</div>
+    <div class="card-head">{% trans "Payment" %}</div>
     <div class="card-body">
       <ul class="detail-list">
-        <li><span class="label">Method</span><span>{{ sale.get_payment_method_display }}</span></li>
-        <li><span class="label">Amount tendered</span><span>{{ sale.amount_tendered|currency }}</span></li>
-        <li><span class="label">Change given</span><span>{{ sale.change_due|currency }}</span></li>
-        <li><span class="label">Customer</span><span>{{ sale.customer.name|default:"Walk-in" }}</span></li>
+        <li><span class="label">{% trans "Method" %}</span><span>{{ sale.get_payment_method_display }}</span></li>
+        <li><span class="label">{% trans "Amount tendered" %}</span><span>{{ sale.amount_tendered|currency }}</span></li>
+        <li><span class="label">{% trans "Change given" %}</span><span>{{ sale.change_due|currency }}</span></li>
+        <li><span class="label">{% trans "Customer" %}</span><span>{% if sale.customer %}{{ sale.customer.name }}{% else %}{% trans "Walk-in" %}{% endif %}</span></li>
       </ul>
     </div>
   </div>
 
   {% if can_void and not sale.is_voided %}
   <div class="card">
-    <div class="card-head">Void sale</div>
+    <div class="card-head">{% trans "Void sale" %}</div>
     <div class="card-body">
-      <p class="muted">Voiding returns all items to stock and cannot be undone.</p>
-      <form method="post" action="{% url 'sales:sale_void' sale.pk %}" data-confirm="Void this sale and restore stock?">
+      <p class="muted">{% trans "Voiding returns all items to stock and cannot be undone." %}</p>
+      <form method="post" action="{% url 'sales:sale_void' sale.pk %}" data-confirm="{% trans 'Void this sale and restore stock?' %}">
         {% csrf_token %}
         {% for field in void_form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
-        <button class="btn btn-danger">Void sale</button>
+        <button class="btn btn-danger">{% trans "Void sale" %}</button>
       </form>
     </div>
   </div>

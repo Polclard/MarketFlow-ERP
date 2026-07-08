@@ -1,6 +1,7 @@
 import json
 
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import JsonResponse
@@ -50,6 +51,7 @@ class ProductSearchView(View):
                 Product.objects.active()
                 .filter(
                     Q(name__icontains=term)
+                    | Q(name_mk__icontains=term)
                     | Q(sku__iexact=term)
                     | Q(barcode__iexact=term)
                 )
@@ -59,7 +61,7 @@ class ProductSearchView(View):
                 results.append(
                     {
                         "id": p.pk,
-                        "name": p.name,
+                        "name": p.display_name,
                         "sku": p.sku,
                         "barcode": p.barcode or "",
                         "unit": p.get_unit_display(),
@@ -81,10 +83,10 @@ class CheckoutView(View):
         cart = self._parse_cart(request.POST.get("cart", ""))
 
         if cart is None:
-            messages.error(request, "The cart data was invalid. Please try again.")
+            messages.error(request, _("The cart data was invalid. Please try again."))
             return redirect("sales:pos")
         if not form.is_valid():
-            messages.error(request, "Please correct the payment details and retry.")
+            messages.error(request, _("Please correct the payment details and retry."))
             return redirect("sales:pos")
 
         try:
@@ -107,7 +109,7 @@ class CheckoutView(View):
             target=f"sale:{sale.number}",
             detail=f"Total {sale.total}, {sale.total_items} line(s).",
         )
-        messages.success(request, f"Sale {sale.number} completed.")
+        messages.success(request, _("Sale %(n)s completed.") % {"n": sale.number})
         return redirect("sales:sale_receipt", pk=sale.pk)
 
     @staticmethod
@@ -200,7 +202,7 @@ class VoidSaleView(CapabilityRequiredMixin, View):
         sale = get_object_or_404(Sale, pk=pk)
         form = VoidSaleForm(request.POST)
         if not form.is_valid():
-            messages.error(request, "A reason is required to void a sale.")
+            messages.error(request, _("A reason is required to void a sale."))
             return redirect("sales:sale_detail", pk=pk)
         try:
             void_sale(sale, user=request.user, reason=form.cleaned_data["reason"])
@@ -213,7 +215,7 @@ class VoidSaleView(CapabilityRequiredMixin, View):
             target=f"sale:{sale.number}",
             detail=form.cleaned_data["reason"],
         )
-        messages.success(request, f"Sale {sale.number} voided and stock restored.")
+        messages.success(request, _("Sale %(n)s voided and stock restored.") % {"n": sale.number})
         return redirect("sales:sale_detail", pk=pk)
 
 
@@ -268,7 +270,7 @@ class RecordPaymentView(CapabilityRequiredMixin, View):
         invoice = get_object_or_404(Invoice, pk=pk)
         form = PaymentForm(request.POST)
         if not form.is_valid():
-            messages.error(request, "Please enter a valid payment amount.")
+            messages.error(request, _("Please enter a valid payment amount."))
             return redirect("sales:invoice_detail", pk=pk)
         try:
             record_payment(
@@ -287,7 +289,7 @@ class RecordPaymentView(CapabilityRequiredMixin, View):
             target=f"invoice:{invoice.number}",
             detail=f"Recorded payment of {form.cleaned_data['amount']}.",
         )
-        messages.success(request, "Payment recorded.")
+        messages.success(request, _("Payment recorded."))
         return redirect("sales:invoice_detail", pk=pk)
 
 
@@ -336,12 +338,12 @@ class CustomerCreateView(CapabilityRequiredMixin, CreateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.CREATE, request=self.request,
                    target=f"customer:{self.object.name}")
-        messages.success(self.request, "Customer created.")
+        messages.success(self.request, _("Customer created."))
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = "Add customer"
+        ctx["title"] = _("Add customer")
         return ctx
 
 
@@ -356,10 +358,10 @@ class CustomerUpdateView(CapabilityRequiredMixin, UpdateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.UPDATE, request=self.request,
                    target=f"customer:{self.object.name}")
-        messages.success(self.request, "Customer updated.")
+        messages.success(self.request, _("Customer updated."))
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = f"Edit {self.object.name}"
+        ctx["title"] = _("Edit %(n)s") % {"n": self.object.name}
         return ctx

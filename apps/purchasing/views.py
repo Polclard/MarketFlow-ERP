@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.utils.translation import gettext as _
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -69,12 +70,12 @@ class SupplierCreateView(CapabilityRequiredMixin, CreateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.CREATE, request=self.request,
                    target=f"supplier:{self.object.name}")
-        messages.success(self.request, "Supplier created.")
+        messages.success(self.request, _("Supplier created."))
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = "Add supplier"
+        ctx["title"] = _("Add supplier")
         return ctx
 
 
@@ -88,12 +89,12 @@ class SupplierUpdateView(CapabilityRequiredMixin, UpdateView):
         response = super().form_valid(form)
         log_action(AuditLog.Action.UPDATE, request=self.request,
                    target=f"supplier:{self.object.name}")
-        messages.success(self.request, "Supplier updated.")
+        messages.success(self.request, _("Supplier updated."))
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = f"Edit {self.object.name}"
+        ctx["title"] = _("Edit %(n)s") % {"n": self.object.name}
         return ctx
 
 
@@ -173,12 +174,12 @@ class PurchaseOrderCreateView(CapabilityRequiredMixin, _PurchaseOrderFormMixin, 
         log_action(AuditLog.Action.CREATE, request=self.request,
                    target=f"po:{self.object.number}",
                    detail=f"Created purchase order for {self.object.supplier.name}.")
-        messages.success(self.request, f"Purchase order {self.object.number} created.")
+        messages.success(self.request, _("Purchase order %(n)s created.") % {"n": self.object.number})
         return redirect(self.object.get_absolute_url())
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = "New purchase order"
+        ctx["title"] = _("New purchase order")
         return ctx
 
 
@@ -191,7 +192,7 @@ class PurchaseOrderUpdateView(CapabilityRequiredMixin, _PurchaseOrderFormMixin, 
     def dispatch(self, request, *args, **kwargs):
         self.object = self.get_object()
         if not self.object.is_editable:
-            messages.error(request, "Only draft purchase orders can be edited.")
+            messages.error(request, _("Only draft purchase orders can be edited."))
             return redirect(self.object.get_absolute_url())
         return super().dispatch(request, *args, **kwargs)
 
@@ -212,14 +213,14 @@ class PurchaseOrderUpdateView(CapabilityRequiredMixin, _PurchaseOrderFormMixin, 
         self.object.recalculate_totals()
         log_action(AuditLog.Action.UPDATE, request=self.request,
                    target=f"po:{self.object.number}")
-        messages.success(self.request, f"Purchase order {self.object.number} updated.")
+        messages.success(self.request, _("Purchase order %(n)s updated.") % {"n": self.object.number})
         return redirect(self.object.get_absolute_url())
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         if "formset" not in ctx:
             ctx["formset"] = PurchaseOrderItemFormSet(instance=self.object)
-        ctx["title"] = f"Edit {self.object.number}"
+        ctx["title"] = _("Edit %(n)s") % {"n": self.object.number}
         return ctx
 
 
@@ -236,7 +237,7 @@ class PurchaseOrderReceiveView(CapabilityRequiredMixin, View):
         log_action(AuditLog.Action.PO_RECEIVE, request=request,
                    target=f"po:{po.number}",
                    detail="Stock received into inventory.")
-        messages.success(request, f"Purchase order {po.number} received into stock.")
+        messages.success(request, _("Purchase order %(n)s received into stock.") % {"n": po.number})
         return redirect(po.get_absolute_url())
 
 
@@ -252,7 +253,7 @@ class PurchaseOrderCancelView(CapabilityRequiredMixin, View):
             return redirect(po.get_absolute_url())
         log_action(AuditLog.Action.UPDATE, request=request,
                    target=f"po:{po.number}", detail="Purchase order cancelled.")
-        messages.success(request, f"Purchase order {po.number} cancelled.")
+        messages.success(request, _("Purchase order %(n)s cancelled.") % {"n": po.number})
         return redirect(po.get_absolute_url())
 
 
@@ -262,13 +263,13 @@ class PurchaseOrderMarkOrderedView(CapabilityRequiredMixin, View):
     def post(self, request, pk):
         po = get_object_or_404(PurchaseOrder, pk=pk)
         if po.status != PurchaseOrder.Status.DRAFT:
-            messages.error(request, "Only draft orders can be marked as ordered.")
+            messages.error(request, _("Only draft orders can be marked as ordered."))
         elif not po.items.exists():
-            messages.error(request, "Add at least one item before ordering.")
+            messages.error(request, _("Add at least one item before ordering."))
         else:
             po.status = PurchaseOrder.Status.ORDERED
             po.save(update_fields=["status", "updated_at"])
             log_action(AuditLog.Action.UPDATE, request=request,
                        target=f"po:{po.number}", detail="Marked as ordered.")
-            messages.success(request, f"Purchase order {po.number} marked as ordered.")
+            messages.success(request, _("Purchase order %(n)s marked as ordered.") % {"n": po.number})
         return redirect(po.get_absolute_url())

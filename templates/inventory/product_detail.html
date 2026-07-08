@@ -1,51 +1,51 @@
 {% extends "base.html" %}
-{% load marketflow %}
-{% block title %}{{ product.name }}{% endblock %}
-{% block page_title %}Product{% endblock %}
+{% load marketflow i18n %}
+{% block title %}{{ product.display_name }}{% endblock %}
+{% block page_title %}{% trans "Product" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'inventory:product_list' %}">Products</a> / {{ product.name }}</div>
+<div class="breadcrumbs"><a href="{% url 'inventory:product_list' %}">{% trans "Products" %}</a> / {{ product.display_name }}</div>
 <div class="page-head">
-  <div><h1>{{ product.name }}</h1><div class="subtitle">SKU {{ product.sku }}{% if product.barcode %} · Barcode {{ product.barcode }}{% endif %}</div></div>
+  <div><h1>{{ product.display_name }}</h1><div class="subtitle">{% trans "SKU" %} {{ product.sku }}{% if product.barcode %} · {% trans "Barcode" %} {{ product.barcode }}{% endif %}</div></div>
   <div class="btn-row">
-    {% if can_adjust %}<a href="{% url 'inventory:stock_adjust' product.pk %}" class="btn btn-outline">Adjust stock</a>{% endif %}
+    {% if can_adjust %}<a href="{% url 'inventory:stock_adjust' product.pk %}" class="btn btn-outline">{% trans "Adjust stock" %}</a>{% endif %}
     {% if can_manage %}
-      <a href="{% url 'inventory:product_update' product.pk %}" class="btn btn-primary">Edit</a>
-      <form method="post" action="{% url 'inventory:product_toggle' product.pk %}" class="mb-0" data-confirm="{% if product.is_active %}Deactivate{% else %}Activate{% endif %} this product?">
+      <a href="{% url 'inventory:product_update' product.pk %}" class="btn btn-primary">{% trans "Edit" %}</a>
+      <form method="post" action="{% url 'inventory:product_toggle' product.pk %}" class="mb-0" data-confirm="{% if product.is_active %}{% trans 'Deactivate this product?' %}{% else %}{% trans 'Activate this product?' %}{% endif %}">
         {% csrf_token %}
-        <button class="btn btn-outline">{% if product.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+        <button class="btn btn-outline">{% if product.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}</button>
       </form>
     {% endif %}
   </div>
 </div>
 
 <div class="kpi-grid">
-  <div class="kpi accent-blue"><div class="kpi-label">In stock</div><div class="kpi-value">{{ product.quantity_in_stock|qty }}</div><div class="kpi-sub">{{ product.get_unit_display }}</div></div>
-  <div class="kpi accent-green"><div class="kpi-label">Sale price</div><div class="kpi-value">{{ product.sale_price|currency }}</div><div class="kpi-sub">Tax {{ product.tax_rate }}%</div></div>
-  <div class="kpi accent-amber"><div class="kpi-label">Cost price</div><div class="kpi-value">{{ product.cost_price|currency }}</div><div class="kpi-sub">Margin {{ product.margin|currency }}</div></div>
-  <div class="kpi accent-red"><div class="kpi-label">Stock value</div><div class="kpi-value">{{ product.stock_value|currency }}</div><div class="kpi-sub">At cost</div></div>
+  <div class="kpi accent-blue"><div class="kpi-label">{% trans "In stock" %}</div><div class="kpi-value">{{ product.quantity_in_stock|qty }}</div><div class="kpi-sub">{{ product.get_unit_display }}</div></div>
+  <div class="kpi accent-green"><div class="kpi-label">{% trans "Sale price" %}</div><div class="kpi-value">{{ product.sale_price|currency }}</div><div class="kpi-sub">{% trans "Tax" %} {{ product.tax_rate }}%</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">{% trans "Cost price" %}</div><div class="kpi-value">{{ product.cost_price|currency }}</div><div class="kpi-sub">{% trans "Margin" %} {{ product.margin|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">{% trans "Stock value" %}</div><div class="kpi-value">{{ product.stock_value|currency }}</div><div class="kpi-sub">{% trans "At cost" %}</div></div>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <div class="card-head">Details</div>
+    <div class="card-head">{% trans "Details" %}</div>
     <div class="card-body">
       <ul class="detail-list">
-        <li><span class="label">Category</span><span>{{ product.category.name }}</span></li>
-        <li><span class="label">Unit</span><span>{{ product.get_unit_display }}</span></li>
-        <li><span class="label">Reorder level</span><span>{{ product.reorder_level|qty }}</span></li>
-        <li><span class="label">Status</span><span>{% if product.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</span></li>
-        <li><span class="label">Created</span><span>{{ product.created_at|date:"M j, Y" }}</span></li>
+        <li><span class="label">{% trans "Category" %}</span><span>{{ product.category.display_name }}</span></li>
+        <li><span class="label">{% trans "Unit" %}</span><span>{{ product.get_unit_display }}</span></li>
+        <li><span class="label">{% trans "Reorder level" %}</span><span>{{ product.reorder_level|qty }}</span></li>
+        <li><span class="label">{% trans "Status" %}</span><span>{% if product.is_active %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-muted">{% trans "Inactive" %}</span>{% endif %}</span></li>
+        <li><span class="label">{% trans "Created" %}</span><span>{{ product.created_at|date:"M j, Y" }}</span></li>
       </ul>
-      {% if product.description %}<p class="muted mt-2">{{ product.description }}</p>{% endif %}
+      {% if product.display_description %}<p class="muted mt-2">{{ product.display_description }}</p>{% endif %}
     </div>
   </div>
 
   <div class="card">
-    <div class="card-head">Recent stock movements</div>
+    <div class="card-head">{% trans "Recent stock movements" %}</div>
     <div class="card-body tight">
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>When</th><th>Type</th><th class="num">Change</th><th class="num">After</th><th>Ref</th></tr></thead>
+          <thead><tr><th>{% trans "When" %}</th><th>{% trans "Type" %}</th><th class="num">{% trans "Change" %}</th><th class="num">{% trans "After" %}</th><th>{% trans "Ref" %}</th></tr></thead>
           <tbody>
             {% for m in movements %}
             <tr>
@@ -56,7 +56,7 @@
               <td class="muted">{{ m.reference|default:m.reason|default:"—" }}</td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" class="table-empty">No movements yet.</td></tr>
+            <tr><td colspan="5" class="table-empty">{% trans "No movements yet." %}</td></tr>
             {% endfor %}
           </tbody>
         </table>

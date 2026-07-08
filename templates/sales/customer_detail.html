@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% load marketflow %}
+{% load marketflow i18n %}
 {% block title %}{{ customer.name }}{% endblock %}
-{% block page_title %}Customer{% endblock %}
+{% block page_title %}{% trans "Customer" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'sales:customer_list' %}">Customers</a> / {{ customer.name }}</div>
+<div class="breadcrumbs"><a href="{% url 'sales:customer_list' %}">{% trans "Customers" %}</a> / {{ customer.name }}</div>
 <div class="page-head">
   <div><h1>{{ customer.name }}</h1></div>
-  <a href="{% url 'sales:customer_update' customer.pk %}" class="btn btn-primary">Edit</a>
+  <a href="{% url 'sales:customer_update' customer.pk %}" class="btn btn-primary">{% trans "Edit" %}</a>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <div class="card-head">Details</div>
+    <div class="card-head">{% trans "Details" %}</div>
     <div class="card-body">
       <ul class="detail-list">
-        <li><span class="label">Email</span><span>{{ customer.email|default:"—" }}</span></li>
-        <li><span class="label">Phone</span><span>{{ customer.phone|default:"—" }}</span></li>
-        <li><span class="label">Tax ID</span><span>{{ customer.tax_id|default:"—" }}</span></li>
-        <li><span class="label">Address</span><span>{{ customer.address|default:"—"|linebreaksbr }}</span></li>
+        <li><span class="label">{% trans "Email" %}</span><span>{{ customer.email|default:"—" }}</span></li>
+        <li><span class="label">{% trans "Phone" %}</span><span>{{ customer.phone|default:"—" }}</span></li>
+        <li><span class="label">{% trans "Tax ID" %}</span><span>{{ customer.tax_id|default:"—" }}</span></li>
+        <li><span class="label">{% trans "Address" %}</span><span>{{ customer.address|default:"—"|linebreaksbr }}</span></li>
       </ul>
     </div>
   </div>
   <div class="card">
-    <div class="card-head">Recent purchases</div>
+    <div class="card-head">{% trans "Recent purchases" %}</div>
     <div class="card-body tight">
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Sale</th><th>Date</th><th class="num">Total</th></tr></thead>
+          <thead><tr><th>{% trans "Sale" %}</th><th>{% trans "Date" %}</th><th class="num">{% trans "Total" %}</th></tr></thead>
           <tbody>
             {% for s in sales %}
             <tr><td><a href="{% url 'sales:sale_detail' s.pk %}">{{ s.number }}</a></td><td>{{ s.created_at|date:"M j, Y" }}</td><td class="num">{{ s.total|currency }}</td></tr>
             {% empty %}
-            <tr><td colspan="3" class="table-empty">No purchases yet.</td></tr>
+            <tr><td colspan="3" class="table-empty">{% trans "No purchases yet." %}</td></tr>
             {% endfor %}
           </tbody>
         </table>

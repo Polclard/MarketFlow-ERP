@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .managers import UserManager
 from .permissions import Role, capabilities_for
@@ -20,10 +21,11 @@ class User(AbstractUser):
     email = models.EmailField("email address", unique=True)
 
     role = models.CharField(
+        _("role"),
         max_length=20,
         choices=Role.CHOICES,
         default=Role.CASHIER,
-        help_text="Determines which parts of the system this employee can access.",
+        help_text=_("Determines which parts of the system this employee can access."),
     )
     phone = models.CharField(
         max_length=32,
@@ -87,18 +89,18 @@ class AuditLog(models.Model):
     """
 
     class Action(models.TextChoices):
-        LOGIN = "login", "Login"
-        LOGIN_FAILED = "login_failed", "Failed login"
-        LOGOUT = "logout", "Logout"
-        LOCKOUT = "lockout", "Account lockout"
-        CREATE = "create", "Create"
-        UPDATE = "update", "Update"
-        DELETE = "delete", "Delete"
-        STOCK_ADJUST = "stock_adjust", "Stock adjustment"
-        SALE = "sale", "Sale completed"
-        SALE_VOID = "sale_void", "Sale voided"
-        PAYMENT = "payment", "Payment recorded"
-        PO_RECEIVE = "po_receive", "Purchase order received"
+        LOGIN = "login", _("Login")
+        LOGIN_FAILED = "login_failed", _("Failed login")
+        LOGOUT = "logout", _("Logout")
+        LOCKOUT = "lockout", _("Account lockout")
+        CREATE = "create", _("Create")
+        UPDATE = "update", _("Update")
+        DELETE = "delete", _("Delete")
+        STOCK_ADJUST = "stock_adjust", _("Stock adjustment")
+        SALE = "sale", _("Sale completed")
+        SALE_VOID = "sale_void", _("Sale voided")
+        PAYMENT = "payment", _("Payment recorded")
+        PO_RECEIVE = "po_receive", _("Purchase order received")
 
     actor = models.ForeignKey(
         "accounts.User",

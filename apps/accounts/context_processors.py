@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from django.utils.translation import gettext_lazy as _
+
 from .permissions import Capability
 
 
@@ -20,28 +22,28 @@ def navigation(request):
 
     # (label, url_name, icon, capability, active-prefixes)
     definitions = [
-        ("Dashboard", "dashboard:home", "▦", None, ["dashboard:"]),
-        ("Point of Sale", "sales:pos", "🛒", Capability.PROCESS_SALES,
+        (_("Dashboard"), "dashboard:home", "▦", None, ["dashboard:"]),
+        (_("Point of Sale"), "sales:pos", "🛒", Capability.PROCESS_SALES,
          ["sales:pos", "sales:checkout", "sales:product_search"]),
-        ("Sales", "sales:sale_list", "🧾", Capability.VIEW_SALES,
+        (_("Sales"), "sales:sale_list", "🧾", Capability.VIEW_SALES,
          ["sales:sale_"]),
-        ("Invoices", "sales:invoice_list", "📄", Capability.VIEW_INVOICES,
+        (_("Invoices"), "sales:invoice_list", "📄", Capability.VIEW_INVOICES,
          ["sales:invoice_"]),
-        ("Customers", "sales:customer_list", "👥", Capability.MANAGE_CUSTOMERS,
+        (_("Customers"), "sales:customer_list", "👥", Capability.MANAGE_CUSTOMERS,
          ["sales:customer_"]),
-        ("Inventory", "inventory:product_list", "📦", Capability.VIEW_INVENTORY,
+        (_("Inventory"), "inventory:product_list", "📦", Capability.VIEW_INVENTORY,
          ["inventory:product_", "inventory:stock_"]),
-        ("Categories", "inventory:category_list", "🏷", Capability.MANAGE_INVENTORY,
+        (_("Categories"), "inventory:category_list", "🏷", Capability.MANAGE_INVENTORY,
          ["inventory:category_"]),
-        ("Suppliers", "purchasing:supplier_list", "🚚", Capability.VIEW_PURCHASING,
+        (_("Suppliers"), "purchasing:supplier_list", "🚚", Capability.VIEW_PURCHASING,
          ["purchasing:supplier_"]),
-        ("Purchase Orders", "purchasing:po_list", "📋", Capability.VIEW_PURCHASING,
+        (_("Purchase Orders"), "purchasing:po_list", "📋", Capability.VIEW_PURCHASING,
          ["purchasing:po_"]),
-        ("Reports", "reports:index", "📈", Capability.VIEW_REPORTS,
+        (_("Reports"), "reports:index", "📈", Capability.VIEW_REPORTS,
          ["reports:"]),
-        ("Users", "accounts:user_list", "🛡", Capability.MANAGE_USERS,
+        (_("Users"), "accounts:user_list", "🛡", Capability.MANAGE_USERS,
          ["accounts:user_"]),
-        ("Audit Log", "accounts:audit_log", "🕓", Capability.VIEW_AUDIT_LOG,
+        (_("Audit Log"), "accounts:audit_log", "🕓", Capability.VIEW_AUDIT_LOG,
          ["accounts:audit_"]),
     ]
 

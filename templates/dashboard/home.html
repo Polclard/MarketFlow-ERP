@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% load marketflow humanize %}
-{% block title %}Dashboard{% endblock %}
-{% block page_title %}Dashboard{% endblock %}
+{% load marketflow humanize i18n %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
+{% block page_title %}{% trans "Dashboard" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Welcome back, {{ request.user.get_full_name|default:request.user.username }}</h1>
+  <div><h1>{% blocktrans with name=request.user.get_full_name|default:request.user.username %}Welcome back, {{ name }}{% endblocktrans %}</h1>
     <div class="subtitle">{{ STORE_NAME }} · {% now "l, F j, Y" %}</div></div>
 </div>
 
 <div class="kpi-grid">
   {% if show_sales_kpis %}
   <div class="kpi accent-green">
-    <div class="kpi-label">Sales today</div>
+    <div class="kpi-label">{% trans "Sales today" %}</div>
     <div class="kpi-value">{{ kpi_today_total|currency }}</div>
-    <div class="kpi-sub">{{ kpi_today_count }} transaction{{ kpi_today_count|pluralize }}</div>
+    <div class="kpi-sub">{{ kpi_today_count }} {% trans "transactions" %}</div>
   </div>
   <div class="kpi accent-blue">
-    <div class="kpi-label">Revenue this month</div>
+    <div class="kpi-label">{% trans "Revenue this month" %}</div>
     <div class="kpi-value">{{ kpi_month_total|currency }}</div>
-    <div class="kpi-sub">Since the 1st</div>
+    <div class="kpi-sub">{% trans "Since the 1st" %}</div>
   </div>
   {% endif %}
   {% if show_inventory_kpis %}
   <div class="kpi accent-amber">
-    <div class="kpi-label">Active products</div>
+    <div class="kpi-label">{% trans "Active products" %}</div>
     <div class="kpi-value">{{ kpi_products }}</div>
-    <div class="kpi-sub">{{ kpi_low_stock_count }} low on stock</div>
+    <div class="kpi-sub">{{ kpi_low_stock_count }} {% trans "low on stock" %}</div>
   </div>
   {% endif %}
   {% if show_invoice_kpis %}
   <div class="kpi accent-red">
-    <div class="kpi-label">Outstanding invoices</div>
+    <div class="kpi-label">{% trans "Outstanding invoices" %}</div>
     <div class="kpi-value">{{ kpi_outstanding|currency }}</div>
-    <div class="kpi-sub">{{ kpi_outstanding_count }} unpaid</div>
+    <div class="kpi-sub">{{ kpi_outstanding_count }} {% trans "unpaid" %}</div>
   </div>
   {% endif %}
 </div>
@@ -40,11 +40,11 @@
 <div class="grid-2">
   {% if show_sales_kpis %}
   <div class="card">
-    <div class="card-head">Recent sales <a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline">View all</a></div>
+    <div class="card-head">{% trans "Recent sales" %} <a href="{% url 'sales:sale_list' %}" class="btn btn-sm btn-outline">{% trans "View all" %}</a></div>
     <div class="card-body tight">
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Sale</th><th>Cashier</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <thead><tr><th>{% trans "Sale" %}</th><th>{% trans "Cashier" %}</th><th class="num">{% trans "Total" %}</th><th>{% trans "Status" %}</th></tr></thead>
           <tbody>
             {% for s in recent_sales %}
             <tr>
@@ -54,7 +54,7 @@
               <td><span class="badge {{ s.status|badge_class }}">{{ s.get_status_display }}</span></td>
             </tr>
             {% empty %}
-            <tr><td colspan="4" class="table-empty">No sales yet. Head to the <a href="{% url 'sales:pos' %}">Point of Sale</a>.</td></tr>
+            <tr><td colspan="4" class="table-empty">{% trans "No sales yet." %} <a href="{% url 'sales:pos' %}">{% trans "Open the Point of Sale." %}</a></td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -65,20 +65,20 @@
 
   {% if show_inventory_kpis %}
   <div class="card">
-    <div class="card-head">Low stock alerts <a href="{% url 'inventory:product_list' %}?low=1" class="btn btn-sm btn-outline">View all</a></div>
+    <div class="card-head">{% trans "Low stock alerts" %} <a href="{% url 'inventory:product_list' %}?low=1" class="btn btn-sm btn-outline">{% trans "View all" %}</a></div>
     <div class="card-body tight">
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Reorder at</th></tr></thead>
+          <thead><tr><th>{% trans "Product" %}</th><th class="num">{% trans "In stock" %}</th><th class="num">{% trans "Reorder at" %}</th></tr></thead>
           <tbody>
             {% for p in low_stock %}
             <tr>
-              <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.name }}</a><br><span class="muted">{{ p.sku }}</span></td>
+              <td><a href="{% url 'inventory:product_detail' p.pk %}">{{ p.display_name }}</a><br><span class="muted">{{ p.sku }}</span></td>
               <td class="num">{% if p.is_out_of_stock %}<span class="badge badge-danger">{{ p.quantity_in_stock|qty }}</span>{% else %}<span class="badge badge-warning">{{ p.quantity_in_stock|qty }}</span>{% endif %}</td>
               <td class="num">{{ p.reorder_level|qty }}</td>
             </tr>
             {% empty %}
-            <tr><td colspan="3" class="table-empty">All products are well stocked. 🎉</td></tr>
+            <tr><td colspan="3" class="table-empty">{% trans "All products are well stocked. 🎉" %}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -90,7 +90,7 @@
 
 {% if top_products %}
 <div class="card">
-  <div class="card-head">Top products this week</div>
+  <div class="card-head">{% trans "Top products this week" %}</div>
   <div class="card-body">
     {% for p in top_products %}
     <div class="chart-row">

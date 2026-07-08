@@ -1,27 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Categories{% endblock %}
-{% block page_title %}Categories{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Categories" %}{% endblock %}
+{% block page_title %}{% trans "Categories" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Categories</h1><div class="subtitle">Organise your product catalogue.</div></div>
-  <a href="{% url 'inventory:category_create' %}" class="btn btn-primary">+ Add category</a>
+  <div><h1>{% trans "Categories" %}</h1><div class="subtitle">{% trans "Organise your product catalogue." %}</div></div>
+  <a href="{% url 'inventory:category_create' %}" class="btn btn-primary">+ {% trans "Add category" %}</a>
 </div>
 
 <div class="card">
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Name</th><th class="num">Products</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{% trans "Name" %}</th><th class="num">{% trans "Products" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
         <tbody>
           {% for c in categories %}
           <tr>
-            <td>{{ c.name }}{% if c.description %}<br><span class="muted">{{ c.description|truncatechars:60 }}</span>{% endif %}</td>
+            <td>{{ c.display_name }}{% if c.display_description %}<br><span class="muted">{{ c.display_description|truncatechars:60 }}</span>{% endif %}</td>
             <td class="num">{{ c.products.count }}</td>
-            <td>{% if c.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</td>
-            <td class="text-right"><a href="{% url 'inventory:category_update' c.pk %}" class="btn btn-sm btn-outline">Edit</a></td>
+            <td>{% if c.is_active %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-muted">{% trans "Inactive" %}</span>{% endif %}</td>
+            <td class="text-right"><a href="{% url 'inventory:category_update' c.pk %}" class="btn btn-sm btn-outline">{% trans "Edit" %}</a></td>
           </tr>
           {% empty %}
-          <tr><td colspan="4" class="table-empty">No categories yet.</td></tr>
+          <tr><td colspan="4" class="table-empty">{% trans "No categories yet." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

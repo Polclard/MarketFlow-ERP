@@ -6,21 +6,46 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
+
+
+def localized(instance, base_field):
+    """Return the value of ``base_field`` in the active language if a
+    ``{base_field}_{lang}`` field exists and is populated, else the base value.
+    """
+    lang = (get_language() or "en").split("-")[0]
+    if lang != "en":
+        translated = getattr(instance, f"{base_field}_{lang}", "")
+        if translated:
+            return translated
+    return getattr(instance, base_field)
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(_("name"), max_length=100, unique=True)
+    name_mk = models.CharField(_("name (Macedonian)"), max_length=100, blank=True)
     slug = models.SlugField(max_length=120, unique=True, blank=True)
-    description = models.TextField(blank=True)
-    is_active = models.BooleanField(default=True)
+    description = models.TextField(_("description"), blank=True)
+    description_mk = models.TextField(_("description (Macedonian)"), blank=True)
+    is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     class Meta:
         ordering = ["name"]
-        verbose_name_plural = "categories"
+        verbose_name = _("category")
+        verbose_name_plural = _("categories")
 
     def __str__(self):
         return self.name
+
+    @property
+    def display_name(self):
+        return localized(self, "name")
+
+    @property
+    def display_description(self):
+        return localized(self, "description")
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -45,19 +70,20 @@ class ProductQuerySet(models.QuerySet):
 
 class Product(models.Model):
     class Unit(models.TextChoices):
-        EACH = "each", "Each"
-        KILOGRAM = "kg", "Kilogram"
-        GRAM = "g", "Gram"
-        LITER = "l", "Liter"
-        MILLILITER = "ml", "Milliliter"
-        PACK = "pack", "Pack"
+        EACH = "each", _("Each")
+        KILOGRAM = "kg", _("Kilogram")
+        GRAM = "g", _("Gram")
+        LITER = "l", _("Liter")
+        MILLILITER = "ml", _("Milliliter")
+        PACK = "pack", _("Pack")
 
-    name = models.CharField(max_length=200)
+    name = models.CharField(_("name"), max_length=200)
+    name_mk = models.CharField(_("name (Macedonian)"), max_length=200, blank=True)
     sku = models.CharField(
         "SKU",
         max_length=50,
         unique=True,
-        help_text="Internal stock-keeping unit. Must be unique.",
+        help_text=_("Internal stock-keeping unit. Must be unique."),
     )
     barcode = models.CharField(
         max_length=64,
@@ -71,8 +97,9 @@ class Product(models.Model):
         on_delete=models.PROTECT,
         related_name="products",
     )
-    description = models.TextField(blank=True)
-    unit = models.CharField(max_length=8, choices=Unit.choices, default=Unit.EACH)
+    description = models.TextField(_("description"), blank=True)
+    description_mk = models.TextField(_("description (Macedonian)"), blank=True)
+    unit = models.CharField(_("unit"), max_length=8, choices=Unit.choices, default=Unit.EACH)
 
     cost_price = models.DecimalField(
         max_digits=12,
@@ -140,6 +167,14 @@ class Product(models.Model):
 
     # -- Derived helpers ---------------------------------------------------
     @property
+    def display_name(self):
+        return localized(self, "name")
+
+    @property
+    def display_description(self):
+        return localized(self, "description")
+
+    @property
     def is_low_stock(self) -> bool:
         return self.is_active and self.quantity_in_stock <= self.reorder_level
 
@@ -168,9 +203,9 @@ class StockMovement(models.Model):
     """
 
     class Type(models.TextChoices):
-        IN = "in", "Stock in"
-        OUT = "out", "Stock out"
-        ADJUSTMENT = "adjust", "Adjustment"
+        IN = "in", _("Stock in")
+        OUT = "out", _("Stock out")
+        ADJUSTMENT = "adjust", _("Adjustment")
 
     product = models.ForeignKey(
         Product,

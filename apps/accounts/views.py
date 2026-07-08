@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
+from django.utils.translation import gettext as _
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
     LoginView,
@@ -45,7 +46,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
     def form_valid(self, form):
-        messages.success(self.request, "Your profile has been updated.")
+        messages.success(self.request, _("Your profile has been updated."))
         return super().form_valid(form)
 
 
@@ -63,7 +64,7 @@ class AppPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
             target=f"user:{self.request.user.username}",
             detail="Password changed.",
         )
-        messages.success(self.request, "Your password has been changed.")
+        messages.success(self.request, _("Your password has been changed."))
         return response
 
 
@@ -108,12 +109,12 @@ class UserCreateView(CapabilityRequiredMixin, CreateView):
             target=f"user:{self.object.username}",
             detail=f"Created account with role {self.object.get_role_display()}.",
         )
-        messages.success(self.request, f"User “{self.object.username}” created.")
+        messages.success(self.request, _("User “%(u)s” created.") % {"u": self.object.username})
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = "Add employee"
+        ctx["title"] = _("Add employee")
         return ctx
 
 
@@ -137,12 +138,12 @@ class UserUpdateView(CapabilityRequiredMixin, UpdateView):
             target=f"user:{self.object.username}",
             detail="Updated account details.",
         )
-        messages.success(self.request, f"User “{self.object.username}” updated.")
+        messages.success(self.request, _("User “%(u)s” updated.") % {"u": self.object.username})
         return response
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["title"] = f"Edit {self.object.username}"
+        ctx["title"] = _("Edit %(u)s") % {"u": self.object.username}
         return ctx
 
 

@@ -1,0 +1,1053 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MarketFlow ERP\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: mk\n"
+"Plural-Forms: nplurals=2; plural=(n%10==1 && n%100!=11) ? 0 : 1;\n"
+
+msgid "%(name)s — currently %(qty)s %(unit)s on hand."
+msgstr "%(name)s — тековно %(qty)s %(unit)s на залиха."
+
+msgid "%(supplier)s · ordered %(date)s"
+msgstr "%(supplier)s · нарачано %(date)s"
+
+msgid "A reason is required to void a sale."
+msgstr "Потребна е причина за поништување продажба."
+
+msgid "Access denied"
+msgstr "Забранет пристап"
+
+msgid "Account"
+msgstr "Сметка"
+
+msgid "Account locked"
+msgstr "Сметката е заклучена"
+
+msgid "Account lockout"
+msgstr "Заклучување сметка"
+
+msgid "Accountant"
+msgstr "Сметководител"
+
+msgid "Action"
+msgstr "Дејство"
+
+msgid "Activate"
+msgstr "Активирај"
+
+msgid "Activate this product?"
+msgstr "Да се активира овој производ?"
+
+msgid "Active"
+msgstr "Активен"
+
+msgid "Active products"
+msgstr "Активни производи"
+
+msgid "Actor"
+msgstr "Извршител"
+
+msgid "Add at least one item before ordering."
+msgstr "Додадете барем една ставка пред нарачување."
+
+msgid "Add category"
+msgstr "Додади категорија"
+
+msgid "Add customer"
+msgstr "Додади клиент"
+
+msgid "Add employee"
+msgstr "Додади вработен"
+
+msgid "Add product"
+msgstr "Додади производ"
+
+msgid "Add supplier"
+msgstr "Додади добавувач"
+
+msgid "Address"
+msgstr "Адреса"
+
+msgid "Adjust stock"
+msgstr "Прилагоди залиха"
+
+msgid "Adjustment"
+msgstr "Прилагодување"
+
+msgid "After"
+msgstr "Потоа"
+
+msgid "All actions"
+msgstr "Сите дејства"
+
+msgid "All categories"
+msgstr "Сите категории"
+
+msgid "All products are well stocked. 🎉"
+msgstr "Сите производи имаат доволна залиха. 🎉"
+
+msgid "All statuses"
+msgstr "Сите статуси"
+
+msgid "Amount"
+msgstr "Износ"
+
+msgid "Amount tendered"
+msgstr "Даден износ"
+
+msgid "Apply"
+msgstr "Примени"
+
+msgid "At cost"
+msgstr "По набавна цена"
+
+msgid "At current cost price"
+msgstr "По тековна набавна цена"
+
+msgid "Audit Log"
+msgstr "Дневник на активности"
+
+msgid "Audit log"
+msgstr "Дневник на активности"
+
+msgid "Average sale"
+msgstr "Просечна продажба"
+
+msgid "Back to dashboard"
+msgstr "Назад кон контролната табла"
+
+msgid "Back to sale"
+msgstr "Назад кон продажба"
+
+msgid "Back to sign in"
+msgstr "Назад кон најава"
+
+msgid "Balance"
+msgstr "Салдо"
+
+msgid "Balance due"
+msgstr "Салдо за плаќање"
+
+msgid "Barcode"
+msgstr "Баркод"
+
+msgid "Best sellers by revenue"
+msgstr "Најпродавани според приход"
+
+msgid "Billed to"
+msgstr "Фактурирано на"
+
+msgid "By"
+msgstr "Од"
+
+msgid "By payment method"
+msgstr "Според начин на плаќање"
+
+msgid "Cancel"
+msgstr "Откажи"
+
+msgid "Cancel this purchase order?"
+msgstr "Да се откаже оваа порачка за набавка?"
+
+msgid "Cancelled"
+msgstr "Откажано"
+
+msgid "Card"
+msgstr "Картичка"
+
+msgid "Cart is empty. Add products to begin."
+msgstr "Кошничката е празна. Додадете производи за да започнете."
+
+msgid "Cash"
+msgstr "Готовина"
+
+msgid "Cashier"
+msgstr "Касиер"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Category"
+msgstr "Категорија"
+
+msgid "Category created."
+msgstr "Категоријата е создадена."
+
+msgid "Category updated."
+msgstr "Категоријата е ажурирана."
+
+msgid "Change"
+msgstr "Промена"
+
+msgid "Change due"
+msgstr "Кусур за враќање"
+
+msgid "Change given"
+msgstr "Вратен кусур"
+
+msgid "Change password"
+msgstr "Промени лозинка"
+
+msgid "Complete sale"
+msgstr "Заврши продажба"
+
+msgid "Completed"
+msgstr "Завршено"
+
+msgid "Contact"
+msgstr "Контакт"
+
+msgid "Contact details"
+msgstr "Контакт податоци"
+
+msgid "Cost of goods"
+msgstr "Набавна вредност"
+
+msgid "Cost price"
+msgstr "Набавна цена"
+
+msgid "Counted quantity on hand"
+msgstr "Изброена количина на залиха"
+
+msgid "Create"
+msgstr "Создавање"
+
+msgid "Created"
+msgstr "Создадено"
+
+msgid "Current sale"
+msgstr "Тековна продажба"
+
+msgid "Current stock position."
+msgstr "Тековна состојба на залиха."
+
+msgid "Customer"
+msgstr "Клиент"
+
+msgid "Customer created."
+msgstr "Клиентот е создаден."
+
+msgid "Customer updated."
+msgstr "Клиентот е ажуриран."
+
+msgid "Customers"
+msgstr "Клиенти"
+
+msgid "Daily revenue"
+msgstr "Дневен приход"
+
+msgid "Dashboard"
+msgstr "Контролна табла"
+
+msgid "Date"
+msgstr "Датум"
+
+msgid "Date joined"
+msgstr "Датум на приклучување"
+
+msgid "Deactivate"
+msgstr "Деактивирај"
+
+msgid "Deactivate this product?"
+msgstr "Да се деактивира овој производ?"
+
+msgid "Delete"
+msgstr "Бришење"
+
+msgid "Detail"
+msgstr "Детал"
+
+msgid "Details"
+msgstr "Детали"
+
+msgid "Determines which parts of the system this employee can access."
+msgstr "Одредува кои делови од системот може да ги користи овој вработен."
+
+msgid "Discount"
+msgstr "Попуст"
+
+msgid "Discounts given"
+msgstr "Дадени попусти"
+
+msgid "Draft"
+msgstr "Нацрт"
+
+msgid "Each"
+msgstr "Парче"
+
+msgid "Edit"
+msgstr "Измени"
+
+msgid "Edit %(n)s"
+msgstr "Измени %(n)s"
+
+msgid "Edit %(u)s"
+msgstr "Измени %(u)s"
+
+msgid "Edit category"
+msgstr "Измени категорија"
+
+msgid "Email"
+msgstr "Е-пошта"
+
+msgid "Employee"
+msgstr "Вработен"
+
+msgid "Employees"
+msgstr "Вработени"
+
+msgid "English"
+msgstr "Англиски"
+
+msgid "Estimated gross margin"
+msgstr "Проценета бруто маржа"
+
+msgid "Every completed and voided transaction."
+msgstr "Секоја завршена и поништена трансакција."
+
+msgid "Everything is well stocked. 🎉"
+msgstr "Сè има доволна залиха. 🎉"
+
+msgid "Excl. tax"
+msgstr "Без данок"
+
+msgid "Failed login"
+msgstr "Неуспешна најава"
+
+msgid "Filter"
+msgstr "Филтрирај"
+
+msgid "From"
+msgstr "Од"
+
+msgid "Gram"
+msgstr "Грам"
+
+msgid "Gross profit"
+msgstr "Бруто профит"
+
+msgid "Gross profit is estimated as net revenue (excluding tax) minus the current cost price of the items sold. Tax collected in this period: %(tax)s."
+msgstr "Бруто профитот е проценет како нето приход (без данок) минус тековната набавна цена на продадените производи. Наплатен данок во овој период: %(tax)s."
+
+msgid "IP"
+msgstr "IP"
+
+msgid "In stock"
+msgstr "На залиха"
+
+msgid "Inactive"
+msgstr "Неактивен"
+
+msgid "Internal stock-keeping unit. Must be unique."
+msgstr "Внатрешна шифра на артикл. Мора да биде уникатна."
+
+msgid "Inventory"
+msgstr "Залиха"
+
+msgid "Inventory valuation"
+msgstr "Вреднување на залиха"
+
+msgid "Invoice"
+msgstr "Фактура"
+
+msgid "Invoices"
+msgstr "Фактури"
+
+msgid "Issued"
+msgstr "Издадено"
+
+msgid "Issued %(issued)s"
+msgstr "Издадено %(issued)s"
+
+msgid "Items"
+msgstr "Ставки"
+
+msgid "Kilogram"
+msgstr "Килограм"
+
+msgid "Last login"
+msgstr "Последна најава"
+
+msgid "Line items"
+msgstr "Ставки"
+
+msgid "Line total"
+msgstr "Вкупно за ставка"
+
+msgid "Liter"
+msgstr "Литар"
+
+msgid "Log out"
+msgstr "Одјава"
+
+msgid "Login"
+msgstr "Најава"
+
+msgid "Logout"
+msgstr "Одјава"
+
+msgid "Low"
+msgstr "Ниска"
+
+msgid "Low & out of stock"
+msgstr "Ниска и без залиха"
+
+msgid "Low stock alerts"
+msgstr "Известувања за ниска залиха"
+
+msgid "Low stock only"
+msgstr "Само ниска залиха"
+
+msgid "Macedonian"
+msgstr "Македонски"
+
+msgid "Manage staff accounts and their roles."
+msgstr "Управувајте со сметките на вработените и нивните улоги."
+
+msgid "Manage your contact details and password."
+msgstr "Управувајте со вашите контакт податоци и лозинка."
+
+msgid "Margin"
+msgstr "Маржа"
+
+msgid "Mark ordered"
+msgstr "Означи како нарачано"
+
+msgid "Method"
+msgstr "Начин"
+
+msgid "Milliliter"
+msgstr "Милилитар"
+
+msgid "Mobile / wallet"
+msgstr "Мобилен / паричник"
+
+msgid "My profile"
+msgstr "Мој профил"
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Net revenue"
+msgstr "Нето приход"
+
+msgid "New"
+msgstr "Ново"
+
+msgid "New category"
+msgstr "Нова категорија"
+
+msgid "New order"
+msgstr "Нова порачка"
+
+msgid "New purchase order"
+msgstr "Нова порачка за набавка"
+
+msgid "New sale"
+msgstr "Нова продажба"
+
+msgid "No audit entries."
+msgstr "Нема записи во дневникот."
+
+msgid "No categories yet."
+msgstr "Сè уште нема категории."
+
+msgid "No change — counted quantity matched stock."
+msgstr "Нема промена — изброената количина се совпаѓа со залихата."
+
+msgid "No customers yet."
+msgstr "Сè уште нема клиенти."
+
+msgid "No data."
+msgstr "Нема податоци."
+
+msgid "No invoices found."
+msgstr "Не се пронајдени фактури."
+
+msgid "No items on this order."
+msgstr "Нема ставки во оваа порачка."
+
+msgid "No movements yet."
+msgstr "Сè уште нема движења."
+
+msgid "No payments recorded."
+msgstr "Нема евидентирани плаќања."
+
+msgid "No products found."
+msgstr "Не се пронајдени производи."
+
+msgid "No products."
+msgstr "Нема производи."
+
+msgid "No purchase orders yet."
+msgstr "Сè уште нема порачки за набавка."
+
+msgid "No purchases yet."
+msgstr "Сè уште нема купувања."
+
+msgid "No sales found."
+msgstr "Не се пронајдени продажби."
+
+msgid "No sales in this period."
+msgstr "Нема продажби во овој период."
+
+msgid "No sales yet."
+msgstr "Сè уште нема продажби."
+
+msgid "No suppliers yet."
+msgstr "Сè уште нема добавувачи."
+
+msgid "No users found."
+msgstr "Не се пронајдени корисници."
+
+msgid "Not found"
+msgstr "Не е пронајдено"
+
+msgid "Notes:"
+msgstr "Белешки:"
+
+msgid "Only draft orders can be marked as ordered."
+msgstr "Само нацрт-порачки може да се означат како нарачани."
+
+msgid "Only draft purchase orders can be edited."
+msgstr "Само нацрт-порачки може да се менуваат."
+
+msgid "Open POS"
+msgstr "Отвори каса"
+
+msgid "Open the Point of Sale."
+msgstr "Отвори ја касата."
+
+msgid "Order date"
+msgstr "Датум на порачка"
+
+msgid "Order details"
+msgstr "Детали за порачка"
+
+msgid "Order stock from your suppliers."
+msgstr "Нарачајте стока од вашите добавувачи."
+
+msgid "Ordered"
+msgstr "Нарачано"
+
+msgid "Organise your product catalogue."
+msgstr "Организирајте го вашиот каталог на производи."
+
+msgid "Out of stock"
+msgstr "Нема на залиха"
+
+msgid "Outstanding invoices"
+msgstr "Неплатени фактури"
+
+msgid "Overview"
+msgstr "Преглед"
+
+msgid "Owner / Administrator"
+msgstr "Сопственик / Администратор"
+
+msgid "PO"
+msgstr "ПН"
+
+msgid "Pack"
+msgstr "Пакување"
+
+msgid "Paid"
+msgstr "Платено"
+
+msgid "Paid (%(method)s)"
+msgstr "Платено (%(method)s)"
+
+msgid "Partially paid"
+msgstr "Делумно платено"
+
+msgid "Payment"
+msgstr "Плаќање"
+
+msgid "Payment due (credit sales)"
+msgstr "Рок за плаќање (продажба на кредит)"
+
+msgid "Payment recorded"
+msgstr "Евидентирано плаќање"
+
+msgid "Payment recorded."
+msgstr "Плаќањето е евидентирано."
+
+msgid "Payments"
+msgstr "Плаќања"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Please correct the payment details and retry."
+msgstr "Исправете ги деталите за плаќање и обидете се повторно."
+
+msgid "Please enter a valid payment amount."
+msgstr "Внесете важечки износ за плаќање."
+
+msgid "Point of Sale"
+msgstr "Каса (POS)"
+
+msgid "Potential margin"
+msgstr "Потенцијална маржа"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "Product"
+msgstr "Производ"
+
+msgid "Product “%(n)s” %(s)s."
+msgstr "Производот „%(n)s“ е %(s)s."
+
+msgid "Product “%(n)s” created."
+msgstr "Производот „%(n)s“ е создаден."
+
+msgid "Product “%(n)s” updated."
+msgstr "Производот „%(n)s“ е ажуриран."
+
+msgid "Products"
+msgstr "Производи"
+
+msgid "Profit"
+msgstr "Профит"
+
+msgid "Purchase Orders"
+msgstr "Порачки за набавка"
+
+msgid "Purchase order"
+msgstr "Порачка за набавка"
+
+msgid "Purchase order %(n)s cancelled."
+msgstr "Порачката за набавка %(n)s е откажана."
+
+msgid "Purchase order %(n)s created."
+msgstr "Порачката за набавка %(n)s е создадена."
+
+msgid "Purchase order %(n)s marked as ordered."
+msgstr "Порачката за набавка %(n)s е означена како нарачана."
+
+msgid "Purchase order %(n)s received into stock."
+msgstr "Порачката за набавка %(n)s е примена во залиха."
+
+msgid "Purchase order %(n)s updated."
+msgstr "Порачката за набавка %(n)s е ажурирана."
+
+msgid "Purchase order received"
+msgstr "Примена порачка за набавка"
+
+msgid "Purchase orders"
+msgstr "Порачки за набавка"
+
+msgid "Qty"
+msgstr "Кол."
+
+msgid "Quantity"
+msgstr "Количина"
+
+msgid "Reason for voiding this sale"
+msgstr "Причина за поништување на оваа продажба"
+
+msgid "Receipt"
+msgstr "Сметка"
+
+msgid "Receipt %(n)s"
+msgstr "Сметка %(n)s"
+
+msgid "Receipts and outstanding balances."
+msgstr "Сметки и неплатени салда."
+
+msgid "Receive all items into stock? This updates inventory."
+msgstr "Да се примат сите ставки во залиха? Ова ја ажурира залихата."
+
+msgid "Receive into stock"
+msgstr "Прими во залиха"
+
+msgid "Received"
+msgstr "Примено"
+
+msgid "Received %(date)s by %(who)s."
+msgstr "Примено %(date)s од %(who)s."
+
+msgid "Recent purchase orders"
+msgstr "Неодамнешни порачки за набавка"
+
+msgid "Recent purchases"
+msgstr "Неодамнешни купувања"
+
+msgid "Recent sales"
+msgstr "Неодамнешни продажби"
+
+msgid "Recent stock movements"
+msgstr "Неодамнешни движења на залиха"
+
+msgid "Record payment"
+msgstr "Евидентирај плаќање"
+
+msgid "Ref"
+msgstr "Реф."
+
+msgid "Regulars and account customers."
+msgstr "Редовни клиенти и клиенти на кредит."
+
+msgid "Remove"
+msgstr "Отстрани"
+
+msgid "Reorder at"
+msgstr "Нарачај на"
+
+msgid "Reorder level"
+msgstr "Праг за нарачка"
+
+msgid "Reports"
+msgstr "Извештаи"
+
+msgid "Reports & analytics"
+msgstr "Извештаи и аналитика"
+
+msgid "Retail value"
+msgstr "Малопродажна вредност"
+
+msgid "Revenue"
+msgstr "Приход"
+
+msgid "Revenue over time & payment mix"
+msgstr "Приход низ време и структура на плаќања"
+
+msgid "Revenue this month"
+msgstr "Приход овој месец"
+
+msgid "Role"
+msgstr "Улога"
+
+msgid "SKU"
+msgstr "Шифра"
+
+msgid "Sale"
+msgstr "Продажба"
+
+msgid "Sale %(n)s completed."
+msgstr "Продажбата %(n)s е завршена."
+
+msgid "Sale %(n)s voided and stock restored."
+msgstr "Продажбата %(n)s е поништена и залихата е вратена."
+
+msgid "Sale completed"
+msgstr "Завршена продажба"
+
+msgid "Sale price"
+msgstr "Продажна цена"
+
+msgid "Sale voided"
+msgstr "Поништена продажба"
+
+msgid "Sales"
+msgstr "Продажби"
+
+msgid "Sales receipt"
+msgstr "Сметка за продажба"
+
+msgid "Sales report"
+msgstr "Извештај за продажби"
+
+msgid "Sales today"
+msgstr "Продажби денес"
+
+msgid "Save"
+msgstr "Зачувај"
+
+msgid "Save adjustment"
+msgstr "Зачувај прилагодување"
+
+msgid "Save changes"
+msgstr "Зачувај промени"
+
+msgid "Save order"
+msgstr "Зачувај порачка"
+
+msgid "Save product"
+msgstr "Зачувај производ"
+
+msgid "Search"
+msgstr "Пребарај"
+
+msgid "Search a product or scan a barcode to start a sale."
+msgstr "Пребарајте производ или скенирајте баркод за да започнете продажба."
+
+msgid "Search customers…"
+msgstr "Пребарај клиенти…"
+
+msgid "Search invoice # or name…"
+msgstr "Пребарај бр. на фактура или име…"
+
+msgid "Search name, SKU, barcode…"
+msgstr "Пребарај по име, шифра, баркод…"
+
+msgid "Search products by name, SKU or barcode…"
+msgstr "Пребарај производи по име, шифра или баркод…"
+
+msgid "Search sale # or customer…"
+msgstr "Пребарај бр. на продажба или клиент…"
+
+msgid "Search suppliers…"
+msgstr "Пребарај добавувачи…"
+
+msgid "Search users…"
+msgstr "Пребарај корисници…"
+
+msgid "Server error"
+msgstr "Грешка на серверот"
+
+msgid "Share"
+msgstr "Удел"
+
+msgid "Sign in"
+msgstr "Најави се"
+
+msgid "Sign in to %(STORE_NAME)s"
+msgstr "Најавете се на %(STORE_NAME)s"
+
+msgid "Since the 1st"
+msgstr "Од 1-ви"
+
+msgid "Something went wrong on our end. Please try again."
+msgstr "Нешто тргна наопаку кај нас. Обидете се повторно."
+
+msgid "Spare rows are ignored if left blank. Products can be added once — edit quantities to combine."
+msgstr "Празните редови се игнорираат. Секој производ се додава еднаш — изменете ги количините за да ги комбинирате."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Stock"
+msgstr "Залиха"
+
+msgid "Stock adjustment"
+msgstr "Прилагодување на залиха"
+
+msgid "Stock clerk"
+msgstr "Магационер"
+
+msgid "Stock for “%(n)s” set to %(q)s."
+msgstr "Залихата за „%(n)s“ е поставена на %(q)s."
+
+msgid "Stock in"
+msgstr "Влез на залиха"
+
+msgid "Stock out"
+msgstr "Излез на залиха"
+
+msgid "Stock value"
+msgstr "Вредност на залиха"
+
+msgid "Stock value & low stock"
+msgstr "Вредност на залиха и ниска залиха"
+
+msgid "Stock value (cost)"
+msgstr "Вредност на залиха (набавна)"
+
+msgid "Stock value by category"
+msgstr "Вредност на залиха по категорија"
+
+msgid "Store credit (pay later)"
+msgstr "Кредит во продавница (подоцнежно плаќање)"
+
+msgid "Store manager"
+msgstr "Менаџер на продавница"
+
+msgid "Subtotal"
+msgstr "Меѓузбир"
+
+msgid "Summary"
+msgstr "Преглед"
+
+msgid "Supplier"
+msgstr "Добавувач"
+
+msgid "Supplier created."
+msgstr "Добавувачот е создаден."
+
+msgid "Supplier updated."
+msgstr "Добавувачот е ажуриран."
+
+msgid "Suppliers"
+msgstr "Добавувачи"
+
+msgid "Tamper-evident record of security & business events."
+msgstr "Заштитен запис на безбедносни и деловни настани."
+
+msgid "Target"
+msgstr "Цел"
+
+msgid "Tax"
+msgstr "Данок"
+
+msgid "Tax ID"
+msgstr "Даночен број"
+
+msgid "Tax collected"
+msgstr "Наплатен данок"
+
+msgid "Thank you for shopping with us!"
+msgstr "Ви благодариме за купувањето!"
+
+msgid "The cart data was invalid. Please try again."
+msgstr "Податоците за кошничката се неважечки. Обидете се повторно."
+
+msgid "The page you’re looking for doesn’t exist."
+msgstr "Страницата што ја барате не постои."
+
+msgid "This sale was voided %(date)s by %(who)s. Reason: %(reason)s"
+msgstr "Оваа продажба беше поништена %(date)s од %(who)s. Причина: %(reason)s"
+
+msgid "To"
+msgstr "До"
+
+msgid "Toggle menu"
+msgstr "Мени"
+
+msgid "Too many failed sign-in attempts. For your security this account has been temporarily locked. Please try again later or contact your administrator."
+msgstr "Премногу неуспешни обиди за најава. За ваша безбедност оваа сметка е привремено заклучена. Обидете се повторно подоцна или контактирајте го администраторот."
+
+msgid "Top products"
+msgstr "Најпродавани производи"
+
+msgid "Top products this week"
+msgstr "Најпродавани производи оваа недела"
+
+msgid "Total"
+msgstr "Вкупно"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Uncategorised"
+msgstr "Без категорија"
+
+msgid "Understand how your store is performing."
+msgstr "Разберете како работи вашата продавница."
+
+msgid "Unit"
+msgstr "Единица"
+
+msgid "Unit cost"
+msgstr "Единечна цена"
+
+msgid "Unit price"
+msgstr "Единечна цена"
+
+msgid "Units sold"
+msgstr "Продадени единици"
+
+msgid "Unpaid"
+msgstr "Неплатено"
+
+msgid "Update"
+msgstr "Ажурирање"
+
+msgid "Update password"
+msgstr "Ажурирај лозинка"
+
+msgid "User “%(u)s” created."
+msgstr "Корисникот „%(u)s“ е создаден."
+
+msgid "User “%(u)s” updated."
+msgstr "Корисникот „%(u)s“ е ажуриран."
+
+msgid "Username"
+msgstr "Корисничко име"
+
+msgid "Users"
+msgstr "Корисници"
+
+msgid "Value (cost)"
+msgstr "Вредност (набавна)"
+
+msgid "Vendors you buy stock from."
+msgstr "Добавувачи од кои купувате стока."
+
+msgid "View all"
+msgstr "Прикажи ги сите"
+
+msgid "Void sale"
+msgstr "Поништи продажба"
+
+msgid "Void this sale and restore stock?"
+msgstr "Да се поништи оваа продажба и да се врати залихата?"
+
+msgid "Voided"
+msgstr "Поништено"
+
+msgid "Voiding returns all items to stock and cannot be undone."
+msgstr "Поништувањето ги враќа сите ставки во залиха и е неповратно."
+
+msgid "Walk-in"
+msgstr "Готовински клиент"
+
+msgid "Walk-in customer"
+msgstr "Готовински клиент"
+
+msgid "Welcome back, %(name)s"
+msgstr "Добредојде повторно, %(name)s"
+
+msgid "When"
+msgstr "Кога"
+
+msgid "You don’t have permission to view this page."
+msgstr "Немате дозвола да ја видите оваа страница."
+
+msgid "Your full product catalogue and stock levels."
+msgstr "Вашиот целосен каталог на производи и нивоа на залиха."
+
+msgid "Your password has been changed."
+msgstr "Вашата лозинка е променета."
+
+msgid "Your profile has been updated."
+msgstr "Вашиот профил е ажуриран."
+
+msgid "activated"
+msgstr "активиран"
+
+msgid "active"
+msgstr "активен"
+
+msgid "categories"
+msgstr "категории"
+
+msgid "category"
+msgstr "категорија"
+
+msgid "deactivated"
+msgstr "деактивиран"
+
+msgid "description"
+msgstr "опис"
+
+msgid "description (Macedonian)"
+msgstr "опис (македонски)"
+
+msgid "due %(due)s"
+msgstr "рок %(due)s"
+
+msgid "e.g. stock take, damage, spoilage"
+msgstr "пр. попис, оштетување, расипување"
+
+msgid "low on stock"
+msgstr "со ниска залиха"
+
+msgid "name"
+msgstr "име"
+
+msgid "name (Macedonian)"
+msgstr "име (македонски)"
+
+msgid "sales"
+msgstr "продажби"
+
+msgid "transactions"
+msgstr "трансакции"
+
+msgid "unpaid"
+msgstr "неплатени"

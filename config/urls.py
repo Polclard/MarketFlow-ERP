@@ -14,6 +14,8 @@ admin.site.index_title = "System administration"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Built-in language switcher (POST language + next).
+    path("i18n/", include("django.conf.urls.i18n")),
     path("", include("apps.dashboard.urls")),
     path("accounts/", include("apps.accounts.urls")),
     path("inventory/", include("apps.inventory.urls")),

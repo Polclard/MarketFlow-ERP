@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'inventory:product_list' %}">Products</a> / {{ title }}</div>
+<div class="breadcrumbs"><a href="{% url 'inventory:product_list' %}">{% trans "Products" %}</a> / {{ title }}</div>
 <div class="page-head"><div><h1>{{ title }}</h1></div></div>
 
 <div class="card w-form">
@@ -14,8 +15,8 @@
         {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save product</button>
-        <a href="{% url 'inventory:product_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">{% trans "Save product" %}</button>
+        <a href="{% url 'inventory:product_list' %}" class="btn btn-outline">{% trans "Cancel" %}</a>
       </div>
     </form>
   </div>

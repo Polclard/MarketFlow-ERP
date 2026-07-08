@@ -1,16 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Employees{% endblock %}
-{% block page_title %}Employees{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Employees" %}{% endblock %}
+{% block page_title %}{% trans "Employees" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Employees</h1><div class="subtitle">Manage staff accounts and their roles.</div></div>
-  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">+ Add employee</a>
+  <div><h1>{% trans "Employees" %}</h1><div class="subtitle">{% trans "Manage staff accounts and their roles." %}</div></div>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">+ {% trans "Add employee" %}</a>
 </div>
 
 <div class="toolbar">
   <form method="get">
-    <input type="search" name="q" value="{{ search }}" placeholder="Search users…" class="form-input search-input">
-    <button class="btn btn-outline">Search</button>
+    <input type="search" name="q" value="{{ search }}" placeholder="{% trans 'Search users…' %}" class="form-input search-input">
+    <button class="btn btn-outline">{% trans "Search" %}</button>
   </form>
 </div>
 
@@ -18,7 +19,7 @@
   <div class="card-body tight">
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{% trans "Username" %}</th><th>{% trans "Name" %}</th><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
         <tbody>
           {% for u in users %}
           <tr>
@@ -26,11 +27,11 @@
             <td>{{ u.get_full_name|default:"—" }}</td>
             <td>{{ u.email }}</td>
             <td>{{ u.role_label }}</td>
-            <td>{% if u.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-muted">Inactive</span>{% endif %}</td>
-            <td class="text-right"><a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-sm btn-outline">Edit</a></td>
+            <td>{% if u.is_active %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-muted">{% trans "Inactive" %}</span>{% endif %}</td>
+            <td class="text-right"><a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-sm btn-outline">{% trans "Edit" %}</a></td>
           </tr>
           {% empty %}
-          <tr><td colspan="6" class="table-empty">No users found.</td></tr>
+          <tr><td colspan="6" class="table-empty">{% trans "No users found." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

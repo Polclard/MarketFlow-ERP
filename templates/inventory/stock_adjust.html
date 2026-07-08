@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load marketflow %}
-{% block title %}Adjust stock{% endblock %}
-{% block page_title %}Adjust stock{% endblock %}
+{% load marketflow i18n %}
+{% block title %}{% trans "Adjust stock" %}{% endblock %}
+{% block page_title %}{% trans "Adjust stock" %}{% endblock %}
 {% block content %}
-<div class="breadcrumbs"><a href="{% url 'inventory:product_detail' product.pk %}">{{ product.name }}</a> / Adjust stock</div>
-<div class="page-head"><div><h1>Adjust stock</h1><div class="subtitle">{{ product.name }} — currently {{ product.quantity_in_stock|qty }} {{ product.get_unit_display|lower }} on hand.</div></div></div>
+<div class="breadcrumbs"><a href="{% url 'inventory:product_detail' product.pk %}">{{ product.display_name }}</a> / {% trans "Adjust stock" %}</div>
+<div class="page-head"><div><h1>{% trans "Adjust stock" %}</h1><div class="subtitle">{% blocktrans with name=product.display_name qty=product.quantity_in_stock|qty unit=product.get_unit_display|lower %}{{ name }} — currently {{ qty }} {{ unit }} on hand.{% endblocktrans %}</div></div></div>
 
 <div class="card w-narrow">
   <div class="card-body">
@@ -12,8 +12,8 @@
       {% csrf_token %}
       {% for field in form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save adjustment</button>
-        <a href="{% url 'inventory:product_detail' product.pk %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">{% trans "Save adjustment" %}</button>
+        <a href="{% url 'inventory:product_detail' product.pk %}" class="btn btn-outline">{% trans "Cancel" %}</a>
       </div>
     </form>
   </div>
