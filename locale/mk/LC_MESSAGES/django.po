@@ -365,6 +365,9 @@ msgstr "Неуспешна најава"
 msgid "Filter"
 msgstr "Филтрирај"
 
+msgid "First page"
+msgstr "Прва страница"
+
 msgid "From"
 msgstr "Од"
 
@@ -424,6 +427,9 @@ msgstr "Килограм"
 
 msgid "Last login"
 msgstr "Последна најава"
+
+msgid "Last page"
+msgstr "Последна страница"
 
 msgid "Line items"
 msgstr "Ставки"
@@ -512,6 +518,9 @@ msgstr "Следна"
 msgid "No audit entries."
 msgstr "Нема записи во дневникот."
 
+msgid "No categories found."
+msgstr "Не се пронајдени категории."
+
 msgid "No categories yet."
 msgstr "Сè уште нема категории."
 
@@ -529,6 +538,9 @@ msgstr "Не се пронајдени фактури."
 
 msgid "No items on this order."
 msgstr "Нема ставки во оваа порачка."
+
+msgid "No matches"
+msgstr "Нема совпаѓања"
 
 msgid "No matching products."
 msgstr "Нема пронајдени производи."
@@ -631,6 +643,9 @@ msgstr "ПН"
 
 msgid "Pack"
 msgstr "Пакување"
+
+msgid "Pagination"
+msgstr "Пагинација"
 
 msgid "Paid"
 msgstr "Платено"
@@ -896,6 +911,12 @@ msgstr "Пребарај"
 msgid "Search a product or scan a barcode to start a sale."
 msgstr "Пребарајте производ или скенирајте баркод за да започнете продажба."
 
+msgid "Search categories…"
+msgstr "Пребарај категории…"
+
+msgid "Search customer by name, email or phone…"
+msgstr "Пребарај клиент по име, е-пошта или телефон…"
+
 msgid "Search customers…"
 msgstr "Пребарај клиенти…"
 
@@ -907,6 +928,9 @@ msgstr "Пребарај бр. на фактура или име…"
 
 msgid "Search name, SKU, barcode…"
 msgstr "Пребарај по име, шифра, баркод…"
+
+msgid "Search product by name, SKU or barcode…"
+msgstr "Пребарај производ по име, шифра или баркод…"
 
 msgid "Search products by name, SKU or barcode…"
 msgstr "Пребарај производи по име, шифра или баркод…"
@@ -925,6 +949,9 @@ msgstr "Грешка на серверот"
 
 msgid "Share"
 msgstr "Удел"
+
+msgid "Showing %(start)s–%(end)s of %(total)s"
+msgstr "Прикажани %(start)s–%(end)s од %(total)s"
 
 msgid "Sign in"
 msgstr "Најави се"
@@ -1114,6 +1141,9 @@ msgstr "Добавувачи од кои купувате стока."
 
 msgid "View all"
 msgstr "Прикажи ги сите"
+
+msgid "View all %(low_stock_count)s low-stock products"
+msgstr "Прикажи ги сите %(low_stock_count)s производи со ниска залиха"
 
 msgid "Void sale"
 msgstr "Поништи продажба"

@@ -87,6 +87,35 @@ class ProductSearchView(View):
 
 
 @method_decorator(capability_required(Capability.PROCESS_SALES), name="dispatch")
+class CustomerSearchView(View):
+    """JSON customer lookup for the POS customer autocomplete.
+
+    Returns at most 20 matches so the POS never renders the whole customer
+    base into the page, however many customers exist.
+    """
+
+    def get(self, request):
+        term = request.GET.get("q", "").strip()
+        results = []
+        if term:
+            qs = (
+                Customer.objects.filter(is_active=True)
+                .filter(
+                    Q(name__icontains=term)
+                    | Q(email__icontains=term)
+                    | Q(phone__icontains=term)
+                )
+                .order_by("name")[:20]
+            )
+            for cust in qs:
+                label = cust.name
+                if cust.phone:
+                    label = f"{cust.name} · {cust.phone}"
+                results.append({"id": cust.pk, "text": label})
+        return JsonResponse({"results": results})
+
+
+@method_decorator(capability_required(Capability.PROCESS_SALES), name="dispatch")
 @method_decorator(require_POST, name="dispatch")
 class CheckoutView(View):
     """Process a POS checkout and create the sale + invoice."""

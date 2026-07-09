@@ -2,8 +2,8 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, DecimalField, F, Sum
-from django.db.models.functions import Coalesce
+from django.db.models import Count, DecimalField, F, Sum, Value
+from django.db.models.functions import Coalesce, Greatest
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -50,16 +50,23 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             ctx["kpi_low_stock_count"] = Product.objects.low_stock().count()
             ctx["show_inventory_kpis"] = True
 
-        # Outstanding invoices
+        # Outstanding invoices — summed in the database so the dashboard stays
+        # fast no matter how many unpaid invoices exist (no per-row Python loop).
         if user.has_capability(Capability.VIEW_INVOICES):
             outstanding = Invoice.objects.exclude(status=Invoice.Status.PAID).filter(
                 sale__status=Sale.Status.COMPLETED
             )
-            total_due = ZERO
-            for inv in outstanding.select_related("sale"):
-                total_due += inv.balance_due
-            ctx["kpi_outstanding"] = total_due
-            ctx["kpi_outstanding_count"] = outstanding.count()
+            balance_due = Greatest(
+                F("sale__total") - F("amount_paid"),
+                Value(ZERO),
+                output_field=_money,
+            )
+            agg = outstanding.aggregate(
+                due=Coalesce(Sum(balance_due), ZERO, output_field=_money),
+                count=Count("id"),
+            )
+            ctx["kpi_outstanding"] = agg["due"]
+            ctx["kpi_outstanding_count"] = agg["count"]
             ctx["show_invoice_kpis"] = True
 
         # Top products this week (by revenue). Group by the live product so the

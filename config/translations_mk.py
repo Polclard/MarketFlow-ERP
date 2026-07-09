@@ -413,6 +413,7 @@ TRANSLATIONS = {
     "Payment method": "Начин на плаќање",
     "Reference": "Референца",
     "Image": "Слика",
+    "Product Image": "Слика на производ",
 
     # -- Form field help text ---------------------------------------------
     "Scannable barcode (EAN/UPC). Optional but must be unique.":
@@ -430,6 +431,22 @@ TRANSLATIONS = {
     # -- Pagination --------------------------------------------------------
     "Prev": "Претходна",
     "Next": "Следна",
+    "Pagination": "Пагинација",
+    "First page": "Прва страница",
+    "Last page": "Последна страница",
+    "Showing %(start)s–%(end)s of %(total)s":
+        "Прикажани %(start)s–%(end)s од %(total)s",
+
+    # -- Search / autocomplete --------------------------------------------
+    "Search categories…": "Пребарај категории…",
+    "No categories found.": "Не се пронајдени категории.",
+    "No matches": "Нема совпаѓања",
+    "Search product by name, SKU or barcode…":
+        "Пребарај производ по име, шифра или баркод…",
+    "Search customer by name, email or phone…":
+        "Пребарај клиент по име, е-пошта или телефон…",
+    "View all %(low_stock_count)s low-stock products":
+        "Прикажи ги сите %(low_stock_count)s производи со ниска залиха",
 
     # -- POS client-side (JavaScript) -------------------------------------
     "in stock": "на залиха",

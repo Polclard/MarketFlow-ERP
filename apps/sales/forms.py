@@ -1,9 +1,11 @@
 from decimal import Decimal
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
+from apps.accounts.widgets import AutocompleteSelect, limit_choices_to_selected
 
 from .models import Customer, Sale
 
@@ -39,6 +41,7 @@ class CheckoutForm(StyledFormMixin, forms.Form):
         required=False,
         empty_label=_("Walk-in customer"),
         label=_("Customer"),
+        widget=AutocompleteSelect(placeholder=_("Search customer by name, email or phone…")),
     )
     payment_method = forms.ChoiceField(
         choices=Sale.PaymentMethod.choices, label=_("Payment method")
@@ -59,6 +62,10 @@ class CheckoutForm(StyledFormMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["customer"].widget.search_url = reverse_lazy("sales:customer_search")
+        # Render only the selected customer (if any); the rest are searched on
+        # demand, so the POS page stays small with thousands of customers.
+        limit_choices_to_selected(self["customer"])
         self._style_widgets()
 
     def clean_discount_total(self):

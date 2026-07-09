@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.utils.translation import gettext as _
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -28,6 +28,29 @@ class CategoryListView(CapabilityRequiredMixin, ListView):
     model = Category
     template_name = "inventory/category_list.html"
     context_object_name = "categories"
+    paginate_by = 25
+
+    def get_queryset(self):
+        # Annotate the product count in a single query instead of a per-row
+        # COUNT in the template, so the page stays fast with many categories.
+        qs = Category.objects.annotate(product_count=Count("products"))
+        search = self.request.GET.get("q", "").strip()
+        active = self.request.GET.get("active", "")
+        if search:
+            qs = qs.filter(
+                Q(name__icontains=search)
+                | Q(name_mk__icontains=search)
+                | Q(description__icontains=search)
+            )
+        if active in ("1", "0"):
+            qs = qs.filter(is_active=(active == "1"))
+        return qs.order_by("name")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["search"] = self.request.GET.get("q", "")
+        ctx["selected_active"] = self.request.GET.get("active", "")
+        return ctx
 
 
 class CategoryCreateView(CapabilityRequiredMixin, CreateView):

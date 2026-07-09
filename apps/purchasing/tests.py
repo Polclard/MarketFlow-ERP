@@ -1,14 +1,19 @@
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import translation
 
+from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
 
-from .forms import PurchaseOrderItemForm
+from .forms import PurchaseOrderItemForm, PurchaseOrderItemFormSet
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
 from .services import cancel_purchase_order, receive_purchase_order
+
+User = get_user_model()
 
 
 class PurchaseOrderTests(TestCase):
@@ -81,3 +86,79 @@ class PurchaseOrderItemFormTests(TestCase):
         self.product.save(update_fields=["name_mk"])
         with translation.override("mk"):
             self.assertEqual(self._product_label(), "Whole Milk 1L (MILK-1)")
+
+
+@override_settings(AXES_ENABLED=False)
+class PurchaseOrderPickerScaleTests(TestCase):
+    """The line-item product picker must not render an <option> per product,
+    yet must still validate and save a posted product id like the old select."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.manager = User.objects.create_user(
+            "mgr", "mgr@example.com", "StrongPass123!", role=Role.MANAGER
+        )
+        cls.supplier = Supplier.objects.create(name="Acme")
+        cls.cat = Category.objects.create(name="Bulk", slug="bulk")
+        Product.objects.bulk_create([
+            Product(name=("Milk" if i % 5 == 0 else "Item") + f" {i:04d}",
+                    sku=f"SKU-{i:04d}", category=cls.cat,
+                    cost_price=Decimal("1.00"), sale_price=Decimal("2.00"))
+            for i in range(500)
+        ])
+        cls.product = Product.objects.get(sku="SKU-0000")
+
+    def setUp(self):
+        self.client.force_login(self.manager)
+
+    def test_form_renders_only_bounded_options(self):
+        form = PurchaseOrderItemForm()
+        html = str(form["product"])
+        # An unbound row shows only the blank option — never 500.
+        self.assertLessEqual(html.count("<option"), 1)
+        self.assertIn("js-autocomplete", html)
+        self.assertIn("data-autocomplete-url", html)
+
+    def test_form_still_validates_posted_product(self):
+        form = PurchaseOrderItemForm(
+            data={"product": self.product.pk, "quantity": "3", "unit_cost": "1.00"}
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["product"], self.product)
+
+    def test_create_view_saves_posted_product(self):
+        prefix = PurchaseOrderItemFormSet().prefix
+        data = {
+            "supplier": self.supplier.pk,
+            "order_date": "2026-07-09",
+            f"{prefix}-TOTAL_FORMS": "3",
+            f"{prefix}-INITIAL_FORMS": "0",
+            f"{prefix}-MIN_NUM_FORMS": "1",
+            f"{prefix}-MAX_NUM_FORMS": "1000",
+            f"{prefix}-0-product": str(self.product.pk),
+            f"{prefix}-0-quantity": "5",
+            f"{prefix}-0-unit_cost": "1.25",
+        }
+        for row in (1, 2):
+            data[f"{prefix}-{row}-product"] = ""
+            data[f"{prefix}-{row}-quantity"] = ""
+            data[f"{prefix}-{row}-unit_cost"] = ""
+        resp = self.client.post(reverse("purchasing:po_create"), data)
+        self.assertEqual(resp.status_code, 302)
+        po = PurchaseOrder.objects.latest("id")
+        self.assertEqual(po.items.count(), 1)
+        self.assertEqual(po.items.get().product, self.product)
+
+    def test_product_search_endpoint_capped_and_gated(self):
+        resp = self.client.get(reverse("purchasing:product_search"), {"q": "Milk"})
+        self.assertEqual(resp.status_code, 200)
+        results = resp.json()["results"]
+        self.assertLessEqual(len(results), 20)
+        self.assertTrue(all("Milk" in r["text"] for r in results))
+
+        cashier = User.objects.create_user(
+            "cash", "cash@example.com", "StrongPass123!", role=Role.CASHIER
+        )
+        self.client.force_login(cashier)
+        resp = self.client.get(reverse("purchasing:product_search"), {"q": "Milk"})
+        self.assertEqual(resp.status_code, 403)

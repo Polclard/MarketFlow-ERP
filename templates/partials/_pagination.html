@@ -1,16 +1,33 @@
-{% load i18n %}
+{% load i18n marketflow %}
 {% if is_paginated %}
-<div class="pagination">
+<nav class="pagination" aria-label="{% trans 'Pagination' %}">
   {% if page_obj.has_previous %}
-    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">‹ {% trans "Prev" %}</a>
+    <a href="{% querystring page=1 %}" aria-label="{% trans 'First page' %}">«</a>
+    <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev">‹ {% trans "Prev" %}</a>
   {% else %}
+    <span class="muted" aria-hidden="true">«</span>
     <span class="muted">‹ {% trans "Prev" %}</span>
   {% endif %}
-  <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+  {% for num in page_obj|elided_pages %}
+    {% if num == page_obj.paginator.ELLIPSIS %}
+      <span class="muted page-ellipsis">{{ num }}</span>
+    {% elif num == page_obj.number %}
+      <span class="current" aria-current="page">{{ num }}</span>
+    {% else %}
+      <a href="{% querystring page=num %}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
   {% if page_obj.has_next %}
-    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% trans "Next" %} ›</a>
+    <a href="{% querystring page=page_obj.next_page_number %}" rel="next">{% trans "Next" %} ›</a>
+    <a href="{% querystring page=page_obj.paginator.num_pages %}" aria-label="{% trans 'Last page' %}">»</a>
   {% else %}
     <span class="muted">{% trans "Next" %} ›</span>
+    <span class="muted" aria-hidden="true">»</span>
   {% endif %}
+</nav>
+<div class="pagination-summary muted">
+  {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}Showing {{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
 </div>
 {% endif %}
