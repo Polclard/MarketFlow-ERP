@@ -46,13 +46,29 @@ class CheckoutForm(StyledFormMixin, forms.Form):
     payment_method = forms.ChoiceField(
         choices=Sale.PaymentMethod.choices, label=_("Payment method")
     )
+    # A convenience input the cashier can type a percentage into; the POS
+    # JavaScript keeps it in sync with the discount amount below. It never
+    # reaches the server logic — ``discount_total`` remains the single
+    # authoritative figure the sale is built from.
+    discount_percent = forms.DecimalField(
+        min_value=Decimal("0"), max_value=Decimal("100"),
+        max_digits=5, decimal_places=2,
+        required=False, initial=Decimal("0.00"), label=_("Discount %"),
+        widget=forms.NumberInput(attrs={
+            "step": "0.01", "min": "0", "max": "100",
+            "inputmode": "decimal", "placeholder": "0",
+        }),
+        help_text=_("Auto-calculates the discount amount from the total."),
+    )
     discount_total = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
-        required=False, initial=Decimal("0.00"), label=_("Discount"),
+        required=False, initial=Decimal("0.00"), label=_("Discount amount"),
     )
     amount_tendered = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
         required=False, initial=Decimal("0.00"), label=_("Amount tendered"),
+        help_text=_("Filled in automatically with the amount due. "
+                    "Change it only if the customer hands over a different amount."),
     )
     due_date = forms.DateField(
         required=False,

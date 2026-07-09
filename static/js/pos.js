@@ -42,8 +42,10 @@
     var cartEmpty = document.getElementById("cart-empty");
     var cartData = document.getElementById("cart-data");
     var checkoutBtn = document.getElementById("checkout-btn");
+    var discountPercentInput = document.getElementById("id_discount_percent");
     var discountInput = document.getElementById("id_discount_total");
     var tenderedInput = document.getElementById("id_amount_tendered");
+    var paymentMethodSelect = document.getElementById("id_payment_method");
 
     var sumSubtotal = document.getElementById("sum-subtotal");
     var sumTax = document.getElementById("sum-tax");
@@ -53,6 +55,31 @@
 
     var cart = []; // { id, name, price, tax, stock, qty }
     var searchTimer = null;
+
+    // Discount can be driven either by the percentage box or the amount box.
+    // Whichever the cashier typed into last is the "source"; the other is kept
+    // derived from it. A percentage source re-derives its amount whenever the
+    // cart changes, so the final total always reflects the current sale.
+    var discountMode = "percent"; // "percent" | "amount"
+    // The tendered amount auto-fills with the total until the cashier types
+    // their own figure (e.g. the cash a customer handed over).
+    var tenderedDirty = false;
+
+    // Round to 2 decimals the same way the server does (HALF_UP), so the
+    // auto-filled tender matches the total the server will compute at checkout.
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+    // A plain numeric string for the <input> value (never currency-formatted).
+    function amountStr(n) { return round2(n).toFixed(2); }
+    // Percentage display, trimmed of trailing zeros ("10", "12.5").
+    function pctStr(n) { return String(Math.round(Number(n) * 100) / 100); }
+    function isActive(el) { return !!el && el === document.activeElement; }
+    // Set a field's value without clobbering it while the cashier is typing
+    // into that same field.
+    function setFieldValue(el, val) {
+      if (el && !isActive(el) && el.value !== val) el.value = val;
+    }
 
     // Format money the same way the server-side `currency` filter does:
     // English → "$1,234.50"; Macedonian → "1.234,50 ден".
@@ -158,17 +185,46 @@
     }
 
     function recompute() {
+      // Mirror the server's per-line rounding so the displayed totals — and the
+      // auto-filled tender — match what checkout will compute to the cent.
       var subtotal = 0, tax = 0;
       cart.forEach(function (item) {
-        var line = item.price * item.qty;
+        var line = round2(item.price * item.qty);
         subtotal += line;
-        tax += line * (item.tax / 100);
+        tax += round2(line * item.tax / 100);
       });
-      var discount = parseFloat(discountInput && discountInput.value) || 0;
-      if (discount < 0) discount = 0;
-      var gross = subtotal + tax;
-      if (discount > gross) discount = gross;
-      var total = gross - discount;
+      subtotal = round2(subtotal);
+      tax = round2(tax);
+      var gross = round2(subtotal + tax);
+
+      // Keep the discount percentage and amount in sync. The one the cashier
+      // typed last drives the other, and a percentage re-derives its amount
+      // from the (possibly just-changed) gross.
+      var discount, pct;
+      if (discountMode === "amount") {
+        discount = parseFloat(discountInput && discountInput.value) || 0;
+        if (discount < 0) discount = 0;
+        if (discount > gross) discount = gross;
+        discount = round2(discount);
+        pct = gross > 0 ? (discount / gross) * 100 : 0;
+        setFieldValue(discountPercentInput, pctStr(pct));
+      } else {
+        pct = parseFloat(discountPercentInput && discountPercentInput.value) || 0;
+        if (pct < 0) pct = 0;
+        if (pct > 100) pct = 100;
+        discount = round2(gross * pct / 100);
+        setFieldValue(discountInput, amountStr(discount));
+      }
+
+      var total = round2(gross - discount);
+
+      // Auto-fill the tendered amount with the total so the cashier never has to
+      // key it in. It stays synced until they type their own figure; store
+      // credit is settled later, so nothing is tendered up front.
+      var isCredit = paymentMethodSelect && paymentMethodSelect.value === "credit";
+      if (!tenderedDirty) {
+        setFieldValue(tenderedInput, isCredit ? amountStr(0) : amountStr(total));
+      }
       var tendered = parseFloat(tenderedInput && tenderedInput.value) || 0;
       var change = tendered - total;
 
@@ -243,8 +299,28 @@
       searchTimer = setTimeout(function () { doSearch(term); }, 200);
     });
 
-    if (discountInput) discountInput.addEventListener("input", recompute);
-    if (tenderedInput) tenderedInput.addEventListener("input", recompute);
+    if (discountPercentInput) {
+      discountPercentInput.addEventListener("input", function () {
+        discountMode = "percent";
+        recompute();
+      });
+    }
+    if (discountInput) {
+      discountInput.addEventListener("input", function () {
+        discountMode = "amount";
+        recompute();
+      });
+    }
+    if (tenderedInput) {
+      tenderedInput.addEventListener("input", function () {
+        // An empty box resumes auto-fill; any typed figure the cashier owns.
+        tenderedDirty = tenderedInput.value.trim() !== "";
+        recompute();
+      });
+      // On blur, re-run so an emptied box refills with the amount due.
+      tenderedInput.addEventListener("blur", recompute);
+    }
+    if (paymentMethodSelect) paymentMethodSelect.addEventListener("change", recompute);
 
     // Guard against submitting an empty cart.
     document.getElementById("checkout-form").addEventListener("submit", function (e) {
