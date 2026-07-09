@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -288,3 +289,53 @@ class POSCustomerPickerTests(TestCase):
 
         bogus = self.CheckoutForm(data={"customer": "999999", "payment_method": "cash"})
         self.assertFalse(bogus.is_valid())
+
+
+class POSAutoTenderAndDiscountTests(TestCase):
+    """The POS auto-fills the tendered amount and offers a percentage discount.
+
+    The heavy lifting is client-side (see static/js/pos.js). These tests cover
+    the server-side contract that makes it work: the form exposes a percentage
+    field, the page renders both inputs, and — crucially — the sale is still
+    built from the authoritative discount *amount*, never the percentage.
+    """
+
+    def setUp(self):
+        from apps.sales.forms import CheckoutForm
+
+        self.CheckoutForm = CheckoutForm
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+
+    def test_form_exposes_optional_percentage_field(self):
+        form = self.CheckoutForm()
+        self.assertIn("discount_percent", form.fields)
+        # It must never be required — a cashier may leave it blank.
+        self.assertFalse(form.fields["discount_percent"].required)
+
+    def test_percentage_left_blank_is_valid(self):
+        form = self.CheckoutForm(data={"payment_method": "cash"})
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_pos_page_renders_percent_and_tender_inputs(self):
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn('id="id_discount_percent"', html)
+        self.assertIn('id="id_discount_total"', html)
+        self.assertIn('id="id_amount_tendered"', html)
+
+    def test_checkout_uses_discount_amount_not_percentage(self):
+        # A tampered/large percentage in the POST is ignored; the sale is built
+        # solely from the discount amount the server receives.
+        product = make_product("X", "10.00", tax="0", stock="10")
+        resp = self.client.post("/sales/pos/checkout/", {
+            "cart": json.dumps([{"product_id": product.pk, "quantity": 1}]),
+            "payment_method": "cash",
+            "discount_percent": "90",   # decorative only
+            "discount_total": "2.00",   # authoritative
+            "amount_tendered": "8.00",
+        })
+        self.assertEqual(resp.status_code, 302)
+        sale = Sale.objects.latest("id")
+        self.assertEqual(sale.discount_total, Decimal("2.00"))
+        self.assertEqual(sale.total, Decimal("8.00"))
+        self.assertEqual(sale.change_due, Decimal("0.00"))

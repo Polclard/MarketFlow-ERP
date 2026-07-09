@@ -40,9 +40,10 @@
           {% include "partials/_form_field.html" with field=checkout_form.customer %}
           {% include "partials/_form_field.html" with field=checkout_form.payment_method %}
           <div class="form-grid">
+            {% include "partials/_form_field.html" with field=checkout_form.discount_percent %}
             {% include "partials/_form_field.html" with field=checkout_form.discount_total %}
-            {% include "partials/_form_field.html" with field=checkout_form.amount_tendered %}
           </div>
+          {% include "partials/_form_field.html" with field=checkout_form.amount_tendered %}
           {% include "partials/_form_field.html" with field=checkout_form.due_date %}
           <button type="submit" id="checkout-btn" class="btn btn-primary btn-block" disabled>{% trans "Complete sale" %}</button>
         </form>
