@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
@@ -247,3 +248,59 @@ class POSCurrencyTests(TestCase):
         data = json.loads(blob)
         self.assertEqual(data["noMatches"], "Нема пронајдени производи.")
         self.assertIn("{qty}", data["onlyOf"])  # placeholder preserved for the browser
+
+
+class POSCustomerPickerScaleTests(TestCase):
+    """The POS customer picker must not render an <option> per customer, yet
+    still validate a posted customer id against the active queryset."""
+
+    def setUp(self):
+        from apps.sales.forms import CheckoutForm
+        from apps.sales.models import Customer
+
+        self.CheckoutForm = CheckoutForm
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+        Customer.objects.bulk_create([
+            Customer(name=("Acme" if i % 5 == 0 else "Client") + f" {i:04d}",
+                     email=f"c{i}@example.com", phone=f"070{i:06d}")
+            for i in range(300)
+        ])
+        self.customer = Customer.objects.get(email="c0@example.com")
+
+    def test_pos_page_does_not_render_every_customer(self):
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        # Only the blank "Walk-in customer" option should be rendered inline.
+        self.assertIn("js-autocomplete", html)
+        self.assertIn("customer-search", html)
+        self.assertLessEqual(html.count('name="customer"'), 1)
+
+    def test_checkout_form_bounded_but_validates_pk(self):
+        form = self.CheckoutForm()
+        self.assertLessEqual(str(form["customer"]).count("<option"), 1)
+
+        valid = self.CheckoutForm(
+            data={"customer": str(self.customer.pk), "payment_method": "cash"}
+        )
+        self.assertTrue(valid.is_valid(), valid.errors)
+        self.assertEqual(valid.cleaned_data["customer"], self.customer)
+
+        walk_in = self.CheckoutForm(data={"payment_method": "cash"})
+        self.assertTrue(walk_in.is_valid(), walk_in.errors)
+        self.assertIsNone(walk_in.cleaned_data["customer"])
+
+        bogus = self.CheckoutForm(data={"customer": "999999", "payment_method": "cash"})
+        self.assertFalse(bogus.is_valid())
+
+    def test_customer_search_endpoint_capped_and_gated(self):
+        resp = self.client.get(reverse("sales:customer_search"), {"q": "Acme"})
+        self.assertEqual(resp.status_code, 200)
+        results = resp.json()["results"]
+        self.assertLessEqual(len(results), 20)
+
+        clerk = User.objects.create_user(
+            "clerk", "clerk@example.com", "StrongPass123!", role=Role.STOCK_CLERK
+        )
+        self.client.force_login(clerk)  # stock clerk lacks process_sales
+        resp = self.client.get(reverse("sales:customer_search"), {"q": "Acme"})
+        self.assertEqual(resp.status_code, 403)

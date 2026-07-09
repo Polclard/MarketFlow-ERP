@@ -3,6 +3,7 @@ from django.utils.translation import gettext as _
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView, View
@@ -11,6 +12,7 @@ from apps.accounts.audit import log_action
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import AuditLog
 from apps.accounts.permissions import Capability
+from apps.inventory.models import Product
 
 from .forms import (
     PurchaseOrderForm,
@@ -19,6 +21,40 @@ from .forms import (
 )
 from .models import PurchaseOrder, Supplier
 from .services import cancel_purchase_order, receive_purchase_order
+
+
+class ProductSearchView(CapabilityRequiredMixin, View):
+    """JSON product lookup for the purchase-order line-item autocomplete.
+
+    Returns at most 20 matches so the picker never loads the whole catalogue
+    into the page, however many products exist.
+    """
+
+    required_capability = Capability.VIEW_PURCHASING
+
+    def get(self, request):
+        term = request.GET.get("q", "").strip()
+        results = []
+        if term:
+            qs = (
+                Product.objects.filter(is_active=True)
+                .filter(
+                    Q(name__icontains=term)
+                    | Q(name_mk__icontains=term)
+                    | Q(sku__icontains=term)
+                    | Q(barcode__icontains=term)
+                )
+                .order_by("name")[:20]
+            )
+            for p in qs:
+                results.append(
+                    {
+                        "id": p.pk,
+                        "text": f"{p.display_name} ({p.sku})",
+                        "image": p.image.url if p.image else "",
+                    }
+                )
+        return JsonResponse({"results": results})
 
 
 # --- Suppliers -------------------------------------------------------------

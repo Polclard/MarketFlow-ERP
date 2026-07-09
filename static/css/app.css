@@ -322,6 +322,23 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .pos-totals .grand { font-size: 1.3rem; font-weight: 700; border-top: 2px solid var(--border); margin-top: 8px; padding-top: 10px; }
 .pos-empty { text-align: center; color: var(--text-muted); padding: 30px 10px; }
 
+/* ---------- Autocomplete combo box ---------- */
+.ac-wrap { position: relative; }
+.ac-native { display: none; }
+.ac-results {
+  border: 1px solid var(--border); border-radius: 6px; margin-top: 4px;
+  max-height: 260px; overflow-y: auto; background: var(--surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.ac-item {
+  display: block; width: 100%; text-align: left; padding: 8px 10px;
+  background: none; border: none; border-bottom: 1px solid var(--border);
+  cursor: pointer; font: inherit; color: inherit;
+}
+.ac-item:last-child { border-bottom: none; }
+.ac-item:hover, .ac-item:focus { background: var(--primary-soft); }
+.ac-empty { padding: 8px 10px; color: var(--text-muted); font-size: 0.85rem; }
+
 /* ---------- Receipt ---------- */
 .receipt {
   max-width: 360px; margin: 0 auto; background: #fff; padding: 24px;
@@ -359,6 +376,8 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
   background: var(--surface); font-size: 0.85rem;
 }
 .pagination .current { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pagination .page-ellipsis { border-color: transparent; background: transparent; padding: 6px 4px; }
+.pagination-summary { text-align: center; margin-top: 8px; font-size: 0.8rem; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

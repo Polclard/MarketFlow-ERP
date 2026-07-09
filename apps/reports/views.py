@@ -153,6 +153,7 @@ class TopProductsReportView(CapabilityRequiredMixin, TemplateView):
 class InventoryReportView(CapabilityRequiredMixin, TemplateView):
     required_capability = Capability.VIEW_REPORTS
     template_name = "reports/inventory_report.html"
+    LOW_STOCK_PREVIEW = 100
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -174,10 +175,18 @@ class InventoryReportView(CapabilityRequiredMixin, TemplateView):
             valuation["retail_value"] - valuation["cost_value"]
         )
 
+        # Only render a bounded preview of the low-stock list — with thousands
+        # of products the full list would be a huge page. The count stays exact
+        # and links through to the paginated, filterable product list.
+        low_qs = (
+            active.low_stock()
+            .select_related("category")
+            .order_by("quantity_in_stock", "name")
+        )
         ctx.update(
             valuation=valuation,
-            low_stock=active.low_stock().select_related("category"),
-            out_of_stock=active.filter(quantity_in_stock__lte=0).select_related("category"),
+            low_stock=low_qs[: self.LOW_STOCK_PREVIEW],
+            low_stock_count=low_qs.count(),
             by_category=self._stock_by_category(active, stock_value_expr),
         )
         return ctx

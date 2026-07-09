@@ -1,29 +1,13 @@
 from django import forms
 from django.forms import inlineformset_factory
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
+from apps.accounts.widgets import ProductAutocompleteSelect, limit_choices_to_selected
 from apps.inventory.models import Product
 
 from .models import PurchaseOrder, PurchaseOrderItem, Supplier
-
-
-class ProductImageSelect(forms.Select):
-    """Product ``<select>`` that tags each option with its image URL.
-
-    A ``data-image`` attribute is added to every option that has an uploaded
-    picture, so the order form can show a thumbnail next to the dropdown as
-    soon as a product is chosen — no extra request needed.
-    """
-
-    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
-        option = super().create_option(
-            name, value, label, selected, index, subindex, attrs
-        )
-        instance = getattr(value, "instance", None)
-        if instance is not None and getattr(instance, "image", None):
-            option["attrs"]["data-image"] = instance.image.url
-        return option
 
 
 class LocalizedProductChoiceField(forms.ModelChoiceField):
@@ -89,7 +73,8 @@ class PurchaseOrderForm(StyledFormMixin, forms.ModelForm):
 
 class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
     product = LocalizedProductChoiceField(
-        queryset=Product.objects.none(), widget=ProductImageSelect
+        queryset=Product.objects.none(),
+        widget=ProductAutocompleteSelect(placeholder=_("Search product by name, SKU or barcode…")),
     )
 
     class Meta:
@@ -103,8 +88,16 @@ class PurchaseOrderItemForm(StyledFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["product"].queryset = Product.objects.filter(is_active=True)
-        self.fields["product"].label = _("Product")
+        field = self.fields["product"]
+        # Validate against the full active catalogue …
+        field.queryset = Product.objects.filter(is_active=True)
+        field.label = _("Product")
+        field.widget.search_url = reverse_lazy("purchasing:product_search")
+        # … but only render the currently-selected product, so the page does
+        # not grow an <option> per product when the catalogue is large.
+        selected = limit_choices_to_selected(self["product"])
+        if selected is not None and getattr(selected, "image", None):
+            field.widget.images = {str(selected.pk): selected.image.url}
         self._style_widgets()
 
 

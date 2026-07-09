@@ -8,6 +8,18 @@
   <a href="{% url 'inventory:category_create' %}" class="btn btn-primary">+ {% trans "Add category" %}</a>
 </div>
 
+<div class="toolbar">
+  <form method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="{% trans 'Search categories…' %}" class="form-input search-input">
+    <select name="active" class="form-select">
+      <option value="">{% trans "All statuses" %}</option>
+      <option value="1" {% if selected_active == "1" %}selected{% endif %}>{% trans "Active" %}</option>
+      <option value="0" {% if selected_active == "0" %}selected{% endif %}>{% trans "Inactive" %}</option>
+    </select>
+    <button class="btn btn-outline">{% trans "Filter" %}</button>
+  </form>
+</div>
+
 <div class="card">
   <div class="card-body tight">
     <div class="table-wrap">
@@ -17,16 +29,17 @@
           {% for c in categories %}
           <tr>
             <td>{{ c.display_name }}{% if c.display_description %}<br><span class="muted">{{ c.display_description|truncatechars:60 }}</span>{% endif %}</td>
-            <td class="num">{{ c.products.count }}</td>
+            <td class="num">{{ c.product_count }}</td>
             <td>{% if c.is_active %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-muted">{% trans "Inactive" %}</span>{% endif %}</td>
             <td class="text-right"><a href="{% url 'inventory:category_update' c.pk %}" class="btn btn-sm btn-outline">{% trans "Edit" %}</a></td>
           </tr>
           {% empty %}
-          <tr><td colspan="4" class="table-empty">{% trans "No categories yet." %}</td></tr>
+          <tr><td colspan="4" class="table-empty">{% trans "No categories found." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 </div>
+{% include "partials/_pagination.html" %}
 {% endblock %}

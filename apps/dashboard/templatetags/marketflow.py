@@ -68,6 +68,24 @@ def qty(value):
     return str(normalized)
 
 
+@register.filter(name="elided_pages")
+def elided_pages(page_obj, on_each_side=2):
+    """Return a compact page range (with ellipsis sentinels) around the current
+    page, so pagination controls stay small even with thousands of pages.
+
+    Wraps ``Paginator.get_elided_page_range`` — which needs the current page
+    number as an argument — so it can be used straight from a template:
+    ``{% for num in page_obj|elided_pages %}``.
+    """
+    try:
+        paginator = page_obj.paginator
+        return paginator.get_elided_page_range(
+            page_obj.number, on_each_side=on_each_side, on_ends=1
+        )
+    except (AttributeError, TypeError):
+        return []
+
+
 @register.filter(name="badge_class")
 def badge_class(status):
     """Map a status string to a CSS badge modifier."""

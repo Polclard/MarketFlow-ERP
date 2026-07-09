@@ -48,6 +48,11 @@
             {% empty %}
             <tr><td colspan="3" class="table-empty">{% trans "Everything is well stocked. 🎉" %}</td></tr>
             {% endfor %}
+            {% if low_stock_count > low_stock|length %}
+            <tr><td colspan="3" class="table-empty">
+              <a href="{% url 'inventory:product_list' %}?low=1">{% blocktrans %}View all {{ low_stock_count }} low-stock products{% endblocktrans %}</a>
+            </td></tr>
+            {% endif %}
           </tbody>
         </table>
       </div>

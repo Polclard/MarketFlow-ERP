@@ -8,6 +8,7 @@ urlpatterns = [
     # Point of sale
     path("pos/", views.POSView.as_view(), name="pos"),
     path("pos/search/", views.ProductSearchView.as_view(), name="product_search"),
+    path("pos/customer-search/", views.CustomerSearchView.as_view(), name="customer_search"),
     path("pos/checkout/", views.CheckoutView.as_view(), name="checkout"),
 
     # Sales history

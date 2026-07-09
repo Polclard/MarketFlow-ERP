@@ -1,12 +1,18 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import translation
 
+from apps.accounts.permissions import Role
 from apps.dashboard.i18n_tools import build_xliff, parse_xliff, write_mo
 from apps.dashboard.templatetags.marketflow import currency
 from apps.inventory.models import Category, Product
+from apps.sales.models import Invoice, Sale
 from config.translations_mk import TRANSLATIONS
+
+User = get_user_model()
 
 
 class CurrencyFilterTests(TestCase):
@@ -88,6 +94,52 @@ class XliffRoundTripTests(TestCase):
             with mo.open("rb") as fh:
                 cat = gettext_module.GNUTranslations(fh)
             self.assertEqual(cat.gettext("Hello"), "Здраво")
+
+
+@override_settings(AXES_ENABLED=False)
+class DashboardOutstandingAggregateTests(TestCase):
+    """The outstanding-invoices KPI must be computed in the database (a single
+    aggregate), not by looping every unpaid invoice into Python — so it scales."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user(
+            "owner", "owner@example.com", "StrongPass123!", role=Role.OWNER
+        )
+        expected = Decimal("0.00")
+        for i in range(50):
+            sale = Sale.objects.create(
+                status=Sale.Status.COMPLETED, total=Decimal("100.00"), cashier=cls.owner
+            )
+            # Mix of unpaid and partially paid invoices.
+            paid = Decimal("0.00") if i % 2 == 0 else Decimal("40.00")
+            Invoice.objects.create(sale=sale, status=Invoice.Status.UNPAID, amount_paid=paid)
+            expected += Decimal("100.00") - paid
+        # One fully paid invoice that must be excluded from the total.
+        paid_sale = Sale.objects.create(
+            status=Sale.Status.COMPLETED, total=Decimal("100.00"), cashier=cls.owner
+        )
+        Invoice.objects.create(
+            sale=paid_sale, status=Invoice.Status.PAID, amount_paid=Decimal("100.00")
+        )
+        cls.expected_due = expected
+
+    def test_outstanding_total_matches_manual_sum(self):
+        self.client.force_login(self.owner)
+        resp = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["kpi_outstanding"], self.expected_due)
+        self.assertEqual(resp.context["kpi_outstanding_count"], 50)
+
+    def test_outstanding_query_count_is_bounded(self):
+        # Must not grow with the number of outstanding invoices.
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.client.force_login(self.owner)
+        with CaptureQueriesContext(connection) as ctx:
+            self.client.get(reverse("dashboard:home"))
+        self.assertLess(len(ctx.captured_queries), 25)
 
 
 class LanguageSwitchTests(TestCase):
