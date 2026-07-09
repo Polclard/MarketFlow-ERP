@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django.urls import reverse
 
 from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
@@ -250,9 +249,9 @@ class POSCurrencyTests(TestCase):
         self.assertIn("{qty}", data["onlyOf"])  # placeholder preserved for the browser
 
 
-class POSCustomerPickerScaleTests(TestCase):
-    """The POS customer picker must not render an <option> per customer, yet
-    still validate a posted customer id against the active queryset."""
+class POSCustomerPickerTests(TestCase):
+    """The POS customer field is a classic dropdown: a single click to pick,
+    a visible "Walk-in customer" default, and no typing required."""
 
     def setUp(self):
         from apps.sales.forms import CheckoutForm
@@ -262,23 +261,21 @@ class POSCustomerPickerScaleTests(TestCase):
         self.cashier = make_cashier()
         self.client.force_login(self.cashier)
         Customer.objects.bulk_create([
-            Customer(name=("Acme" if i % 5 == 0 else "Client") + f" {i:04d}",
-                     email=f"c{i}@example.com", phone=f"070{i:06d}")
-            for i in range(300)
+            Customer(name=f"Client {i:03d}", email=f"c{i}@example.com")
+            for i in range(20)
         ])
         self.customer = Customer.objects.get(email="c0@example.com")
 
-    def test_pos_page_does_not_render_every_customer(self):
-        html = self.client.get("/sales/pos/").content.decode("utf-8")
-        # Only the blank "Walk-in customer" option should be rendered inline.
-        self.assertIn("js-autocomplete", html)
-        self.assertIn("customer-search", html)
-        self.assertLessEqual(html.count('name="customer"'), 1)
+    def test_customer_field_is_a_classic_dropdown(self):
+        field_html = str(self.CheckoutForm()["customer"])
+        # A real <select> listing the walk-in default plus every active
+        # customer — not a search box the cashier must type into.
+        self.assertIn("<select", field_html)
+        self.assertNotIn("js-autocomplete", field_html)
+        self.assertIn("Walk-in customer", field_html)
+        self.assertEqual(field_html.count("<option"), 21)  # walk-in + 20 customers
 
-    def test_checkout_form_bounded_but_validates_pk(self):
-        form = self.CheckoutForm()
-        self.assertLessEqual(str(form["customer"]).count("<option"), 1)
-
+    def test_checkout_form_validates_selected_customer(self):
         valid = self.CheckoutForm(
             data={"customer": str(self.customer.pk), "payment_method": "cash"}
         )
@@ -291,16 +288,3 @@ class POSCustomerPickerScaleTests(TestCase):
 
         bogus = self.CheckoutForm(data={"customer": "999999", "payment_method": "cash"})
         self.assertFalse(bogus.is_valid())
-
-    def test_customer_search_endpoint_capped_and_gated(self):
-        resp = self.client.get(reverse("sales:customer_search"), {"q": "Acme"})
-        self.assertEqual(resp.status_code, 200)
-        results = resp.json()["results"]
-        self.assertLessEqual(len(results), 20)
-
-        clerk = User.objects.create_user(
-            "clerk", "clerk@example.com", "StrongPass123!", role=Role.STOCK_CLERK
-        )
-        self.client.force_login(clerk)  # stock clerk lacks process_sales
-        resp = self.client.get(reverse("sales:customer_search"), {"q": "Acme"})
-        self.assertEqual(resp.status_code, 403)
