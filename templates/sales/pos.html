@@ -5,7 +5,8 @@
 {% block content %}
 {{ pos_i18n|json_script:"pos-i18n" }}
 <div id="pos" data-search-url="{% url 'sales:product_search' %}"
-     data-currency-symbol="{{ CURRENCY_SYMBOL }}" data-currency-after="{{ CURRENCY_SYMBOL_AFTER|yesno:'1,0' }}">
+     data-currency-symbol="{{ CURRENCY_SYMBOL }}" data-currency-after="{{ CURRENCY_SYMBOL_AFTER|yesno:'1,0' }}"
+     data-currency-decimals="{{ CURRENCY_DECIMALS }}">
   <div class="page-head">
     <div><h1>{% trans "Point of Sale" %}</h1><div class="subtitle">{% trans "Search a product or scan a barcode to start a sale." %}</div></div>
   </div>
