@@ -92,6 +92,7 @@ class ProductSearchView(View):
                         "price": str(p.sale_price),
                         "tax_rate": str(p.tax_rate),
                         "stock": str(p.quantity_in_stock),
+                        "image_url": p.image.url or ""
                     }
                 )
         return JsonResponse({"results": results})
