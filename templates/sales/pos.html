@@ -29,7 +29,7 @@
         <div class="pos-totals">
           <div class="row"><span>{% trans "Subtotal" %}</span><span id="sum-subtotal">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Tax" %}</span><span id="sum-tax">{{ 0|currency }}</span></div>
-          <div class="row" id="row-real-price" style="display:none;"><span>{% trans "Price before discount" %}</span><span id="sum-real-price">{{ 0|currency }}</span></div>
+          <div class="row is-hidden" id="row-real-price"><span>{% trans "Price before discount" %}</span><span id="sum-real-price">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Discount" %} (<span id="sum-discount-pct">0</span>%)</span><span id="sum-discount">{{ 0|currency }}</span></div>
           <div class="row grand"><span>{% trans "Total" %}</span><span id="sum-total">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Change due" %}</span><span id="sum-change">{{ 0|currency }}</span></div>

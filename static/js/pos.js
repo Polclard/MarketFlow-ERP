@@ -224,7 +224,7 @@
       // Show the cashier the price the discount is taken off, the percentage
       // applied, and the amount it subtracts. The "before discount" line only
       // appears when a discount is active (otherwise it just repeats the total).
-      if (rowRealPrice) rowRealPrice.style.display = discount > 0 ? "flex" : "none";
+      if (rowRealPrice) rowRealPrice.classList.toggle("is-hidden", !(discount > 0));
       if (sumRealPrice) sumRealPrice.textContent = money(gross);
       if (sumDiscountPct) sumDiscountPct.textContent = pctStr(pct);
       sumDiscount.textContent = (discount > 0 ? "−" : "") + money(discount);

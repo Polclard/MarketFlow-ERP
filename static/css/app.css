@@ -319,6 +319,8 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .pos-cart-item .ci-remove { color: var(--danger); background: none; border: none; cursor: pointer; font-size: 1rem; }
 .pos-totals { margin-top: 14px; font-size: 0.95rem; }
 .pos-totals .row { display: flex; justify-content: space-between; padding: 4px 0; }
+/* More specific than `.pos-totals .row` so it wins and hides the row. */
+.pos-totals .row.is-hidden { display: none; }
 .pos-totals .grand { font-size: 1.3rem; font-weight: 700; border-top: 2px solid var(--border); margin-top: 8px; padding-top: 10px; }
 .pos-empty { text-align: center; color: var(--text-muted); padding: 30px 10px; }
 

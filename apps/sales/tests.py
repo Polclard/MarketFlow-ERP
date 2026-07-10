@@ -331,6 +331,18 @@ class POSAutoTenderAndDiscountTests(TestCase):
         form = self.CheckoutForm()
         self.assertTrue(form.fields["discount_total"].widget.is_hidden)
 
+    def test_percentage_field_renders_empty_not_prefilled_zero(self):
+        # Regression: a pre-filled "0.00" means typing "10" yields "0.0010"
+        # (~0% off) and the total never moves. The box must render empty and
+        # rely on its "0" placeholder instead.
+        import re
+
+        self.assertIsNone(self.CheckoutForm().fields["discount_percent"].initial)
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        tag = re.search(r"<input[^>]*id=\"id_discount_percent\"[^>]*>", html).group(0)
+        self.assertNotIn('value="0.00"', tag)
+        self.assertIn('placeholder="0"', tag)
+
     def test_pos_page_shows_discount_percentage_and_real_price(self):
         # The totals breakdown surfaces the percentage applied and the price the
         # discount is taken off, so the cashier sees all three figures.

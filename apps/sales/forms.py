@@ -51,10 +51,13 @@ class CheckoutForm(StyledFormMixin, forms.Form):
     # cashier sees; the amount it works out to is derived by the POS JavaScript
     # and carried in the hidden ``discount_total`` field below, which stays the
     # single authoritative figure the sale is built from.
+    # Rendered empty (with a "0" placeholder), never pre-filled with "0.00":
+    # a pre-filled zero means the cashier typing "10" ends up with "0.0010"
+    # instead of "10", which reads as ~0% off and looks like nothing happened.
     discount_percent = forms.DecimalField(
         min_value=Decimal("0"), max_value=Decimal("100"),
         max_digits=5, decimal_places=2,
-        required=False, initial=Decimal("0.00"), label=_("Discount %"),
+        required=False, label=_("Discount %"),
         widget=forms.NumberInput(attrs={
             "step": "0.01", "min": "0", "max": "100",
             "inputmode": "decimal", "placeholder": "0",
