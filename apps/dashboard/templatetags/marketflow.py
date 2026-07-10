@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
 from django.conf import settings
@@ -8,10 +8,12 @@ register = template.Library()
 
 
 def active_currency():
-    """Return ``(code, symbol, symbol_after)`` for the active language.
+    """Return ``(code, symbol, symbol_after, decimals)`` for the active language.
 
     Public helper so views / context processors format money the exact same
     way the ``currency`` filter does (avoids the POS drifting to a fixed ``$``).
+    ``decimals`` is the number of minor-unit places to show — 2 for the dollar,
+    0 for the Macedonian denar (which has no sub-unit).
     """
     mapping = getattr(settings, "CURRENCY_BY_LANGUAGE", {})
     lang = (get_language() or "en").split("-")[0]
@@ -19,8 +21,13 @@ def active_currency():
         getattr(settings, "STORE_CURRENCY", "USD"),
         getattr(settings, "STORE_CURRENCY_SYMBOL", "$"),
         False,
+        2,
     )
-    return mapping.get(lang, mapping.get("en", default))
+    config = mapping.get(lang, mapping.get("en", default))
+    # Tolerate legacy 3-tuples (no explicit decimals) by defaulting to cents.
+    if len(config) < 4:
+        config = (*config, 2)
+    return config
 
 
 # Backwards-compatible private alias.
@@ -31,27 +38,30 @@ _currency_config = active_currency
 def currency(value):
     """Format a value as the active language's currency.
 
-    English: ``$1,234.50`` · Macedonian: ``1.234,50 ден``.
+    English: ``$1,234.50`` · Macedonian: ``1.235 ден`` (the denar is a whole
+    number — see :func:`active_currency`).
     """
     try:
         amount = Decimal(value)
     except (InvalidOperation, TypeError, ValueError):
         amount = Decimal("0")
 
-    _code, symbol, symbol_after = _currency_config()
+    _code, symbol, symbol_after, decimals = _currency_config()
     symbol = str(symbol)
+    # Round to the currency's precision so a denar never shows a fractional part.
+    amount = amount.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
 
     if symbol_after:
         # Macedonian grouping: "." for thousands, "," for decimals. Swap the
         # en-style separators via a neutral placeholder token.
         formatted = (
-            f"{amount:,.2f}"
+            f"{amount:,.{decimals}f}"
             .replace(",", "\x00")   # thousands sep -> placeholder
             .replace(".", ",")      # decimal point -> comma
             .replace("\x00", ".")   # placeholder -> dot
         )
         return f"{formatted} {symbol}"
-    return f"{symbol}{amount:,.2f}"
+    return f"{symbol}{amount:,.{decimals}f}"
 
 
 @register.filter(name="qty")

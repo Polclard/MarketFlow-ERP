@@ -121,6 +121,51 @@ class CreateSaleTests(TestCase):
         self.assertEqual(sale.invoice.balance_due, sale.total)
 
 
+class MacedonianRoundingTests(TestCase):
+    """In Macedonian the denar has no sub-unit, so every stored money value on
+    a sale must be a whole number — the calculation itself rounds to 1 ден."""
+
+    def setUp(self):
+        from django.utils import translation
+
+        translation.activate("mk")
+        self.addCleanup(translation.deactivate)
+        self.cashier = make_cashier()
+        # A price and tax that produce fractions the dollar would keep as cents.
+        self.product = make_product("MK", "1.49", tax="18", stock="100")
+
+    def _assert_whole(self, *values):
+        for value in values:
+            self.assertEqual(value, value.to_integral_value(), f"{value} is not whole")
+
+    def test_line_and_sale_totals_are_whole_denars(self):
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.product.pk, "quantity": 3}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+        )
+        # 1.49 * 3 = 4.47 -> 4 ден subtotal; tax 18% of 4 = 0.72 -> 1 ден.
+        self.assertEqual(sale.subtotal, Decimal("4"))
+        self.assertEqual(sale.tax_total, Decimal("1"))
+        self.assertEqual(sale.total, Decimal("5"))
+        self.assertEqual(sale.change_due, Decimal("95"))
+        self._assert_whole(
+            sale.subtotal, sale.tax_total, sale.total, sale.change_due
+        )
+        item = sale.items.get()
+        self._assert_whole(item.line_subtotal, item.line_tax, item.line_total)
+
+    def test_discount_is_rounded_to_whole_denar(self):
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.product.pk, "quantity": 3}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+            discount_total=Decimal("1.5"),  # cashier/JS figure, half a denar
+        )
+        self.assertEqual(sale.discount_total, Decimal("2"))  # HALF_UP to 2 ден
+        self._assert_whole(sale.discount_total, sale.total)
+
+
 class VoidSaleTests(TestCase):
     def setUp(self):
         self.cashier = make_cashier()
@@ -227,15 +272,19 @@ class POSCurrencyTests(TestCase):
         html = self.client.get("/sales/pos/").content.decode("utf-8")
         self.assertIn('data-currency-symbol="ден"', html)
         self.assertIn('data-currency-after="1"', html)
+        # The denar has no sub-unit, so the POS rounds/displays whole numbers.
+        self.assertIn('data-currency-decimals="0"', html)
         self.assertNotIn('data-currency="$"', html)  # old hardcoded attribute is gone
         # Initial totals render through the language-aware currency filter.
-        self.assertIn("0,00 ден", html)
+        self.assertIn("0 ден", html)
+        self.assertNotIn("0,00 ден", html)  # no fractional denar
 
     def test_pos_uses_dollar_config_in_english(self):
         self.client.post("/i18n/setlang/", {"language": "en", "next": "/sales/pos/"})
         html = self.client.get("/sales/pos/").content.decode("utf-8")
         self.assertIn('data-currency-symbol="$"', html)
         self.assertIn('data-currency-after="0"', html)
+        self.assertIn('data-currency-decimals="2"', html)
         self.assertIn("$0.00", html)
 
     def test_pos_ships_translated_javascript_strings(self):

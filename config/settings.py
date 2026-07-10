@@ -317,8 +317,10 @@ STORE_DEFAULT_TAX_RATE = env("STORE_DEFAULT_TAX_RATE")
 
 # Per-language currency presentation. The `currency` template filter picks the
 # entry for the active language, so switching to Macedonian shows the denar.
-# Each value is (ISO code, symbol, symbol_after_amount).
+# Each value is (ISO code, symbol, symbol_after_amount, minor_unit_decimals).
+# The Macedonian denar has no sub-unit — the smallest coin is 1 ден — so it is
+# shown and calculated as whole numbers (0 decimals); the dollar keeps its 2.
 CURRENCY_BY_LANGUAGE = {
-    "en": (STORE_CURRENCY, STORE_CURRENCY_SYMBOL, False),
-    "mk": ("MKD", "ден", True),
+    "en": (STORE_CURRENCY, STORE_CURRENCY_SYMBOL, False, 2),
+    "mk": ("MKD", "ден", True, 0),
 }

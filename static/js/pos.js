@@ -13,6 +13,10 @@
     var searchUrl = root.getAttribute("data-search-url");
     var currencySymbol = root.getAttribute("data-currency-symbol") || "$";
     var currencyAfter = root.getAttribute("data-currency-after") === "1";
+    // Minor-unit decimal places for the active currency: 2 for the dollar, 0
+    // for the Macedonian denar (whole numbers). Drives both rounding and display.
+    var currencyDecimals = parseInt(root.getAttribute("data-currency-decimals"), 10);
+    if (isNaN(currencyDecimals)) currencyDecimals = 2;
 
     // Translated UI strings supplied by the server (see POSView). Falls back to
     // English so the POS keeps working even if the block is missing.
@@ -67,13 +71,15 @@
     // their own figure (e.g. the cash a customer handed over).
     var tenderedDirty = false;
 
-    // Round to 2 decimals the same way the server does (HALF_UP), so the
-    // auto-filled tender matches the total the server will compute at checkout.
-    function round2(n) {
-      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    // Round to the currency's precision the same way the server does (HALF_UP),
+    // so the auto-filled tender matches the total the server computes at
+    // checkout. With the denar (0 decimals) every amount lands on a whole ден.
+    function roundMoney(n) {
+      var factor = Math.pow(10, currencyDecimals);
+      return Math.round((Number(n) + Number.EPSILON) * factor) / factor;
     }
     // A plain numeric string for the <input> value (never currency-formatted).
-    function amountStr(n) { return round2(n).toFixed(2); }
+    function amountStr(n) { return roundMoney(n).toFixed(currencyDecimals); }
     // Percentage display, trimmed of trailing zeros ("10", "12.5").
     function pctStr(n) { return String(Math.round(Number(n) * 100) / 100); }
     function isActive(el) { return !!el && el === document.activeElement; }
@@ -84,9 +90,9 @@
     }
 
     // Format money the same way the server-side `currency` filter does:
-    // English → "$1,234.50"; Macedonian → "1.234,50 ден".
+    // English → "$1,234.50"; Macedonian → "1.235 ден" (whole denars).
     function money(n) {
-      var fixed = Number(n).toFixed(2);
+      var fixed = roundMoney(n).toFixed(currencyDecimals);
       var parts = fixed.split(".");
       if (currencyAfter) {
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -188,26 +194,27 @@
 
     function recompute() {
       // Mirror the server's per-line rounding so the displayed totals — and the
-      // auto-filled tender — match what checkout will compute to the cent.
+      // auto-filled tender — match what checkout computes to the minor unit
+      // (a cent for the dollar, a whole denar for Macedonian).
       var subtotal = 0, tax = 0;
       cart.forEach(function (item) {
-        var line = round2(item.price * item.qty);
+        var line = roundMoney(item.price * item.qty);
         subtotal += line;
-        tax += round2(line * item.tax / 100);
+        tax += roundMoney(line * item.tax / 100);
       });
-      subtotal = round2(subtotal);
-      tax = round2(tax);
-      var gross = round2(subtotal + tax);
+      subtotal = roundMoney(subtotal);
+      tax = roundMoney(tax);
+      var gross = roundMoney(subtotal + tax);
 
       // Derive the discount amount from the percentage the cashier entered and
       // write it to the hidden discount_total field the server bills from.
       var pct = parseFloat(discountPercentInput && discountPercentInput.value) || 0;
       if (pct < 0) pct = 0;
       if (pct > 100) pct = 100;
-      var discount = round2(gross * pct / 100);
+      var discount = roundMoney(gross * pct / 100);
       setFieldValue(discountInput, amountStr(discount));
 
-      var total = round2(gross - discount);
+      var total = roundMoney(gross - discount);
 
       // Auto-fill the tendered amount with the total so the cashier never has to
       // key it in. It stays synced until they type their own figure; store

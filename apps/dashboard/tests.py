@@ -22,8 +22,15 @@ class CurrencyFilterTests(TestCase):
 
     def test_macedonian_uses_denar_suffix(self):
         with translation.override("mk"):
-            # Macedonian grouping: "." thousands, "," decimals, symbol after.
-            self.assertEqual(currency(Decimal("1234.5")), "1.234,50 ден")
+            # The denar has no sub-unit: whole numbers, "." thousands, symbol
+            # after. 1234.5 rounds up (HALF_UP) to 1235.
+            self.assertEqual(currency(Decimal("1234.5")), "1.235 ден")
+
+    def test_macedonian_rounds_to_whole_denar(self):
+        with translation.override("mk"):
+            self.assertEqual(currency(Decimal("9.49")), "9 ден")
+            self.assertEqual(currency(Decimal("9.50")), "10 ден")
+            self.assertEqual(currency(Decimal("0")), "0 ден")
 
 
 class TranslationCatalogTests(TestCase):
