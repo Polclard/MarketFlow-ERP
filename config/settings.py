@@ -272,6 +272,14 @@ STORAGES = {
     "staticfiles": {"BACKEND": _static_backend},
 }
 
+# When a Vercel Blob store is connected to the project, Vercel injects
+# BLOB_READ_WRITE_TOKEN. In that case store uploaded media (product photos) in
+# Blob instead of the local filesystem, which is read-only/ephemeral on
+# serverless and would lose the files. Local development (no token) keeps using
+# filesystem storage unchanged.
+if os.environ.get("BLOB_READ_WRITE_TOKEN"):
+    STORAGES["default"] = {"BACKEND": "config.storages.VercelBlobStorage"}
+
 # Cap uploaded file size held in memory / accepted (2.5 MB) to blunt DoS via
 # huge uploads. Larger product images should be resized before upload.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2621440

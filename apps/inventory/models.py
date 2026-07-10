@@ -137,7 +137,12 @@ class Product(models.Model):
         help_text="Trigger a low-stock alert at or below this quantity.",
     )
 
-    image = models.ImageField(upload_to="products/", blank=True, null=True)
+    # max_length holds a full Vercel Blob URL (well over the 100-char default)
+    # when media is stored in Blob on serverless deployments; local filesystem
+    # storage uses short relative paths and is unaffected.
+    image = models.ImageField(
+        upload_to="products/", blank=True, null=True, max_length=500
+    )
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(default=timezone.now, editable=False)

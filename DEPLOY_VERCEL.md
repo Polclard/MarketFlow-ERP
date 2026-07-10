@@ -76,11 +76,42 @@ deployment URL:
 
 - **Cold starts:** the first request after idle takes a second or two to boot
   Django. Normal for serverless.
-- **Product image uploads** are disabled in practice (nowhere to persist them).
-  To enable: add Vercel Blob (1 GB free) + `django-storages` and point
-  `DEFAULT_FILE_STORAGE`/`MEDIA` at it.
+- **Product image uploads** are supported via Vercel Blob — see the section
+  below. Without a Blob store connected, the app runs fine but new photo uploads
+  have nowhere to persist.
 - **Migrations run during every build.** They're idempotent; a build with no new
   migrations is a no-op. The superuser step is also safe to re-run.
 - **Rotating the admin password:** change `DJANGO_SUPERUSER_PASSWORD` in the
   dashboard, or (better) change it in the app after first login. The build only
   *creates* the admin the first time; it won't overwrite an existing one.
+
+---
+
+## Product photo uploads with Vercel Blob (free)
+
+Uploaded images can't live on the serverless filesystem, so the app stores them
+in **Vercel Blob** (free tier: 1 GB) and serves them from Blob's public CDN. The
+code is already wired: `config/storages.py` is a Django storage backend that
+activates automatically when `BLOB_READ_WRITE_TOKEN` is present, and
+`requirements.txt` includes the `vercel_blob` driver. Locally (no token) the app
+keeps using filesystem storage, so development is unchanged.
+
+To turn it on:
+
+1. **Create the Blob store.** Vercel dashboard → your project → **Storage** →
+   **Create Database** → **Blob** → give it a name → **Create**. Then
+   **Connect** it to this project (all environments).
+2. That automatically adds the **`BLOB_READ_WRITE_TOKEN`** environment variable
+   to the project. You don't need to set anything by hand.
+3. **Redeploy** (Deploy button or push a commit). On boot the app detects the
+   token and routes product-photo uploads to Blob.
+4. Verify: in the app, edit a product and upload a photo. It should save and the
+   image should render from a `https://<store>.public.blob.vercel-storage.com/…`
+   URL.
+
+Notes:
+- Each upload gets a random suffix, so re-uploading never overwrites an existing
+  object. Replacing a product's photo leaves the old blob in the store (Django
+  doesn't auto-delete old files); prune them from the Blob dashboard if needed.
+- Only product images use this storage. Static assets (CSS/JS) are unaffected —
+  they're still served by WhiteNoise.
