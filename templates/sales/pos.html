@@ -29,7 +29,8 @@
         <div class="pos-totals">
           <div class="row"><span>{% trans "Subtotal" %}</span><span id="sum-subtotal">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Tax" %}</span><span id="sum-tax">{{ 0|currency }}</span></div>
-          <div class="row"><span>{% trans "Discount" %}</span><span id="sum-discount">{{ 0|currency }}</span></div>
+          <div class="row" id="row-real-price" style="display:none;"><span>{% trans "Price before discount" %}</span><span id="sum-real-price">{{ 0|currency }}</span></div>
+          <div class="row"><span>{% trans "Discount" %} (<span id="sum-discount-pct">0</span>%)</span><span id="sum-discount">{{ 0|currency }}</span></div>
           <div class="row grand"><span>{% trans "Total" %}</span><span id="sum-total">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Change due" %}</span><span id="sum-change">{{ 0|currency }}</span></div>
         </div>
@@ -39,10 +40,9 @@
           <input type="hidden" name="cart" id="cart-data" value="[]">
           {% include "partials/_form_field.html" with field=checkout_form.customer %}
           {% include "partials/_form_field.html" with field=checkout_form.payment_method %}
-          <div class="form-grid">
-            {% include "partials/_form_field.html" with field=checkout_form.discount_percent %}
-            {% include "partials/_form_field.html" with field=checkout_form.discount_total %}
-          </div>
+          {% include "partials/_form_field.html" with field=checkout_form.discount_percent %}
+          {# Derived from the percentage in JS; submitted as the authoritative amount. #}
+          {{ checkout_form.discount_total }}
           {% include "partials/_form_field.html" with field=checkout_form.amount_tendered %}
           {% include "partials/_form_field.html" with field=checkout_form.due_date %}
           <button type="submit" id="checkout-btn" class="btn btn-primary btn-block" disabled>{% trans "Complete sale" %}</button>

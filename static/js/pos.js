@@ -49,6 +49,9 @@
 
     var sumSubtotal = document.getElementById("sum-subtotal");
     var sumTax = document.getElementById("sum-tax");
+    var rowRealPrice = document.getElementById("row-real-price");
+    var sumRealPrice = document.getElementById("sum-real-price");
+    var sumDiscountPct = document.getElementById("sum-discount-pct");
     var sumDiscount = document.getElementById("sum-discount");
     var sumTotal = document.getElementById("sum-total");
     var sumChange = document.getElementById("sum-change");
@@ -56,11 +59,10 @@
     var cart = []; // { id, name, price, tax, stock, qty }
     var searchTimer = null;
 
-    // Discount can be driven either by the percentage box or the amount box.
-    // Whichever the cashier typed into last is the "source"; the other is kept
-    // derived from it. A percentage source re-derives its amount whenever the
-    // cart changes, so the final total always reflects the current sale.
-    var discountMode = "percent"; // "percent" | "amount"
+    // The discount is entered as a percentage. The cashier types "10" and the
+    // POS subtracts 10% of the price; the resulting amount is written to the
+    // hidden discount_total field the server bills from, and re-derived
+    // whenever the cart changes so the total always reflects the current sale.
     // The tendered amount auto-fills with the total until the cashier types
     // their own figure (e.g. the cash a customer handed over).
     var tenderedDirty = false;
@@ -197,24 +199,13 @@
       tax = round2(tax);
       var gross = round2(subtotal + tax);
 
-      // Keep the discount percentage and amount in sync. The one the cashier
-      // typed last drives the other, and a percentage re-derives its amount
-      // from the (possibly just-changed) gross.
-      var discount, pct;
-      if (discountMode === "amount") {
-        discount = parseFloat(discountInput && discountInput.value) || 0;
-        if (discount < 0) discount = 0;
-        if (discount > gross) discount = gross;
-        discount = round2(discount);
-        pct = gross > 0 ? (discount / gross) * 100 : 0;
-        setFieldValue(discountPercentInput, pctStr(pct));
-      } else {
-        pct = parseFloat(discountPercentInput && discountPercentInput.value) || 0;
-        if (pct < 0) pct = 0;
-        if (pct > 100) pct = 100;
-        discount = round2(gross * pct / 100);
-        setFieldValue(discountInput, amountStr(discount));
-      }
+      // Derive the discount amount from the percentage the cashier entered and
+      // write it to the hidden discount_total field the server bills from.
+      var pct = parseFloat(discountPercentInput && discountPercentInput.value) || 0;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      var discount = round2(gross * pct / 100);
+      setFieldValue(discountInput, amountStr(discount));
 
       var total = round2(gross - discount);
 
@@ -230,7 +221,13 @@
 
       sumSubtotal.textContent = money(subtotal);
       sumTax.textContent = money(tax);
-      sumDiscount.textContent = money(discount);
+      // Show the cashier the price the discount is taken off, the percentage
+      // applied, and the amount it subtracts. The "before discount" line only
+      // appears when a discount is active (otherwise it just repeats the total).
+      if (rowRealPrice) rowRealPrice.style.display = discount > 0 ? "flex" : "none";
+      if (sumRealPrice) sumRealPrice.textContent = money(gross);
+      if (sumDiscountPct) sumDiscountPct.textContent = pctStr(pct);
+      sumDiscount.textContent = (discount > 0 ? "−" : "") + money(discount);
       sumTotal.textContent = money(total);
       sumChange.textContent = change > 0 ? money(change) : money(0);
 
@@ -300,16 +297,7 @@
     });
 
     if (discountPercentInput) {
-      discountPercentInput.addEventListener("input", function () {
-        discountMode = "percent";
-        recompute();
-      });
-    }
-    if (discountInput) {
-      discountInput.addEventListener("input", function () {
-        discountMode = "amount";
-        recompute();
-      });
+      discountPercentInput.addEventListener("input", recompute);
     }
     if (tenderedInput) {
       tenderedInput.addEventListener("input", function () {

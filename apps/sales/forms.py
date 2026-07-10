@@ -46,10 +46,11 @@ class CheckoutForm(StyledFormMixin, forms.Form):
     payment_method = forms.ChoiceField(
         choices=Sale.PaymentMethod.choices, label=_("Payment method")
     )
-    # A convenience input the cashier can type a percentage into; the POS
-    # JavaScript keeps it in sync with the discount amount below. It never
-    # reaches the server logic — ``discount_total`` remains the single
-    # authoritative figure the sale is built from.
+    # The discount is entered as a percentage: the cashier types "10" and the
+    # POS subtracts 10% of the price. This is the only discount input the
+    # cashier sees; the amount it works out to is derived by the POS JavaScript
+    # and carried in the hidden ``discount_total`` field below, which stays the
+    # single authoritative figure the sale is built from.
     discount_percent = forms.DecimalField(
         min_value=Decimal("0"), max_value=Decimal("100"),
         max_digits=5, decimal_places=2,
@@ -58,11 +59,14 @@ class CheckoutForm(StyledFormMixin, forms.Form):
             "step": "0.01", "min": "0", "max": "100",
             "inputmode": "decimal", "placeholder": "0",
         }),
-        help_text=_("Auto-calculates the discount amount from the total."),
+        help_text=_("Percentage off the price. The amount is subtracted automatically."),
     )
+    # Derived from the percentage by the POS JavaScript and submitted as a
+    # hidden field — the cashier never edits it directly.
     discount_total = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
         required=False, initial=Decimal("0.00"), label=_("Discount amount"),
+        widget=forms.HiddenInput(),
     )
     amount_tendered = forms.DecimalField(
         min_value=Decimal("0"), max_digits=14, decimal_places=2,
