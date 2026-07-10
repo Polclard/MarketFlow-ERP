@@ -216,11 +216,15 @@ TRANSLATIONS = {
     "Notes:": "Белешки:",
     "Received %(date)s by %(who)s.": "Примено %(date)s од %(who)s.",
     "Order details": "Детали за порачка",
-    "Spare rows are ignored if left blank. Products can be added once — edit "
-    "quantities to combine.":
-        "Празните редови се игнорираат. Секој производ се додава еднаш — изменете "
-        "ги количините за да ги комбинирате.",
+    "Add a line for each product; use “Add another product” for more rows. A "
+    "product can be added once — edit its quantity to combine. Blank rows are "
+    "ignored.":
+        "Додајте ред за секој производ; користете „Додади уште производ“ за повеќе "
+        "редови. Производ може да се додаде еднаш — изменете ја количината за да ги "
+        "комбинирате. Празните редови се игнорираат.",
+    "Add another product": "Додади уште производ",
     "Remove": "Отстрани",
+    "Remove product": "Отстрани производ",
     "Save order": "Зачувај порачка",
 
     # -- Sales / POS -------------------------------------------------------

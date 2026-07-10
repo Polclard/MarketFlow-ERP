@@ -1,0 +1,13 @@
+{% load i18n %}
+<tr class="po-item-row">
+  {{ f.id }}
+  <td class="po-thumb-cell"><img class="po-thumb" alt="{% trans 'Product Image' %}" hidden></td>
+  <td>{{ f.product }}{% if f.product.errors %}<ul class="errorlist">{% for e in f.product.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+  <td>{{ f.quantity }}{% if f.quantity.errors %}<ul class="errorlist">{% for e in f.quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+  <td>{{ f.unit_cost }}{% if f.unit_cost.errors %}<ul class="errorlist">{% for e in f.unit_cost.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+  <td class="text-center">
+    <span class="po-delete-field">{{ f.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline js-remove-row"
+            title="{% trans 'Remove product' %}" aria-label="{% trans 'Remove product' %}">&times;</button>
+  </td>
+</tr>

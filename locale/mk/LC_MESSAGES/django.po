@@ -62,6 +62,12 @@ msgstr "Извршител"
 msgid "Add"
 msgstr "Додади"
 
+msgid "Add a line for each product; use “Add another product” for more rows. A product can be added once — edit its quantity to combine. Blank rows are ignored."
+msgstr "Додајте ред за секој производ; користете „Додади уште производ“ за повеќе редови. Производ може да се додаде еднаш — изменете ја количината за да ги комбинирате. Празните редови се игнорираат."
+
+msgid "Add another product"
+msgstr "Додади уште производ"
+
 msgid "Add at least one item before ordering."
 msgstr "Додадете барем една ставка пред нарачување."
 
@@ -866,6 +872,9 @@ msgstr "Редовни клиенти и клиенти на кредит."
 msgid "Remove"
 msgstr "Отстрани"
 
+msgid "Remove product"
+msgstr "Отстрани производ"
+
 msgid "Reorder at"
 msgstr "Нарачај на"
 
@@ -1015,9 +1024,6 @@ msgstr "Од 1-ви"
 
 msgid "Something went wrong on our end. Please try again."
 msgstr "Нешто тргна наопаку кај нас. Обидете се повторно."
-
-msgid "Spare rows are ignored if left blank. Products can be added once — edit quantities to combine."
-msgstr "Празните редови се игнорираат. Секој производ се додава еднаш — изменете ги количините за да ги комбинирате."
 
 msgid "Status"
 msgstr "Статус"
