@@ -129,4 +129,15 @@
     var selects = document.querySelectorAll("select.js-autocomplete");
     for (var i = 0; i < selects.length; i++) enhance(selects[i]);
   });
+
+  // Exposed so scripts that inject new rows (e.g. the purchase-order form's
+  // "Add another product" button) can enhance freshly-added selects.
+  window.MarketFlowAutocomplete = {
+    enhance: enhance,
+    enhanceWithin: function (root) {
+      if (!root) return;
+      var selects = root.querySelectorAll("select.js-autocomplete");
+      for (var i = 0; i < selects.length; i++) enhance(selects[i]);
+    },
+  };
 })();

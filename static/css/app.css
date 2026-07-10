@@ -252,6 +252,9 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
   width: 56px; height: 56px; object-fit: cover;
   border-radius: 6px; background: var(--surface-alt);
 }
+/* The line-item DELETE flag is toggled by the "×" remove button, not shown raw. */
+.po-delete-field { display: none; }
+.js-remove-row { line-height: 1; padding: 4px 10px; font-size: 1rem; }
 
 .toolbar {
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap;

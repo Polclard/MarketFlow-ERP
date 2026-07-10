@@ -4,7 +4,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="breadcrumbs"><a href="{% url 'purchasing:po_list' %}">{% trans "Purchase orders" %}</a> / {{ title }}</div>
-<div class="page-head"><div><h1>{{ title }}</h1><div class="subtitle">{% trans "Spare rows are ignored if left blank. Products can be added once — edit quantities to combine." %}</div></div></div>
+<div class="page-head"><div><h1>{{ title }}</h1><div class="subtitle">{% trans "Add a line for each product; use “Add another product” for more rows. A product can be added once — edit its quantity to combine. Blank rows are ignored." %}</div></div></div>
 
 <form method="post">
   {% csrf_token %}
@@ -28,20 +28,22 @@
           <thead><tr><th>{% trans "Image" %}</th><th>{% trans "Product" %}</th><th>{% trans "Quantity" %}</th><th>{% trans "Unit cost" %}</th><th>{% trans "Remove" %}</th></tr></thead>
           <tbody>
             {% for f in formset %}
-            <tr>
-              {{ f.id }}
-              <td class="po-thumb-cell"><img class="po-thumb" alt="{% trans 'Product Image' %}" hidden></td>
-              <td>{{ f.product }}{% if f.product.errors %}<ul class="errorlist">{% for e in f.product.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
-              <td>{{ f.quantity }}{% if f.quantity.errors %}<ul class="errorlist">{% for e in f.quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
-              <td>{{ f.unit_cost }}{% if f.unit_cost.errors %}<ul class="errorlist">{% for e in f.unit_cost.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
-              <td class="text-center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
-            </tr>
+            {% include "purchasing/_po_item_row.html" with f=f %}
             {% endfor %}
           </tbody>
         </table>
       </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" id="po-add-row">
+          <span aria-hidden="true">＋</span> {% trans "Add another product" %}
+        </button>
+      </div>
     </div>
   </div>
+
+  <template id="po-empty-form">
+    {% include "purchasing/_po_item_row.html" with f=formset.empty_form %}
+  </template>
 
   <div class="btn-row">
     <button type="submit" class="btn btn-primary">{% trans "Save order" %}</button>

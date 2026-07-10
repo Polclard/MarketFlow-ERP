@@ -41,6 +41,12 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 DEBUG = env("DJANGO_DEBUG")
 
+# True while running inside Vercel's build image or serverless runtime — Vercel
+# injects ``VERCEL=1`` in both. We use it to apply serverless-safe defaults:
+# an external Postgres database, no long-lived DB connections, and trusting the
+# platform-assigned ``*.vercel.app`` hostnames.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 # The secret key must always be provided. In development we fall back to an
 # obviously-insecure value; in production a real secret is mandatory.
 SECRET_KEY = env(
@@ -50,6 +56,26 @@ SECRET_KEY = env(
 
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# On Vercel the public hostname is assigned per deployment (and per branch for
+# preview deployments), so we trust the platform-provided hostnames instead of
+# hard-coding them. This means DJANGO_ALLOWED_HOSTS does not need to be set for a
+# normal *.vercel.app deployment, and CSRF POSTs (e.g. login) work out of the box.
+if ON_VERCEL:
+    _vercel_hosts = [
+        h
+        for h in (
+            os.environ.get("VERCEL_URL"),
+            os.environ.get("VERCEL_BRANCH_URL"),
+            os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"),
+        )
+        if h
+    ]
+    ALLOWED_HOSTS = list(ALLOWED_HOSTS) + [".vercel.app", *_vercel_hosts]
+    CSRF_TRUSTED_ORIGINS = list(CSRF_TRUSTED_ORIGINS) + [
+        "https://*.vercel.app",
+        *(f"https://{h}" for h in _vercel_hosts),
+    ]
 
 # ---------------------------------------------------------------------------
 # Applications
@@ -125,14 +151,29 @@ ASGI_APPLICATION = "config.asgi.application"
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
+# Vercel's Postgres / Neon integration exposes the connection string under one
+# of a couple of names depending on how it was added. Normalize to DATABASE_URL
+# so the same code path serves local SQLite and production Postgres.
+for _pg_var in ("DATABASE_URL", "POSTGRES_URL"):
+    if os.environ.get(_pg_var):
+        os.environ.setdefault("DATABASE_URL", os.environ[_pg_var])
+        break
+
 DATABASES = {
     "default": env.db_url(
         "DATABASE_URL",
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     ),
 }
-# Reuse DB connections for a short while to survive concurrent employee traffic.
-DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+# Serverless functions are short-lived and reach Postgres through a transaction
+# pooler (pgBouncer), so persistent connections and server-side cursors must be
+# disabled on Vercel. A small CONN_MAX_AGE still helps a long-running local or
+# VM deployment survive concurrent employee traffic.
+DATABASES["default"]["CONN_MAX_AGE"] = env.int(
+    "DB_CONN_MAX_AGE", default=0 if ON_VERCEL else 60
+)
+if ON_VERCEL:
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -187,14 +228,19 @@ LANGUAGE_CODE = env("DJANGO_LANGUAGE_CODE", default="en")
 TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
-
-from django.utils.translation import gettext_lazy as _  # noqa: E402
-
 # The two supported interface languages. Macedonian ("mk") ships with a full
 # translation catalog compiled from locale/mk/LC_MESSAGES/django.xlf.
+#
+# The labels are plain strings (each language's own endonym), deliberately NOT
+# wrapped in gettext_lazy. Serverless platforms (e.g. Vercel) introspect the
+# settings module by importing and JSON-serializing it *before* django.setup()
+# has populated the app registry. Forcing a lazy gettext string in that window
+# raises AppRegistryNotReady ("the translation infrastructure cannot be
+# initialized before the apps registry is ready"), which breaks the build. An
+# endonym is the same in every UI language anyway, so it needs no translation.
 LANGUAGES = [
-    ("en", _("English")),
-    ("mk", _("Macedonian")),
+    ("en", "English"),
+    ("mk", "Македонски"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 
@@ -225,6 +271,14 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": _static_backend},
 }
+
+# When a Vercel Blob store is connected to the project, Vercel injects
+# BLOB_READ_WRITE_TOKEN. In that case store uploaded media (product photos) in
+# Blob instead of the local filesystem, which is read-only/ephemeral on
+# serverless and would lose the files. Local development (no token) keeps using
+# filesystem storage unchanged.
+if os.environ.get("BLOB_READ_WRITE_TOKEN"):
+    STORAGES["default"] = {"BACKEND": "config.storages.VercelBlobStorage"}
 
 # Cap uploaded file size held in memory / accepted (2.5 MB) to blunt DoS via
 # huge uploads. Larger product images should be resized before upload.
