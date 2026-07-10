@@ -229,13 +229,19 @@ TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
 
-from django.utils.translation import gettext_lazy as _  # noqa: E402
-
 # The two supported interface languages. Macedonian ("mk") ships with a full
 # translation catalog compiled from locale/mk/LC_MESSAGES/django.xlf.
+#
+# The labels are plain strings (each language's own endonym), deliberately NOT
+# wrapped in gettext_lazy. Serverless platforms (e.g. Vercel) introspect the
+# settings module by importing and JSON-serializing it *before* django.setup()
+# has populated the app registry. Forcing a lazy gettext string in that window
+# raises AppRegistryNotReady ("the translation infrastructure cannot be
+# initialized before the apps registry is ready"), which breaks the build. An
+# endonym is the same in every UI language anyway, so it needs no translation.
 LANGUAGES = [
-    ("en", _("English")),
-    ("mk", _("Macedonian")),
+    ("en", "English"),
+    ("mk", "Македонски"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 
