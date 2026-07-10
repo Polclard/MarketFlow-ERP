@@ -89,6 +89,7 @@ DJANGO_APPS = [
     "django.contrib.humanize",
     "django.contrib.staticfiles",
 ]
+
 THIRD_PARTY_APPS = [
     "axes",  # brute-force protection
 ]
@@ -143,6 +144,7 @@ TEMPLATES = [
         },
     },
 ]
+
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
@@ -199,26 +201,119 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
 ]
 
-@@ -28,9 +226,6 @@
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# ---------------------------------------------------------------------------
+# django-axes (brute-force protection)
+# ---------------------------------------------------------------------------
+AXES_FAILURE_LIMIT = env("AXES_FAILURE_LIMIT")
+AXES_COOLOFF_TIME = env("AXES_COOLOFF_HOURS")  # hours
+AXES_LOCKOUT_PARAMETERS = ["ip_address", "username"]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "accounts/lockout.html"
+AXES_ENABLED = env.bool("AXES_ENABLED", default=True)
+
+# ---------------------------------------------------------------------------
+# Internationalization
+# ---------------------------------------------------------------------------
+LANGUAGE_CODE = env("DJANGO_LANGUAGE_CODE", default="en")
 TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
-
-from django.utils.translation import gettext_lazy as _  # noqa: E402
-
 # The two supported interface languages. Macedonian ("mk") ships with a full
 # translation catalog compiled from locale/mk/LC_MESSAGES/django.xlf.
 #
-@@ -42,8 +237,6 @@
+# The labels are plain strings (each language's own endonym), deliberately NOT
+# wrapped in gettext_lazy. Serverless platforms (e.g. Vercel) introspect the
+# settings module by importing and JSON-serializing it *before* django.setup()
+# has populated the app registry. Forcing a lazy gettext string in that window
+# raises AppRegistryNotReady ("the translation infrastructure cannot be
 # initialized before the apps registry is ready"), which breaks the build. An
 # endonym is the same in every UI language anyway, so it needs no translation.
 LANGUAGES = [
-    ("en", _("English")),
-    ("mk", _("Macedonian")),
     ("en", "English"),
     ("mk", "Македонски"),
 ]
-@@ -122,7 +315,6 @@
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
+# Remember the language choice in a long-lived cookie.
+LANGUAGE_COOKIE_NAME = "marketflow_language"
+LANGUAGE_COOKIE_HTTPONLY = False
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+
+# ---------------------------------------------------------------------------
+# Static & media files
+# ---------------------------------------------------------------------------
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+# The hashed/manifest static storage needs `collectstatic` to have run, so it
+# is only used for real (production) deployments. Development and the test
+# suite use the plain storage that serves files straight from disk.
+_static_backend = (
+    "django.contrib.staticfiles.storage.StaticFilesStorage"
+    if (TESTING or DEBUG)
+    else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": _static_backend},
+}
+
+# Cap uploaded file size held in memory / accepted (2.5 MB) to blunt DoS via
+# huge uploads. Larger product images should be resized before upload.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2621440
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
+
+# ---------------------------------------------------------------------------
+# Security hardening
+# ---------------------------------------------------------------------------
+# Cookies
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=60 * 60 * 8)  # 8h shift
+CSRF_COOKIE_HTTPONLY = False  # JS never needs it; token is delivered per-form
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# Browser-side protections
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+# Tell Django it is behind a TLS-terminating proxy (common in production).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if not DEBUG:
+    # Enforce HTTPS end-to-end in production.
+    SECURE_SSL_REDIRECT = env("DJANGO_SECURE_SSL_REDIRECT")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    # HTTP Strict Transport Security
+    SECURE_HSTS_SECONDS = env("DJANGO_HSTS_SECONDS")
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+else:
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+
+# ---------------------------------------------------------------------------
 # Messages -> CSS classes
 # ---------------------------------------------------------------------------
 from django.contrib.messages import constants as message_constants  # noqa: E402
@@ -226,7 +321,53 @@ from django.contrib.messages import constants as message_constants  # noqa: E402
 MESSAGE_TAGS = {
     message_constants.DEBUG: "debug",
     message_constants.INFO: "info",
-@@ -176,7 +368,6 @@
+    message_constants.SUCCESS: "success",
+    message_constants.WARNING: "warning",
+    message_constants.ERROR: "error",
+}
+
+# ---------------------------------------------------------------------------
+# Logging — surface security events, avoid leaking data in prod
+# ---------------------------------------------------------------------------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "marketflow.audit": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
+}
+
+# ---------------------------------------------------------------------------
+# Store / application configuration (surfaced to templates)
+# ---------------------------------------------------------------------------
+STORE_NAME = env("STORE_NAME")
+STORE_CURRENCY = env("STORE_CURRENCY")
+# Read directly from the environment: django-environ treats a leading "$" as
+# variable interpolation, which would recurse on a bare currency symbol.
+STORE_CURRENCY_SYMBOL = os.environ.get("STORE_CURRENCY_SYMBOL", "$")
+STORE_DEFAULT_TAX_RATE = env("STORE_DEFAULT_TAX_RATE")
+
+# Per-language currency presentation. The `currency` template filter picks the
+# entry for the active language, so switching to Macedonian shows the denar.
+# Each value is (ISO code, symbol, symbol_after_amount, minor_unit_decimals).
+# The Macedonian denar has no sub-unit — the smallest coin is 1 ден — so it is
+# shown and calculated as whole numbers (0 decimals); the dollar keeps its 2.
+CURRENCY_BY_LANGUAGE = {
     "en": (STORE_CURRENCY, STORE_CURRENCY_SYMBOL, False, 2),
     "mk": ("MKD", "ден", True, 0),
 }
@@ -234,7 +375,11 @@ MESSAGE_TAGS = {
 # ---------------------------------------------------------------------------
 # Loyalty / store-card points
 # ---------------------------------------------------------------------------
-@@ -188,3 +379,4 @@
+# Every registered customer is issued a store card and earns points on what
+# they spend; one point is worth one unit of currency (1 point = 1 ден) when
+# redeemed at the POS. ``LOYALTY_POINTS_EARN_PERCENT`` is the share of the money
+# actually paid that comes back as points. It is deliberately small: the widely
+# recommended, sustainable reward rate for retail is ~1–3% of spend, and a
 # grocery store's thin margins sit at the low end — so the default of 1% (1
 # point per 100 ден spent) keeps the programme profitable ("in plus").
 LOYALTY_POINTS_EARN_PERCENT = env("LOYALTY_POINTS_EARN_PERCENT")
