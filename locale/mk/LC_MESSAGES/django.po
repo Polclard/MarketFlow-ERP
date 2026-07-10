@@ -362,6 +362,9 @@ msgstr "Очекуван датум"
 msgid "Failed login"
 msgstr "Неуспешна најава"
 
+msgid "Filled in automatically with the amount due. Change it only if the customer hands over a different amount."
+msgstr "Се пополнува автоматски со финалната цена. Променете го само ако клиентот даде различен износ."
+
 msgid "Filter"
 msgstr "Филтрирај"
 
@@ -679,6 +682,9 @@ msgstr "Плаќањето е евидентирано."
 
 msgid "Payments"
 msgstr "Плаќања"
+
+msgid "Percentage off the price. The amount is subtracted automatically."
+msgstr "Процент од цената. Износот се одзема автоматски."
 
 msgid "Phone"
 msgstr "Телефон"

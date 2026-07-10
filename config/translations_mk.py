@@ -402,6 +402,8 @@ TRANSLATIONS = {
     # -- Form labels / placeholders ---------------------------------------
     "Walk-in customer": "Готовински клиент",
     "Payment due (credit sales)": "Рок за плаќање (продажба на кредит)",
+    "Percentage off the price. The amount is subtracted automatically.": "Процент од цената. Износот се одзема автоматски.",
+    "Filled in automatically with the amount due. Change it only if the customer hands over a different amount.": "Се пополнува автоматски со финалната цена. Променете го само ако клиентот даде различен износ.",
     "Reason for voiding this sale": "Причина за поништување на оваа продажба",
     "Counted quantity on hand": "Изброена количина на залиха",
     "e.g. stock take, damage, spoilage": "пр. попис, оштетување, расипување",
