@@ -292,12 +292,14 @@ class POSCustomerPickerTests(TestCase):
 
 
 class POSAutoTenderAndDiscountTests(TestCase):
-    """The POS auto-fills the tendered amount and offers a percentage discount.
+    """The POS auto-fills the tendered amount and takes the discount as a %.
 
-    The heavy lifting is client-side (see static/js/pos.js). These tests cover
-    the server-side contract that makes it work: the form exposes a percentage
-    field, the page renders both inputs, and — crucially — the sale is still
-    built from the authoritative discount *amount*, never the percentage.
+    The heavy lifting is client-side (see static/js/pos.js): the cashier types
+    a percentage, the amount it subtracts is derived and shown, and the derived
+    amount rides along in a hidden field. These tests cover the server-side
+    contract that makes it work: the form exposes a percentage field, keeps the
+    amount as a hidden derived field, and — crucially — still builds the sale
+    from the authoritative discount *amount*, never the percentage.
     """
 
     def setUp(self):
@@ -322,6 +324,19 @@ class POSAutoTenderAndDiscountTests(TestCase):
         self.assertIn('id="id_discount_percent"', html)
         self.assertIn('id="id_discount_total"', html)
         self.assertIn('id="id_amount_tendered"', html)
+
+    def test_discount_amount_is_a_hidden_derived_field(self):
+        # The cashier types a percentage only; the amount it subtracts is
+        # derived by the POS JavaScript and carried in a hidden field.
+        form = self.CheckoutForm()
+        self.assertTrue(form.fields["discount_total"].widget.is_hidden)
+
+    def test_pos_page_shows_discount_percentage_and_real_price(self):
+        # The totals breakdown surfaces the percentage applied and the price the
+        # discount is taken off, so the cashier sees all three figures.
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn('id="sum-discount-pct"', html)
+        self.assertIn('id="sum-real-price"', html)
 
     def test_checkout_uses_discount_amount_not_percentage(self):
         # A tampered/large percentage in the POST is ignored; the sale is built
