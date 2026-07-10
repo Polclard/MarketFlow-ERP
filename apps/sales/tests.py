@@ -2,13 +2,13 @@ import json
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
 from apps.inventory.services import receive_stock
 
-from .models import Invoice, Sale
+from .models import Customer, Invoice, Sale
 from .services import SaleError, create_sale, record_payment, void_sale
 
 User = get_user_model()
@@ -19,6 +19,14 @@ def make_cashier():
         username="cash", email="cash@example.com",
         password="StrongPass123!", role=Role.CASHIER,
     )
+
+
+def make_customer(points=0):
+    customer = Customer.objects.create(name="Loyal Larry", email="larry@example.com")
+    if points:
+        customer.loyalty_points = points
+        customer.save(update_fields=["loyalty_points"])
+    return customer
 
 
 def make_product(sku, price, tax="0", stock="100"):
@@ -403,3 +411,184 @@ class POSAutoTenderAndDiscountTests(TestCase):
         self.assertEqual(sale.discount_total, Decimal("2.00"))
         self.assertEqual(sale.total, Decimal("8.00"))
         self.assertEqual(sale.change_due, Decimal("0.00"))
+
+
+@override_settings(LOYALTY_POINTS_EARN_PERCENT="1")
+class LoyaltyPointsServiceTests(TestCase):
+    """Store-card points: cards are issued automatically, points are earned on
+    spend and can be redeemed as money (1 point = 1 денар) at checkout."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.customer = make_customer()
+        # 100 per unit, no tax, so totals map cleanly to points at a 1% rate.
+        self.product = make_product("LP", "100.00", tax="0", stock="100")
+
+    def _sell(self, qty, **kwargs):
+        return create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.product.pk, "quantity": qty}],
+            payment_method=kwargs.pop("payment_method", "cash"),
+            **kwargs,
+        )
+
+    def test_every_customer_gets_a_unique_card_number(self):
+        other = Customer.objects.create(name="Second")
+        self.assertTrue(self.customer.card_number)
+        self.assertTrue(other.card_number)
+        self.assertNotEqual(self.customer.card_number, other.card_number)
+
+    def test_bulk_created_customers_get_distinct_cards(self):
+        # bulk_create never calls save(); the field default must still number
+        # each row uniquely.
+        Customer.objects.bulk_create([Customer(name=f"C{i}") for i in range(5)])
+        numbers = list(
+            Customer.objects.exclude(pk=self.customer.pk).values_list(
+                "card_number", flat=True
+            )
+        )
+        self.assertTrue(all(numbers))
+        self.assertEqual(len(numbers), len(set(numbers)))
+
+    def test_points_are_earned_on_a_sale(self):
+        sale = self._sell(10, customer=self.customer, amount_tendered=Decimal("1000"))
+        # total 1000, earn 1% -> 10 points
+        self.assertEqual(sale.points_earned, 10)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 10)
+
+    def test_earned_points_are_floored(self):
+        # total 150 -> 1% = 1.5 -> floored to 1 (never over-award).
+        sale = create_sale(
+            cashier=self.cashier, customer=self.customer,
+            lines=[{"product_id": self.product.pk, "quantity": 1}],
+            payment_method="cash", amount_tendered=Decimal("150"),
+            discount_total=Decimal("0"),
+        )
+        # 100 total -> floor(1.0) = 1
+        self.assertEqual(sale.points_earned, 1)
+
+    def test_walk_in_customer_earns_nothing(self):
+        sale = self._sell(10, customer=None, amount_tendered=Decimal("1000"))
+        self.assertEqual(sale.points_earned, 0)
+
+    def test_redeeming_points_reduces_the_amount_due(self):
+        self.customer.loyalty_points = 200
+        self.customer.save(update_fields=["loyalty_points"])
+        sale = self._sell(
+            10, customer=self.customer,
+            amount_tendered=Decimal("800"), points_redeemed=200,
+        )
+        self.assertEqual(sale.total, Decimal("1000"))
+        self.assertEqual(sale.points_redeemed, 200)
+        self.assertEqual(sale.change_due, Decimal("0"))  # 800 due, 800 tendered
+        # earn on the money value (800) -> 8 points; balance 200 - 200 + 8 = 8
+        self.assertEqual(sale.points_earned, 8)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 8)
+        self.assertEqual(sale.invoice.status, Invoice.Status.PAID)
+
+    def test_paying_entirely_with_the_store_card(self):
+        self.customer.loyalty_points = 1000
+        self.customer.save(update_fields=["loyalty_points"])
+        sale = self._sell(
+            10, customer=self.customer,
+            amount_tendered=Decimal("0"), points_redeemed=1000,
+        )
+        self.assertEqual(sale.change_due, Decimal("0"))
+        self.assertEqual(sale.points_earned, 0)  # nothing paid in money
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 0)
+        self.assertEqual(sale.invoice.status, Invoice.Status.PAID)
+        # The full total is settled by a points payment in the ledger.
+        points_payment = sale.invoice.payments.get(method="points")
+        self.assertEqual(points_payment.amount, Decimal("1000"))
+
+    def test_cannot_redeem_more_than_the_balance(self):
+        self.customer.loyalty_points = 50
+        self.customer.save(update_fields=["loyalty_points"])
+        with self.assertRaises(SaleError):
+            self._sell(
+                10, customer=self.customer,
+                amount_tendered=Decimal("1000"), points_redeemed=100,
+            )
+        self.assertEqual(Sale.objects.count(), 0)          # rolled back
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 50)  # untouched
+
+    def test_cannot_redeem_more_than_the_total(self):
+        self.customer.loyalty_points = 5000
+        self.customer.save(update_fields=["loyalty_points"])
+        with self.assertRaises(SaleError):
+            self._sell(
+                1, customer=self.customer,
+                amount_tendered=Decimal("0"), points_redeemed=200,  # total is 100
+            )
+
+    def test_redeeming_requires_a_customer(self):
+        with self.assertRaises(SaleError):
+            self._sell(1, customer=None, amount_tendered=Decimal("100"),
+                       points_redeemed=10)
+
+    def test_voiding_restores_the_points_balance(self):
+        self.customer.loyalty_points = 300
+        self.customer.save(update_fields=["loyalty_points"])
+        sale = self._sell(
+            10, customer=self.customer,
+            amount_tendered=Decimal("800"), points_redeemed=200,
+        )
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 108)  # 300 - 200 + 8
+        void_sale(sale, user=self.cashier, reason="returned goods")
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.loyalty_points, 300)  # exactly as before
+
+
+@override_settings(LOYALTY_POINTS_EARN_PERCENT="1")
+class LoyaltyPOSTests(TestCase):
+    """The POS form and page must expose points redemption safely."""
+
+    def setUp(self):
+        from apps.sales.forms import CheckoutForm
+
+        self.CheckoutForm = CheckoutForm
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+
+    def test_money_payment_dropdown_excludes_points(self):
+        # Points are redeemed through their own input, not chosen as the money
+        # payment method — so "points" must not appear in the dropdown.
+        html = str(self.CheckoutForm()["payment_method"])
+        self.assertNotIn('value="points"', html)
+
+    def test_points_require_a_selected_customer(self):
+        form = self.CheckoutForm(data={"payment_method": "cash", "points_redeemed": "10"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("points_redeemed", form.errors)
+
+    def test_pos_page_exposes_points_input_and_balances(self):
+        customer = make_customer(points=40)
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn('id="id_points_redeemed"', html)
+        self.assertIn('id="customer-points"', html)
+        start = html.index('id="customer-points"')
+        blob = html[html.index(">", start) + 1:html.index("</script>", start)]
+        self.assertEqual(json.loads(blob)[str(customer.pk)], 40)
+
+    def test_checkout_redeems_points_end_to_end(self):
+        customer = make_customer(points=50)
+        product = make_product("PZ", "200.00", tax="0", stock="10")
+        resp = self.client.post("/sales/pos/checkout/", {
+            "cart": json.dumps([{"product_id": product.pk, "quantity": 1}]),
+            "customer": str(customer.pk),
+            "payment_method": "cash",
+            "points_redeemed": "50",
+            "amount_tendered": "150",  # 200 total - 50 points
+        })
+        self.assertEqual(resp.status_code, 302)
+        sale = Sale.objects.latest("id")
+        self.assertEqual(sale.points_redeemed, 50)
+        self.assertEqual(sale.total, Decimal("200.00"))
+        customer.refresh_from_db()
+        # 50 - 50 redeemed + floor(1% of 150 = 1) earned = 1
+        self.assertEqual(customer.loyalty_points, 1)

@@ -18,6 +18,7 @@ actually needs, and hardened for real-world use.
 | **Authentication** | Custom user model, Argon2 password hashing, strong password policy, brute-force lockout (django-axes), 8-hour sessions |
 | **Role-based access** | 5 roles (Owner, Manager, Cashier, Stock clerk, Accountant) mapped to fine-grained *capabilities*; the UI and the backend both enforce them |
 | **Point of Sale** | Fast product search / barcode lookup, live cart, tax & discount handling, cash/card/mobile/credit payments, change calculation, printable receipt |
+| **Loyalty store card** | Every registered customer gets a scannable store-card number and a points balance; points are earned on spend at a configurable, profit-safe rate (1 point = 1 ден) and can be redeemed at the POS — in full or alongside cash — with the balance shown on the customer's tab |
 | **Inventory** | Products, categories, SKUs & barcodes, per-unit pricing & tax, stock levels, low-stock alerts, manual stock adjustments, full stock-movement ledger |
 | **Suppliers & purchasing** | Supplier directory, purchase orders with line items, "receive into stock" that updates inventory and cost prices atomically |
 | **Sales & invoicing** | Sales history, void-with-restock, invoices, partial/credit payments, customer accounts |
