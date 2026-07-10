@@ -5,9 +5,10 @@ from .models import Customer, Invoice, Payment, Sale, SaleItem
 
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
-    list_display = ("name", "email", "phone", "is_active")
+    list_display = ("name", "card_number", "loyalty_points", "email", "phone", "is_active")
     list_filter = ("is_active",)
-    search_fields = ("name", "email", "phone")
+    search_fields = ("name", "email", "phone", "card_number")
+    readonly_fields = ("card_number",)
 
 
 class SaleItemInline(admin.TabularInline):

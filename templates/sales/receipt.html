@@ -30,9 +30,18 @@
     <tr><td>{% trans "Tax" %}</td><td class="text-right">{{ sale.tax_total|currency }}</td></tr>
     <tr><td>{% trans "Discount" %}</td><td class="text-right">−{{ sale.discount_total|currency }}</td></tr>
     <tr><td><strong>{% trans "Total" %}</strong></td><td class="text-right"><strong>{{ sale.total|currency }}</strong></td></tr>
+    {% if sale.points_redeemed %}<tr><td>{% trans "Paid with points" %}</td><td class="text-right">−{{ sale.points_redeemed|currency }}</td></tr>{% endif %}
     <tr><td>{% blocktrans with method=sale.get_payment_method_display %}Paid ({{ method }}){% endblocktrans %}</td><td class="text-right">{{ sale.amount_tendered|currency }}</td></tr>
     <tr><td>{% trans "Change given" %}</td><td class="text-right">{{ sale.change_due|currency }}</td></tr>
   </table>
+  {% if sale.customer and sale.points_earned or sale.points_redeemed %}
+  <div class="divider"></div>
+  <table>
+    {% if sale.points_redeemed %}<tr><td>{% trans "Points used" %}</td><td class="text-right">{{ sale.points_redeemed }}</td></tr>{% endif %}
+    {% if sale.points_earned %}<tr><td>{% trans "Points earned" %}</td><td class="text-right">+{{ sale.points_earned }}</td></tr>{% endif %}
+    {% if sale.customer %}<tr><td>{% trans "Points balance" %}</td><td class="text-right">{{ sale.customer.loyalty_points }}</td></tr>{% endif %}
+  </table>
+  {% endif %}
   <div class="divider"></div>
   <div class="center muted">{% trans "Thank you for shopping with us!" %}</div>
 </div>

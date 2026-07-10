@@ -33,6 +33,7 @@ env = environ.Env(
     STORE_CURRENCY=(str, "USD"),
     STORE_CURRENCY_SYMBOL=(str, "$"),
     STORE_DEFAULT_TAX_RATE=(str, "0"),
+    LOYALTY_POINTS_EARN_PERCENT=(str, "1"),
 )
 
 # Read a local .env file if present (never committed).
@@ -324,3 +325,15 @@ CURRENCY_BY_LANGUAGE = {
     "en": (STORE_CURRENCY, STORE_CURRENCY_SYMBOL, False, 2),
     "mk": ("MKD", "ден", True, 0),
 }
+
+# ---------------------------------------------------------------------------
+# Loyalty / store-card points
+# ---------------------------------------------------------------------------
+# Every registered customer is issued a store card and earns points on what
+# they spend; one point is worth one unit of currency (1 point = 1 ден) when
+# redeemed at the POS. ``LOYALTY_POINTS_EARN_PERCENT`` is the share of the money
+# actually paid that comes back as points. It is deliberately small: the widely
+# recommended, sustainable reward rate for retail is ~1–3% of spend, and a
+# grocery store's thin margins sit at the low end — so the default of 1% (1
+# point per 100 ден spent) keeps the programme profitable ("in plus").
+LOYALTY_POINTS_EARN_PERCENT = env("LOYALTY_POINTS_EARN_PERCENT")

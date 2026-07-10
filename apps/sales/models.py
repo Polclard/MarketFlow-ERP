@@ -1,3 +1,4 @@
+import secrets
 from decimal import Decimal
 
 from django.conf import settings
@@ -6,6 +7,22 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+
+def generate_card_number() -> str:
+    """Return a fresh, unique store-card number.
+
+    A 13-digit barcode-friendly number in the in-store EAN range (prefix "2"),
+    so a card can be printed and scanned at the till. Used as the field default
+    so a customer is numbered the moment they're created — including through
+    ``bulk_create``, which never calls ``save``.
+    """
+    while True:
+        candidate = "2" + "".join(secrets.choice("0123456789") for _ in range(12))
+        # Only brand-new customers reach here (rows loaded from the database
+        # already carry a number), so this guard query stays cheap.
+        if not Customer.objects.filter(card_number=candidate).exists():
+            return candidate
 
 
 class Customer(models.Model):
@@ -17,6 +34,23 @@ class Customer(models.Model):
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    # Store loyalty card. Every registered customer is issued a card number
+    # automatically; it identifies them at the till and carries their points.
+    card_number = models.CharField(
+        max_length=32,
+        unique=True,
+        default=generate_card_number,
+        editable=False,
+        help_text="Auto-issued store-card number.",
+    )
+    # Loyalty points balance. One point is worth one unit of currency (1 point =
+    # 1 ден) when redeemed at the POS. Points are whole numbers — the denar has
+    # no sub-unit — so the balance is a plain integer.
+    loyalty_points = models.PositiveIntegerField(
+        default=0,
+        help_text="Store-card points. 1 point = 1 денар of value.",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -38,6 +72,7 @@ class Sale(models.Model):
         CARD = "card", _("Card")
         MOBILE = "mobile", _("Mobile / wallet")
         CREDIT = "credit", _("Store credit (pay later)")
+        POINTS = "points", _("Store card points")
 
     number = models.CharField(max_length=20, unique=True, editable=False, blank=True)
     customer = models.ForeignKey(
@@ -68,6 +103,12 @@ class Sale(models.Model):
     total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     amount_tendered = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     change_due = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+
+    # Loyalty points settled against this sale. ``points_redeemed`` are points
+    # the customer spent (1 point = 1 денар off the amount due); ``points_earned``
+    # are points awarded on the money actually paid. Both are whole numbers.
+    points_redeemed = models.PositiveIntegerField(default=0)
+    points_earned = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(default=timezone.now, editable=False, db_index=True)
 

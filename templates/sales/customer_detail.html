@@ -9,6 +9,17 @@
   <a href="{% url 'sales:customer_update' customer.pk %}" class="btn btn-primary">{% trans "Edit" %}</a>
 </div>
 
+<div class="card">
+  <div class="card-head">{% trans "Store card" %}</div>
+  <div class="card-body">
+    <ul class="detail-list">
+      <li><span class="label">{% trans "Card number" %}</span><span><strong>{{ customer.card_number|default:"—" }}</strong></span></li>
+      <li><span class="label">{% trans "Points balance" %}</span><span><strong>{{ customer.loyalty_points }}</strong> {% trans "points" %} <span class="muted">({{ customer.loyalty_points|currency }})</span></span></li>
+    </ul>
+    <p class="muted mt-1">{% trans "1 point = 1 денар. Points can be redeemed at the register." %}</p>
+  </div>
+</div>
+
 <div class="grid-2">
   <div class="card">
     <div class="card-head">{% trans "Details" %}</div>

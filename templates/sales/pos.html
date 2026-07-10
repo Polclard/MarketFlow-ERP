@@ -4,6 +4,7 @@
 {% block page_title %}{% trans "Point of Sale" %}{% endblock %}
 {% block content %}
 {{ pos_i18n|json_script:"pos-i18n" }}
+{{ customer_points|json_script:"customer-points" }}
 <div id="pos" data-search-url="{% url 'sales:product_search' %}"
      data-currency-symbol="{{ CURRENCY_SYMBOL }}" data-currency-after="{{ CURRENCY_SYMBOL_AFTER|yesno:'1,0' }}"
      data-currency-decimals="{{ CURRENCY_DECIMALS }}">
@@ -33,6 +34,8 @@
           <div class="row" id="row-real-price" style="display:none;"><span>{% trans "Price before discount" %}</span><span id="sum-real-price">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Discount" %} (<span id="sum-discount-pct">0</span>%)</span><span id="sum-discount">{{ 0|currency }}</span></div>
           <div class="row grand"><span>{% trans "Total" %}</span><span id="sum-total">{{ 0|currency }}</span></div>
+          <div class="row" id="row-points" style="display:none;"><span>{% trans "Store-card points" %}</span><span id="sum-points">{{ 0|currency }}</span></div>
+          <div class="row" id="row-amount-due" style="display:none;"><span>{% trans "Amount due" %}</span><span id="sum-amount-due">{{ 0|currency }}</span></div>
           <div class="row"><span>{% trans "Change due" %}</span><span id="sum-change">{{ 0|currency }}</span></div>
         </div>
 
@@ -44,6 +47,8 @@
           {% include "partials/_form_field.html" with field=checkout_form.discount_percent %}
           {# Derived from the percentage in JS; submitted as the authoritative amount. #}
           {{ checkout_form.discount_total }}
+          {% include "partials/_form_field.html" with field=checkout_form.points_redeemed %}
+          <div id="points-hint" class="form-hint muted" style="display:none;"></div>
           {% include "partials/_form_field.html" with field=checkout_form.amount_tendered %}
           {% include "partials/_form_field.html" with field=checkout_form.due_date %}
           <button type="submit" id="checkout-btn" class="btn btn-primary btn-block" disabled>{% trans "Complete sale" %}</button>

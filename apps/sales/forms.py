@@ -7,6 +7,15 @@ from apps.accounts.forms import StyledFormMixin
 
 from .models import Customer, Sale
 
+# Payment methods a cashier can pick for the money part of a sale. Store-card
+# points aren't chosen here — they're redeemed through their own input and
+# recorded automatically — so they're filtered out of the dropdowns.
+MONEY_PAYMENT_METHODS = [
+    (value, label)
+    for value, label in Sale.PaymentMethod.choices
+    if value != Sale.PaymentMethod.POINTS
+]
+
 
 class CustomerForm(StyledFormMixin, forms.ModelForm):
     class Meta:
@@ -44,7 +53,7 @@ class CheckoutForm(StyledFormMixin, forms.Form):
         label=_("Customer"),
     )
     payment_method = forms.ChoiceField(
-        choices=Sale.PaymentMethod.choices, label=_("Payment method")
+        choices=MONEY_PAYMENT_METHODS, label=_("Payment method")
     )
     # The discount is entered as a percentage: the cashier types "10" and the
     # POS subtracts 10% of the price. This is the only discount input the
@@ -74,6 +83,17 @@ class CheckoutForm(StyledFormMixin, forms.Form):
         help_text=_("Filled in automatically with the amount due. "
                     "Change it only if the customer hands over a different amount."),
     )
+    # Store-card points to spend on this sale. Only usable when a customer with a
+    # card is selected; the POS caps it at the customer's balance and the sale
+    # total, and the server re-checks the balance before charging the card.
+    points_redeemed = forms.IntegerField(
+        min_value=0, required=False, initial=0, label=_("Points to use"),
+        widget=forms.NumberInput(attrs={
+            "min": "0", "step": "1", "inputmode": "numeric", "placeholder": "0",
+        }),
+        help_text=_("Store-card points to redeem — 1 point pays 1 денар. "
+                    "Leave at 0 to keep them for later."),
+    )
     due_date = forms.DateField(
         required=False,
         widget=forms.DateInput(attrs={"type": "date"}),
@@ -89,6 +109,19 @@ class CheckoutForm(StyledFormMixin, forms.Form):
 
     def clean_amount_tendered(self):
         return self.cleaned_data.get("amount_tendered") or Decimal("0.00")
+
+    def clean_points_redeemed(self):
+        return self.cleaned_data.get("points_redeemed") or 0
+
+    def clean(self):
+        cleaned = super().clean()
+        # Points can only be spent against a selected customer's own card.
+        if cleaned.get("points_redeemed") and not cleaned.get("customer"):
+            self.add_error(
+                "points_redeemed",
+                _("Select a customer with a store card to redeem points."),
+            )
+        return cleaned
 
 
 class VoidSaleForm(StyledFormMixin, forms.Form):
@@ -107,7 +140,7 @@ class PaymentForm(StyledFormMixin, forms.Form):
     amount = forms.DecimalField(
         min_value=Decimal("0.01"), max_digits=14, decimal_places=2, label=_("Amount")
     )
-    method = forms.ChoiceField(choices=Sale.PaymentMethod.choices, label=_("Method"))
+    method = forms.ChoiceField(choices=MONEY_PAYMENT_METHODS, label=_("Method"))
     reference = forms.CharField(max_length=100, required=False, label=_("Reference"))
 
     def __init__(self, *args, **kwargs):

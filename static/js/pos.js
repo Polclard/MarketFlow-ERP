@@ -50,6 +50,9 @@
     var discountInput = document.getElementById("id_discount_total");
     var tenderedInput = document.getElementById("id_amount_tendered");
     var paymentMethodSelect = document.getElementById("id_payment_method");
+    var customerSelect = document.getElementById("id_customer");
+    var pointsInput = document.getElementById("id_points_redeemed");
+    var pointsHint = document.getElementById("points-hint");
 
     var sumSubtotal = document.getElementById("sum-subtotal");
     var sumTax = document.getElementById("sum-tax");
@@ -58,7 +61,52 @@
     var sumDiscountPct = document.getElementById("sum-discount-pct");
     var sumDiscount = document.getElementById("sum-discount");
     var sumTotal = document.getElementById("sum-total");
+    var rowPoints = document.getElementById("row-points");
+    var sumPoints = document.getElementById("sum-points");
+    var rowAmountDue = document.getElementById("row-amount-due");
+    var sumAmountDue = document.getElementById("sum-amount-due");
     var sumChange = document.getElementById("sum-change");
+
+    // Points balance per customer id, so redemption can be capped at the card's
+    // balance the instant a customer is selected. The server re-checks it.
+    var customerPoints = {};
+    var cpEl = document.getElementById("customer-points");
+    if (cpEl) {
+      try { customerPoints = JSON.parse(cpEl.textContent); } catch (e) { /* none */ }
+    }
+
+    // Points available on the currently selected customer's card (0 = walk-in).
+    function availablePoints() {
+      if (!customerSelect || !customerSelect.value) return 0;
+      var p = customerPoints[customerSelect.value];
+      return p ? parseInt(p, 10) || 0 : 0;
+    }
+
+    // Enable the points input only for a customer that actually has points, and
+    // show how many are on the card (or why redemption is unavailable).
+    function updatePointsAvailability() {
+      if (!pointsInput) return;
+      var avail = availablePoints();
+      var hasCustomer = customerSelect && customerSelect.value;
+      if (!hasCustomer) {
+        pointsInput.value = "0";
+        pointsInput.disabled = true;
+        if (pointsHint) pointsHint.style.display = "none";
+      } else if (avail <= 0) {
+        pointsInput.value = "0";
+        pointsInput.disabled = true;
+        if (pointsHint) {
+          pointsHint.textContent = t("pointsNone");
+          pointsHint.style.display = "block";
+        }
+      } else {
+        pointsInput.disabled = false;
+        if (pointsHint) {
+          pointsHint.textContent = t("pointsAvailable", { points: avail });
+          pointsHint.style.display = "block";
+        }
+      }
+    }
 
     var cart = []; // { id, name, price, tax, stock, qty }
     var searchTimer = null;
@@ -216,15 +264,32 @@
 
       var total = roundMoney(gross - discount);
 
-      // Auto-fill the tendered amount with the total so the cashier never has to
-      // key it in. It stays synced until they type their own figure; store
-      // credit is settled later, so nothing is tendered up front.
+      // Store-card points redemption. A point is worth one whole unit of
+      // currency, so cap redemption at the card's balance and the whole part of
+      // the total; the amount due is what's left to pay in money.
+      var pointsCap = Math.min(availablePoints(), Math.floor(total));
+      if (pointsCap < 0) pointsCap = 0;
+      if (pointsInput) pointsInput.max = String(pointsCap);
+      var pointsUsed = 0;
+      if (pointsInput && !pointsInput.disabled) {
+        pointsUsed = parseInt(pointsInput.value, 10);
+        if (isNaN(pointsUsed) || pointsUsed < 0) pointsUsed = 0;
+        if (pointsUsed > pointsCap) pointsUsed = pointsCap;
+        setFieldValue(pointsInput, String(pointsUsed));
+      }
+      var amountDue = roundMoney(total - pointsUsed);
+      if (amountDue < 0) amountDue = 0;
+
+      // Auto-fill the tendered amount with the amount due (total minus any points
+      // used) so the cashier never has to key it in. It stays synced until they
+      // type their own figure; store credit is settled later, so nothing is
+      // tendered up front.
       var isCredit = paymentMethodSelect && paymentMethodSelect.value === "credit";
       if (!tenderedDirty) {
-        setFieldValue(tenderedInput, isCredit ? amountStr(0) : amountStr(total));
+        setFieldValue(tenderedInput, isCredit ? amountStr(0) : amountStr(amountDue));
       }
       var tendered = parseFloat(tenderedInput && tenderedInput.value) || 0;
-      var change = tendered - total;
+      var change = tendered - amountDue;
 
       sumSubtotal.textContent = money(subtotal);
       sumTax.textContent = money(tax);
@@ -236,6 +301,11 @@
       if (sumDiscountPct) sumDiscountPct.textContent = pctStr(pct);
       sumDiscount.textContent = (discount > 0 ? "−" : "") + money(discount);
       sumTotal.textContent = money(total);
+      // Points and the remaining amount due only appear once points are applied.
+      if (rowPoints) rowPoints.style.display = pointsUsed > 0 ? "flex" : "none";
+      if (sumPoints) sumPoints.textContent = (pointsUsed > 0 ? "−" : "") + money(pointsUsed);
+      if (rowAmountDue) rowAmountDue.style.display = pointsUsed > 0 ? "flex" : "none";
+      if (sumAmountDue) sumAmountDue.textContent = money(amountDue);
       sumChange.textContent = change > 0 ? money(change) : money(0);
 
       // Serialize the minimal payload the server needs.
@@ -316,6 +386,16 @@
       tenderedInput.addEventListener("blur", recompute);
     }
     if (paymentMethodSelect) paymentMethodSelect.addEventListener("change", recompute);
+    if (customerSelect) {
+      customerSelect.addEventListener("change", function () {
+        updatePointsAvailability();
+        recompute();
+      });
+    }
+    if (pointsInput) {
+      pointsInput.addEventListener("input", recompute);
+      pointsInput.addEventListener("blur", recompute);
+    }
 
     // Guard against submitting an empty cart.
     document.getElementById("checkout-form").addEventListener("submit", function (e) {
@@ -325,6 +405,7 @@
       }
     });
 
+    updatePointsAvailability();
     renderCart();
     searchInput.focus();
   });

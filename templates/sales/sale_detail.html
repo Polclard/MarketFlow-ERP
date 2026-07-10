@@ -51,8 +51,10 @@
     <div class="card-body">
       <ul class="detail-list">
         <li><span class="label">{% trans "Method" %}</span><span>{{ sale.get_payment_method_display }}</span></li>
+        {% if sale.points_redeemed %}<li><span class="label">{% trans "Paid with points" %}</span><span>{{ sale.points_redeemed }} ({{ sale.points_redeemed|currency }})</span></li>{% endif %}
         <li><span class="label">{% trans "Amount tendered" %}</span><span>{{ sale.amount_tendered|currency }}</span></li>
         <li><span class="label">{% trans "Change given" %}</span><span>{{ sale.change_due|currency }}</span></li>
+        {% if sale.points_earned %}<li><span class="label">{% trans "Points earned" %}</span><span>+{{ sale.points_earned }}</span></li>{% endif %}
         <li><span class="label">{% trans "Customer" %}</span><span>{% if sale.customer %}{{ sale.customer.name }}{% else %}{% trans "Walk-in" %}{% endif %}</span></li>
       </ul>
     </div>

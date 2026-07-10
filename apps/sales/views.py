@@ -29,12 +29,21 @@ class POSView(CapabilityRequiredMixin, View):
     template_name = "sales/pos.html"
 
     def get(self, request):
+        # Points balance per active customer, so the POS can offer redemption
+        # (and cap it at the card's balance) the moment a customer is picked.
+        customer_points = {
+            str(pk): points
+            for pk, points in Customer.objects.filter(is_active=True).values_list(
+                "pk", "loyalty_points"
+            )
+        }
         return render(
             request,
             self.template_name,
             {
                 "checkout_form": CheckoutForm(),
                 "payment_methods": Sale.PaymentMethod.choices,
+                "customer_points": customer_points,
                 # Translated strings the POS JavaScript needs at runtime.
                 # ``{qty}`` / ``{name}`` are substituted client-side.
                 "pos_i18n": {
@@ -47,6 +56,8 @@ class POSView(CapabilityRequiredMixin, View):
                     "only": _("Only {qty} in stock."),
                     "addFirst": _("Add at least one product before completing the sale."),
                     "inStock": _("in stock"),
+                    "pointsAvailable": _("{points} points on card (1 point = 1 денар)"),
+                    "pointsNone": _("This customer has no store-card points."),
                 },
             },
         )
@@ -111,6 +122,7 @@ class CheckoutView(View):
                 discount_total=form.cleaned_data["discount_total"],
                 customer=form.cleaned_data.get("customer"),
                 due_date=form.cleaned_data.get("due_date"),
+                points_redeemed=form.cleaned_data.get("points_redeemed") or 0,
             )
         except (SaleError, ValidationError) as exc:
             messages.error(request, "; ".join(exc.messages))

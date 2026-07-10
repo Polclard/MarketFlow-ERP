@@ -290,6 +290,28 @@ TRANSLATIONS = {
     "Recent purchases": "Неодамнешни купувања",
     "No purchases yet.": "Сè уште нема купувања.",
 
+    # -- Loyalty / store card ----------------------------------------------
+    "Store card": "Продавничка картичка",
+    "Card number": "Број на картичка",
+    "Points balance": "Салдо на поени",
+    "points": "поени",
+    "Points": "Поени",
+    "1 point = 1 денар. Points can be redeemed at the register.":
+        "1 поен = 1 денар. Поените може да се искористат на каса.",
+    "Store-card points": "Поени од картичка",
+    "Amount due": "За плаќање",
+    "Points to use": "Поени за користење",
+    "Store-card points to redeem — 1 point pays 1 денар. Leave at 0 to keep them for later.":
+        "Поени од картичка за искористување — 1 поен плаќа 1 денар. Оставете 0 за да ги задржите.",
+    "Paid with points": "Платено со поени",
+    "Points used": "Искористени поени",
+    "Points earned": "Освоени поени",
+    # POS client-side (JavaScript). {points} is filled in the browser.
+    "{points} points on card (1 point = 1 денар)":
+        "{points} поени на картичка (1 поен = 1 денар)",
+    "This customer has no store-card points.":
+        "Овој клиент нема поени на картичка.",
+
     # -- Reports -----------------------------------------------------------
     "Overview": "Преглед",
     "Top products": "Најпродавани производи",
@@ -381,6 +403,7 @@ TRANSLATIONS = {
     "Card": "Картичка",
     "Mobile / wallet": "Мобилен / паричник",
     "Store credit (pay later)": "Кредит во продавница (подоцнежно плаќање)",
+    "Store card points": "Поени од картичка",
     "Unpaid": "Неплатено",
     "Partially paid": "Делумно платено",
 
@@ -515,6 +538,18 @@ TRANSLATIONS = {
         "Попустот не може да го надмине вкупниот износ на продажбата.",
     "Amount tendered (%(tendered)s) is less than the total due (%(total)s).":
         "Дадениот износ (%(tendered)s) е помал од вкупниот за плаќање (%(total)s).",
+    "Amount tendered (%(tendered)s) is less than the amount due (%(due)s).":
+        "Дадениот износ (%(tendered)s) е помал од износот за плаќање (%(due)s).",
+    "Points redeemed cannot be negative.":
+        "Искористените поени не може да бидат негативни.",
+    "A customer with a store card is required to redeem points.":
+        "Потребен е клиент со картичка за да се искористат поени.",
+    "Not enough points on the card: available %(have)s, requested %(want)s.":
+        "Нема доволно поени на картичката: достапни %(have)s, побарани %(want)s.",
+    "Cannot redeem more points (%(points)s) than the sale total (%(total)s).":
+        "Не може да се искористат повеќе поени (%(points)s) од вкупната продажба (%(total)s).",
+    "Select a customer with a store card to redeem points.":
+        "Изберете клиент со картичка за да искористите поени.",
     "This sale has already been voided.": "Оваа продажба е веќе поништена.",
     "Payment amount must be greater than zero.":
         "Износот за плаќање мора да биде поголем од нула.",
