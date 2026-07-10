@@ -1,0 +1,13 @@
+# Keep the serverless bundle lean — none of this is needed at runtime.
+.git
+__pycache__/
+*.pyc
+*.sqlite3
+db.sqlite3-journal
+media/
+.venv/
+venv/
+env/
+.pytest_cache/
+htmlcov/
+.coverage

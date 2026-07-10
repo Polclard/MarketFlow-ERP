@@ -8,5 +8,6 @@ django-axes==8.3.1          # Brute-force / credential-stuffing protection on lo
 whitenoise==6.12.0          # Secure, compressed static file serving in production
 Pillow==12.3.0              # Image handling for product photos
 
-# Optional production database driver (PostgreSQL). Uncomment when deploying with Postgres.
-# psycopg[binary]==3.2.3
+# Production database driver (PostgreSQL). Required for any serverless / Vercel
+# deployment, where the filesystem is read-only and SQLite cannot be used.
+psycopg[binary]==3.2.3

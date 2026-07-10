@@ -41,6 +41,12 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 DEBUG = env("DJANGO_DEBUG")
 
+# True while running inside Vercel's build image or serverless runtime — Vercel
+# injects ``VERCEL=1`` in both. We use it to apply serverless-safe defaults:
+# an external Postgres database, no long-lived DB connections, and trusting the
+# platform-assigned ``*.vercel.app`` hostnames.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 # The secret key must always be provided. In development we fall back to an
 # obviously-insecure value; in production a real secret is mandatory.
 SECRET_KEY = env(
@@ -50,6 +56,26 @@ SECRET_KEY = env(
 
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# On Vercel the public hostname is assigned per deployment (and per branch for
+# preview deployments), so we trust the platform-provided hostnames instead of
+# hard-coding them. This means DJANGO_ALLOWED_HOSTS does not need to be set for a
+# normal *.vercel.app deployment, and CSRF POSTs (e.g. login) work out of the box.
+if ON_VERCEL:
+    _vercel_hosts = [
+        h
+        for h in (
+            os.environ.get("VERCEL_URL"),
+            os.environ.get("VERCEL_BRANCH_URL"),
+            os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"),
+        )
+        if h
+    ]
+    ALLOWED_HOSTS = list(ALLOWED_HOSTS) + [".vercel.app", *_vercel_hosts]
+    CSRF_TRUSTED_ORIGINS = list(CSRF_TRUSTED_ORIGINS) + [
+        "https://*.vercel.app",
+        *(f"https://{h}" for h in _vercel_hosts),
+    ]
 
 # ---------------------------------------------------------------------------
 # Applications
@@ -125,14 +151,29 @@ ASGI_APPLICATION = "config.asgi.application"
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
+# Vercel's Postgres / Neon integration exposes the connection string under one
+# of a couple of names depending on how it was added. Normalize to DATABASE_URL
+# so the same code path serves local SQLite and production Postgres.
+for _pg_var in ("DATABASE_URL", "POSTGRES_URL"):
+    if os.environ.get(_pg_var):
+        os.environ.setdefault("DATABASE_URL", os.environ[_pg_var])
+        break
+
 DATABASES = {
     "default": env.db_url(
         "DATABASE_URL",
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     ),
 }
-# Reuse DB connections for a short while to survive concurrent employee traffic.
-DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+# Serverless functions are short-lived and reach Postgres through a transaction
+# pooler (pgBouncer), so persistent connections and server-side cursors must be
+# disabled on Vercel. A small CONN_MAX_AGE still helps a long-running local or
+# VM deployment survive concurrent employee traffic.
+DATABASES["default"]["CONN_MAX_AGE"] = env.int(
+    "DB_CONN_MAX_AGE", default=0 if ON_VERCEL else 60
+)
+if ON_VERCEL:
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
