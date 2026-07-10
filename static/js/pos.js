@@ -318,6 +318,7 @@
 
     function renderResults(items) {
       resultsBox.innerHTML = "";
+
       if (!items.length) {
         var empty = document.createElement("div");
         empty.className = "pos-empty";
@@ -325,19 +326,59 @@
         resultsBox.appendChild(empty);
         return;
       }
+
       items.forEach(function (p) {
         var el = document.createElement("div");
         el.className = "pos-product";
 
         var info = document.createElement("div");
+        info.style.display = "grid";
+        info.style.gridTemplateColumns = "90px 1fr";
+        info.style.columnGap = "5px";
+        info.style.alignItems = "center";
+
+        var imageBox = document.createElement("div");
+        imageBox.style.display = "flex";
+        imageBox.style.flexDirection = "column";
+        imageBox.style.alignItems = "center";
+        imageBox.style.justifyContent = "center";
+        imageBox.style.borderRight = "1px solid #ccc";
+        imageBox.style.paddingRight = "15px";
+        imageBox.style.height = "70px";
+
+        var image = document.createElement("img");
+        image.src = p.image_url || "";
+        image.width = 50;
+        image.height = 50;
+        image.style.objectFit = "cover";
+        image.style.borderRadius = "4px";
+
+        var barcode = document.createElement("div");
+        barcode.className = "p-barcode";
+        barcode.textContent = p.barcode || "";
+        barcode.style.fontSize = "11px";
+        barcode.style.marginTop = "4px";
+        barcode.style.textAlign = "center";
+
+        imageBox.appendChild(image);
+        imageBox.appendChild(barcode);
+
+        var text = document.createElement("div");
+        text.style.display = "flex";
+        text.style.flexDirection = "column";
+
         var name = document.createElement("div");
         name.className = "p-name";
         name.textContent = p.name;
         var meta = document.createElement("div");
         meta.className = "p-meta";
         meta.textContent = p.sku + " · " + money(p.price) + " · " + p.stock + " " + t("inStock");
-        info.appendChild(name);
-        info.appendChild(meta);
+
+        text.appendChild(name);
+        text.appendChild(meta);
+
+        info.appendChild(imageBox);
+        info.appendChild(text);
 
         var add = document.createElement("button");
         add.type = "button";
@@ -346,7 +387,11 @@
 
         el.appendChild(info);
         el.appendChild(add);
-        el.addEventListener("click", function () { addToCart(p); });
+
+        el.addEventListener("click", function () {
+          addToCart(p);
+        });
+
         resultsBox.appendChild(el);
       });
     }
