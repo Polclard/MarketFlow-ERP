@@ -4,6 +4,20 @@ from __future__ import annotations
 
 import secrets
 
+from django.conf import settings
+
+# Hosts allowed to serve <img> beyond 'self' and data: URIs. Product photos are
+# uploaded to Vercel Blob and served from its public CDN, so that host must be
+# permitted or the strict default policy blocks the images. The wildcard covers
+# any public Blob store (the subdomain changes per store). Overridable via the
+# CSP_IMG_SRC_EXTRA setting.
+_DEFAULT_IMG_SRC_EXTRA = ("https://*.public.blob.vercel-storage.com",)
+
+
+def _img_src() -> str:
+    extra = getattr(settings, "CSP_IMG_SRC_EXTRA", _DEFAULT_IMG_SRC_EXTRA)
+    return " ".join(["img-src", "'self'", "data:", *extra])
+
 
 class ContentSecurityPolicyMiddleware:
     """
@@ -43,7 +57,7 @@ class ContentSecurityPolicyMiddleware:
             "default-src 'self'",
             f"script-src 'self' 'nonce-{nonce}'",
             f"style-src 'self' 'nonce-{nonce}'",
-            "img-src 'self' data:",
+            _img_src(),
             "font-src 'self'",
             "connect-src 'self'",
             "object-src 'none'",
@@ -60,7 +74,7 @@ class ContentSecurityPolicyMiddleware:
             "default-src 'self'",
             "script-src 'self'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data:",
+            _img_src(),
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
