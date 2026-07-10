@@ -149,6 +149,40 @@ class PurchaseOrderPickerScaleTests(TestCase):
         self.assertEqual(po.items.count(), 1)
         self.assertEqual(po.items.get().product, self.product)
 
+    def test_create_view_saves_more_than_four_items(self):
+        """The old form rendered only four line rows; a user can now submit as
+        many products as they add with the "Add another product" button."""
+        prefix = PurchaseOrderItemFormSet().prefix
+        products = list(Product.objects.order_by("sku")[:6])
+        total = len(products)
+        data = {
+            "supplier": self.supplier.pk,
+            "order_date": "2026-07-09",
+            f"{prefix}-TOTAL_FORMS": str(total),
+            f"{prefix}-INITIAL_FORMS": "0",
+            f"{prefix}-MIN_NUM_FORMS": "1",
+            f"{prefix}-MAX_NUM_FORMS": "1000",
+        }
+        for i, product in enumerate(products):
+            data[f"{prefix}-{i}-product"] = str(product.pk)
+            data[f"{prefix}-{i}-quantity"] = "2"
+            data[f"{prefix}-{i}-unit_cost"] = "1.50"
+        resp = self.client.post(reverse("purchasing:po_create"), data)
+        self.assertEqual(resp.status_code, 302)
+        po = PurchaseOrder.objects.latest("id")
+        self.assertEqual(po.items.count(), total)
+        self.assertGreater(total, 4)
+
+    def test_create_form_exposes_add_row_controls(self):
+        """The template must ship the add button and the empty-row template the
+        JavaScript clones, so more rows can be added client-side."""
+        resp = self.client.get(reverse("purchasing:po_create"))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        self.assertIn('id="po-add-row"', html)
+        self.assertIn('id="po-empty-form"', html)
+        self.assertIn("__prefix__", html)
+
     def test_product_search_endpoint_capped_and_gated(self):
         resp = self.client.get(reverse("purchasing:product_search"), {"q": "Milk"})
         self.assertEqual(resp.status_code, 200)
