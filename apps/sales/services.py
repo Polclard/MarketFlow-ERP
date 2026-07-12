@@ -18,16 +18,36 @@ from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.db.models import (
+    Count,
+    DecimalField,
+    ExpressionWrapper,
+    F,
+    Q,
+    Sum,
+)
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.inventory.models import Product, StockMovement
 
-from .models import Customer, Invoice, Payment, Sale, SaleItem
+from .models import (
+    CashDrawerShift,
+    CashMovement,
+    Customer,
+    Invoice,
+    Payment,
+    Sale,
+    SaleItem,
+)
 from .money import q2
 
 HUNDRED = Decimal("100")
+ZERO = Decimal("0.00")
+# A wide money field for aggregations, matching the reports app.
+_money = DecimalField(max_digits=16, decimal_places=2)
 
 
 class SaleError(ValidationError):
@@ -72,10 +92,15 @@ def create_sale(
     customer=None,
     due_date=None,
     points_redeemed=0,
+    shift=None,
 ):
     """Create a completed sale from ``lines`` (list of ``{product_id, quantity}``).
 
     Returns the persisted :class:`Sale` (with its :class:`Invoice`).
+
+    ``shift`` optionally attaches the sale to the cashier's open till session so
+    the drawer can reconcile the cash it brought in. It is entirely optional —
+    when ``None`` the sale completes exactly as before.
     """
     if not lines:
         raise SaleError(_("Cannot complete a sale with an empty cart."))
@@ -112,6 +137,7 @@ def create_sale(
         customer=customer,
         payment_method=payment_method,
         status=Sale.Status.COMPLETED,
+        shift=shift,
     )
 
     subtotal = Decimal("0.00")
@@ -347,3 +373,202 @@ def record_payment(invoice: Invoice, *, amount, method, user, reference=""):
     locked.recompute_status()
     locked.save(update_fields=["amount_paid", "status"])
     return locked
+
+
+# --- Cash drawer / till sessions -------------------------------------------
+@transaction.atomic
+def open_shift(*, cashier, register_name="", opening_float=Decimal("0.00"), note=""):
+    """Open a till session for ``cashier`` with a starting cash float.
+
+    A cashier may only have one drawer open at a time. The check here gives a
+    clear error; the model's partial unique index is the race-proof backstop.
+    """
+    opening_float = q2(_to_decimal(opening_float, "opening float"))
+    if opening_float < 0:
+        raise SaleError(_("Opening float cannot be negative."))
+
+    if CashDrawerShift.open_for(cashier) is not None:
+        raise SaleError(
+            _("You already have an open till session. Close it before opening another.")
+        )
+
+    register_name = (register_name or "").strip()[:50] or "Main register"
+    try:
+        shift = CashDrawerShift.objects.create(
+            cashier=cashier,
+            register_name=register_name,
+            opening_float=opening_float,
+            opening_note=(note or "").strip()[:255],
+            status=CashDrawerShift.Status.OPEN,
+        )
+    except IntegrityError:
+        # Two concurrent opens slipped past the check above; the DB stopped it.
+        raise SaleError(
+            _("You already have an open till session. Close it before opening another.")
+        )
+    return shift
+
+
+@transaction.atomic
+def record_cash_movement(shift, *, movement_type, amount, reason, user):
+    """Record a manual cash paid-in / paid-out against an open drawer."""
+    locked = CashDrawerShift.objects.select_for_update().get(pk=shift.pk)
+    if not locked.is_open:
+        raise SaleError(_("Cannot record cash movements on a closed till session."))
+    if movement_type not in (CashMovement.Type.IN, CashMovement.Type.OUT):
+        raise SaleError(_("Invalid cash movement type."))
+    amount = q2(_to_decimal(amount, "amount"))
+    if amount <= 0:
+        raise SaleError(_("Cash movement amount must be greater than zero."))
+    reason = (reason or "").strip()
+    if not reason:
+        raise SaleError(_("A reason is required for a cash movement."))
+    return CashMovement.objects.create(
+        shift=locked,
+        movement_type=movement_type,
+        amount=amount,
+        reason=reason[:255],
+        created_by=user,
+    )
+
+
+@transaction.atomic
+def close_shift(shift, *, counted_amount, user, note=""):
+    """Close a till session, reconciling the counted cash against expected.
+
+    Snapshots the expected cash and the resulting over/short onto the row so the
+    Z report stays reproducible even if a sale is voided afterwards.
+    """
+    locked = CashDrawerShift.objects.select_for_update().get(pk=shift.pk)
+    if not locked.is_open:
+        raise SaleError(_("This till session is already closed."))
+
+    counted_amount = q2(_to_decimal(counted_amount, "counted amount"))
+    if counted_amount < 0:
+        raise SaleError(_("Counted amount cannot be negative."))
+
+    summary = compute_shift_summary(locked)
+    expected = summary["expected_cash"]
+
+    locked.counted_amount = counted_amount
+    locked.expected_cash = expected
+    locked.over_short = q2(counted_amount - expected)
+    locked.closing_note = (note or "").strip()[:255]
+    locked.status = CashDrawerShift.Status.CLOSED
+    locked.closed_at = timezone.now()
+    locked.closed_by = user
+    locked.save(
+        update_fields=[
+            "counted_amount", "expected_cash", "over_short",
+            "closing_note", "status", "closed_at", "closed_by",
+        ]
+    )
+    return locked
+
+
+def compute_shift_summary(shift):
+    """Return the end-of-day (Z-report) figures for ``shift``.
+
+    Derived live from the sales linked to the session, so it works for an open
+    drawer (a running total) and a closed one alike. For a *closed* shift the
+    stored ``expected_cash`` / ``over_short`` snapshot is authoritative — the
+    caller should prefer those for the locked reconciliation — while the
+    descriptive breakdown (tenders, discounts, voids) is recomputed here.
+    """
+    sales = shift.sales.all()
+    completed = sales.filter(status=Sale.Status.COMPLETED)
+    voided = sales.filter(status=Sale.Status.VOIDED)
+
+    # Money actually collected on a sale = tendered − change. For a cash sale
+    # this is what stays in the drawer; for card/mobile it is the amount due;
+    # for an unpaid credit sale it is whatever (if anything) was handed over.
+    net_collected = ExpressionWrapper(
+        F("amount_tendered") - F("change_due"), output_field=_money
+    )
+
+    totals = completed.aggregate(
+        gross_sales=Coalesce(Sum("total"), ZERO, output_field=_money),
+        discount_total=Coalesce(Sum("discount_total"), ZERO, output_field=_money),
+        tax_total=Coalesce(Sum("tax_total"), ZERO, output_field=_money),
+        count=Count("id"),
+        points_redeemed=Coalesce(Sum("points_redeemed"), 0),
+        points_earned=Coalesce(Sum("points_earned"), 0),
+    )
+    void_agg = voided.aggregate(
+        count=Count("id"),
+        total=Coalesce(Sum("total"), ZERO, output_field=_money),
+    )
+
+    # Tender breakdown: money collected, grouped by payment method.
+    method_labels = dict(Sale.PaymentMethod.choices)
+    tenders = [
+        {
+            "method": row["payment_method"],
+            "label": method_labels.get(row["payment_method"], row["payment_method"]),
+            "count": row["count"],
+            "amount": q2(row["amount"]),
+        }
+        for row in (
+            completed.values("payment_method")
+            .annotate(
+                count=Count("id"),
+                amount=Coalesce(Sum(net_collected), ZERO, output_field=_money),
+            )
+            .order_by("-amount")
+        )
+    ]
+    # Store-card points settle part of a sale too; show them as their own line.
+    points_redeemed = totals["points_redeemed"] or 0
+    if points_redeemed:
+        tenders.append(
+            {
+                "method": Sale.PaymentMethod.POINTS,
+                "label": method_labels.get(Sale.PaymentMethod.POINTS),
+                "count": None,
+                "amount": q2(Decimal(points_redeemed)),
+            }
+        )
+
+    # Cash reconciliation.
+    cash = completed.filter(payment_method=Sale.PaymentMethod.CASH).aggregate(
+        tendered=Coalesce(Sum("amount_tendered"), ZERO, output_field=_money),
+        change=Coalesce(Sum("change_due"), ZERO, output_field=_money),
+    )
+    cash_tendered = q2(cash["tendered"])
+    change_given = q2(cash["change"])
+    cash_sales = q2(cash_tendered - change_given)
+
+    mv = shift.movements.aggregate(
+        paid_in=Coalesce(
+            Sum("amount", filter=Q(movement_type=CashMovement.Type.IN)),
+            ZERO, output_field=_money,
+        ),
+        paid_out=Coalesce(
+            Sum("amount", filter=Q(movement_type=CashMovement.Type.OUT)),
+            ZERO, output_field=_money,
+        ),
+    )
+    paid_in = q2(mv["paid_in"])
+    paid_out = q2(mv["paid_out"])
+
+    opening_float = q2(shift.opening_float)
+    expected_cash = q2(opening_float + cash_sales + paid_in - paid_out)
+
+    return {
+        "opening_float": opening_float,
+        "gross_sales": q2(totals["gross_sales"]),
+        "sale_count": totals["count"],
+        "discount_total": q2(totals["discount_total"]),
+        "tax_total": q2(totals["tax_total"]),
+        "points_redeemed": points_redeemed,
+        "points_earned": totals["points_earned"] or 0,
+        "void_count": void_agg["count"],
+        "void_total": q2(void_agg["total"]),
+        "tenders": tenders,
+        "cash_tendered": cash_tendered,
+        "change_given": change_given,
+        "cash_sales": cash_sales,
+        "paid_in": paid_in,
+        "paid_out": paid_out,
+        "expected_cash": expected_cash,
+    }

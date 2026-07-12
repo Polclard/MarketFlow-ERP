@@ -62,6 +62,160 @@ class Customer(models.Model):
         return reverse("sales:customer_detail", args=[self.pk])
 
 
+class CashDrawerShift(models.Model):
+    """A till session — the accountability unit for a cash drawer.
+
+    A cashier opens a shift with a starting *float* (the cash placed in the
+    drawer to make change), rings sales through it, records any manual cash
+    paid in or out, and finally closes it with a physically **counted** amount.
+    The counted amount is reconciled against the *expected* cash the system
+    computed (opening float + cash taken on sales − change given ± paid-in/out),
+    yielding an over/short figure. Closing produces the end-of-day **Z report**
+    for that cashier/register.
+
+    Like sales, a shift is a financial record: it is closed, never deleted, and
+    its closing figures are snapshotted so the Z report stays reproducible.
+    """
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Open")
+        CLOSED = "closed", _("Closed")
+
+    number = models.CharField(max_length=20, unique=True, editable=False, blank=True)
+    # A plain label identifying the physical till, so a Z report reads "per
+    # register" without the weight of a full register directory a single store
+    # does not need.
+    register_name = models.CharField(
+        max_length=50,
+        default="Main register",
+        help_text="Which till / register this session belongs to.",
+    )
+    cashier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="cash_shifts",
+        help_text="The employee operating this drawer.",
+    )
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.OPEN
+    )
+
+    opening_float = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00"),
+        help_text="Cash placed in the drawer at open, to make change.",
+    )
+    opened_at = models.DateTimeField(default=timezone.now, editable=False, db_index=True)
+    opening_note = models.CharField(max_length=255, blank=True)
+
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="cash_shifts_closed",
+    )
+    closing_note = models.CharField(max_length=255, blank=True)
+
+    # Snapshotted at close so the Z report's reconciliation never drifts, even
+    # if a sale is voided afterwards. Null while the shift is still open.
+    counted_amount = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True,
+        help_text="Cash physically counted in the drawer at close.",
+    )
+    expected_cash = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True,
+        help_text="Cash the system expected in the drawer at close.",
+    )
+    over_short = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True,
+        help_text="Counted − expected. Positive is over, negative is short.",
+    )
+
+    class Meta:
+        ordering = ["-opened_at"]
+        constraints = [
+            # A cashier can only have one drawer open at a time; the partial
+            # unique index is a database-level backstop for the service check.
+            models.UniqueConstraint(
+                fields=["cashier"],
+                condition=models.Q(status="open"),
+                name="one_open_shift_per_cashier",
+            )
+        ]
+
+    def __str__(self):
+        return self.number or f"Shift #{self.pk}"
+
+    def get_absolute_url(self):
+        return reverse("sales:shift_detail", args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if not self.number:
+            # A "Z" prefix — the classic name for an end-of-day till report.
+            self.number = f"Z-{self.pk:06d}"
+            super().save(update_fields=["number"])
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == self.Status.OPEN
+
+    @classmethod
+    def open_for(cls, user):
+        """Return the user's currently-open shift, or ``None``."""
+        if not getattr(user, "pk", None):
+            return None
+        return cls.objects.filter(cashier=user, status=cls.Status.OPEN).first()
+
+
+class CashMovement(models.Model):
+    """A manual cash-in or cash-out on an open drawer (a "paid-in"/"paid-out").
+
+    Covers cash that enters or leaves the drawer outside of a sale — a float
+    top-up, a supplier paid in cash, petty-cash withdrawals — so the expected
+    cash at close reflects reality.
+    """
+
+    class Type(models.TextChoices):
+        IN = "in", _("Paid in")
+        OUT = "out", _("Paid out")
+
+    shift = models.ForeignKey(
+        CashDrawerShift, on_delete=models.CASCADE, related_name="movements"
+    )
+    movement_type = models.CharField(max_length=3, choices=Type.choices)
+    amount = models.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    reason = models.CharField(max_length=255)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="cash_movements",
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.get_movement_type_display()} {self.amount}"
+
+    @property
+    def signed_amount(self) -> Decimal:
+        """The amount with its drawer sign: paid-in adds, paid-out subtracts."""
+        if self.movement_type == self.Type.OUT:
+            return -self.amount
+        return self.amount
+
+
 class Sale(models.Model):
     class Status(models.TextChoices):
         COMPLETED = "completed", _("Completed")
@@ -89,6 +243,16 @@ class Sale(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="sales_made",
+    )
+    # The till session this sale was rung up on, when one was open. Nullable so
+    # a sale never depends on a shift being open (existing flows keep working);
+    # it is what lets a shift reconcile the cash its sales brought in.
+    shift = models.ForeignKey(
+        "sales.CashDrawerShift",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="sales",
     )
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.COMPLETED

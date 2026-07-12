@@ -16,6 +16,13 @@ urlpatterns = [
     path("<int:pk>/receipt/", views.SaleReceiptView.as_view(), name="sale_receipt"),
     path("<int:pk>/void/", views.VoidSaleView.as_view(), name="sale_void"),
 
+    # Cash drawer / till sessions
+    path("shifts/", views.ShiftListView.as_view(), name="shift_list"),
+    path("shifts/open/", views.OpenShiftView.as_view(), name="shift_open"),
+    path("shifts/<int:pk>/", views.ShiftDetailView.as_view(), name="shift_detail"),
+    path("shifts/<int:pk>/close/", views.CloseShiftView.as_view(), name="shift_close"),
+    path("shifts/<int:pk>/cash/", views.CashMovementView.as_view(), name="shift_cash_movement"),
+
     # Invoices
     path("invoices/", views.InvoiceListView.as_view(), name="invoice_list"),
     path("invoices/<int:pk>/", views.InvoiceDetailView.as_view(), name="invoice_detail"),

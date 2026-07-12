@@ -28,5 +28,12 @@
         }
       });
     });
+
+    // Print triggers (e.g. the Z report) — keeps inline JS out of templates.
+    document.querySelectorAll("[data-print]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        window.print();
+      });
+    });
   });
 })();

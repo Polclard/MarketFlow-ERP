@@ -27,6 +27,9 @@ def navigation(request):
          ["sales:pos", "sales:checkout", "sales:product_search"]),
         (_("Sales"), "sales:sale_list", "🧾", Capability.VIEW_SALES,
          ["sales:sale_"]),
+        (_("Cash Drawer"), "sales:shift_list", "💵",
+         (Capability.MANAGE_CASH_DRAWER, Capability.VIEW_CASH_REPORTS),
+         ["sales:shift_"]),
         (_("Invoices"), "sales:invoice_list", "📄", Capability.VIEW_INVOICES,
          ["sales:invoice_"]),
         (_("Customers"), "sales:customer_list", "👥", Capability.MANAGE_CUSTOMERS,
@@ -52,10 +55,15 @@ def navigation(request):
 
     nav = []
     for label, url_name, icon, cap, prefixes in definitions:
-        if cap is not None and not can(cap):
-            continue
-        if cap is None and not (user and user.is_authenticated):
-            continue
+        if cap is None:
+            # Items with no capability (e.g. Dashboard) show to any signed-in user.
+            if not (user and user.is_authenticated):
+                continue
+        else:
+            # ``cap`` may be a single capability or a tuple meaning "any of".
+            caps = cap if isinstance(cap, (list, tuple, set)) else (cap,)
+            if not any(can(c) for c in caps):
+                continue
         active = any(current_view.startswith(p) for p in prefixes)
         nav.append({"label": label, "url": url_name, "icon": icon, "active": active})
 
