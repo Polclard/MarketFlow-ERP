@@ -1,7 +1,9 @@
+import logging
 from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import connection
 from django.db.models import Count, DecimalField, F, Sum, Value
 from django.db.models.functions import Coalesce, Greatest
 from django.http import JsonResponse
@@ -12,6 +14,8 @@ from django.views.generic import TemplateView
 from apps.accounts.permissions import Capability
 from apps.inventory.models import Product
 from apps.sales.models import Invoice, Sale, SaleItem
+
+logger = logging.getLogger(__name__)
 
 ZERO = Decimal("0.00")
 _money = DecimalField(max_digits=14, decimal_places=2)
@@ -101,6 +105,27 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 def health_check(request):
     """Lightweight liveness probe (no auth, no DB write)."""
     return JsonResponse({"status": "ok"})
+
+
+def readiness_check(request):
+    """Readiness probe: confirms the app can actually serve traffic.
+
+    Where ``health_check`` only proves the process is up, this runs a trivial
+    ``SELECT 1`` against the default database so load balancers and uptime
+    monitors can tell "process alive" from "can serve traffic" — the DB pooler
+    being down or migrations still pending both make the app unable to serve
+    even though the process itself is happily running. Returns 503 when the
+    database is unreachable so the instance is pulled out of rotation instead
+    of serving errors to users.
+    """
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception as exc:  # noqa: BLE001 — any DB failure means "not ready"
+        logger.warning("Readiness probe failed: database unreachable (%s)", exc)
+        return JsonResponse({"status": "unavailable", "database": "down"}, status=503)
+    return JsonResponse({"status": "ok", "database": "ok"})
 
 
 # --- Error handlers --------------------------------------------------------
