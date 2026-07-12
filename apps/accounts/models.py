@@ -101,6 +101,9 @@ class AuditLog(models.Model):
         SALE_VOID = "sale_void", _("Sale voided")
         PAYMENT = "payment", _("Payment recorded")
         PO_RECEIVE = "po_receive", _("Purchase order received")
+        SHIFT_OPEN = "shift_open", _("Till session opened")
+        SHIFT_CLOSE = "shift_close", _("Till session closed")
+        CASH_MOVEMENT = "cash_movement", _("Cash paid in/out")
 
     actor = models.ForeignKey(
         "accounts.User",

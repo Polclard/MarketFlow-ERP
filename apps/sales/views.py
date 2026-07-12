@@ -2,7 +2,7 @@ import json
 
 from django.contrib import messages
 from django.utils.translation import gettext as _
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,9 +18,26 @@ from apps.accounts.models import AuditLog
 from apps.accounts.permissions import Capability
 from apps.inventory.models import Product
 
-from .forms import CheckoutForm, CustomerForm, PaymentForm, VoidSaleForm
-from .models import Customer, Invoice, Sale
-from .services import SaleError, create_sale, record_payment, void_sale
+from .forms import (
+    CashMovementForm,
+    CheckoutForm,
+    CloseShiftForm,
+    CustomerForm,
+    OpenShiftForm,
+    PaymentForm,
+    VoidSaleForm,
+)
+from .models import CashDrawerShift, Customer, Invoice, Sale
+from .services import (
+    SaleError,
+    close_shift,
+    compute_shift_summary,
+    create_sale,
+    open_shift,
+    record_cash_movement,
+    record_payment,
+    void_sale,
+)
 
 
 # --- Point of sale ---------------------------------------------------------
@@ -44,6 +61,13 @@ class POSView(CapabilityRequiredMixin, View):
                 "checkout_form": CheckoutForm(),
                 "payment_methods": Sale.PaymentMethod.choices,
                 "customer_points": customer_points,
+                # The cashier's open till session (if any), so the POS can show
+                # drawer status and prompt to open one. Purely informational —
+                # a sale never requires an open shift.
+                "current_shift": CashDrawerShift.open_for(request.user),
+                "can_manage_drawer": request.user.has_capability(
+                    Capability.MANAGE_CASH_DRAWER
+                ),
                 # Translated strings the POS JavaScript needs at runtime.
                 # ``{qty}`` / ``{name}`` are substituted client-side.
                 "pos_i18n": {
@@ -124,6 +148,9 @@ class CheckoutView(View):
                 customer=form.cleaned_data.get("customer"),
                 due_date=form.cleaned_data.get("due_date"),
                 points_redeemed=form.cleaned_data.get("points_redeemed") or 0,
+                # Attribute the sale to the cashier's open drawer, if one is
+                # open, so the till session can reconcile its cash.
+                shift=CashDrawerShift.open_for(request.user),
             )
         except (SaleError, ValidationError) as exc:
             messages.error(request, "; ".join(exc.messages))
@@ -243,6 +270,198 @@ class VoidSaleView(CapabilityRequiredMixin, View):
         )
         messages.success(request, _("Sale %(n)s voided and stock restored.") % {"n": sale.number})
         return redirect("sales:sale_detail", pk=pk)
+
+
+# --- Cash drawer / till sessions -------------------------------------------
+def _can_manage_shift(user, shift) -> bool:
+    """A user may mutate a shift if it's theirs, or they oversee cash reports."""
+    return shift.cashier_id == user.pk or user.has_capability(
+        Capability.VIEW_CASH_REPORTS
+    )
+
+
+class ShiftListView(CapabilityRequiredMixin, ListView):
+    required_capabilities = (
+        Capability.MANAGE_CASH_DRAWER,
+        Capability.VIEW_CASH_REPORTS,
+    )
+    require_all = False
+    model = CashDrawerShift
+    template_name = "sales/shift_list.html"
+    context_object_name = "shifts"
+    paginate_by = 25
+
+    def _sees_all(self) -> bool:
+        return self.request.user.has_capability(Capability.VIEW_CASH_REPORTS)
+
+    def get_queryset(self):
+        qs = CashDrawerShift.objects.select_related("cashier")
+        # Cashiers see only their own drawers; oversight roles see everyone's.
+        if not self._sees_all():
+            qs = qs.filter(cashier=self.request.user)
+        status = self.request.GET.get("status", "").strip()
+        if status:
+            qs = qs.filter(status=status)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["status_choices"] = CashDrawerShift.Status.choices
+        ctx["selected_status"] = self.request.GET.get("status", "")
+        ctx["sees_all"] = self._sees_all()
+        ctx["can_open"] = self.request.user.has_capability(Capability.MANAGE_CASH_DRAWER)
+        ctx["current_shift"] = CashDrawerShift.open_for(self.request.user)
+        return ctx
+
+
+class OpenShiftView(CapabilityRequiredMixin, View):
+    required_capability = Capability.MANAGE_CASH_DRAWER
+    template_name = "sales/shift_open.html"
+
+    def get(self, request):
+        existing = CashDrawerShift.open_for(request.user)
+        if existing is not None:
+            messages.info(request, _("You already have an open till session."))
+            return redirect("sales:shift_detail", pk=existing.pk)
+        return render(request, self.template_name, {"form": OpenShiftForm()})
+
+    def post(self, request):
+        form = OpenShiftForm(request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, {"form": form})
+        try:
+            shift = open_shift(
+                cashier=request.user,
+                register_name=form.cleaned_data.get("register_name", ""),
+                opening_float=form.cleaned_data["opening_float"],
+                note=form.cleaned_data.get("note", ""),
+            )
+        except (SaleError, ValidationError) as exc:
+            messages.error(request, "; ".join(exc.messages))
+            return redirect("sales:shift_list")
+        log_action(
+            AuditLog.Action.SHIFT_OPEN,
+            request=request,
+            target=f"shift:{shift.number}",
+            detail=_("Opening float %(float)s on %(register)s.")
+            % {"float": shift.opening_float, "register": shift.register_name},
+        )
+        messages.success(
+            request, _("Till session %(n)s opened.") % {"n": shift.number}
+        )
+        return redirect("sales:shift_detail", pk=shift.pk)
+
+
+class ShiftDetailView(CapabilityRequiredMixin, DetailView):
+    """The till session's Z report and management controls."""
+
+    required_capabilities = (
+        Capability.MANAGE_CASH_DRAWER,
+        Capability.VIEW_CASH_REPORTS,
+    )
+    require_all = False
+    model = CashDrawerShift
+    template_name = "sales/shift_detail.html"
+    context_object_name = "shift"
+
+    def get_queryset(self):
+        qs = CashDrawerShift.objects.select_related("cashier", "closed_by")
+        # Without oversight, a cashier can only open their own drawers' reports.
+        if not self.request.user.has_capability(Capability.VIEW_CASH_REPORTS):
+            qs = qs.filter(cashier=self.request.user)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        shift = self.object
+        ctx["summary"] = compute_shift_summary(shift)
+        ctx["movements"] = shift.movements.select_related("created_by")
+        ctx["sales"] = shift.sales.select_related("customer").order_by("-created_at")
+        can_manage = (
+            shift.is_open
+            and self.request.user.has_capability(Capability.MANAGE_CASH_DRAWER)
+            and _can_manage_shift(self.request.user, shift)
+        )
+        ctx["can_manage"] = can_manage
+        if can_manage:
+            ctx["close_form"] = CloseShiftForm()
+            ctx["movement_form"] = CashMovementForm()
+        return ctx
+
+
+class CloseShiftView(CapabilityRequiredMixin, View):
+    required_capability = Capability.MANAGE_CASH_DRAWER
+
+    def post(self, request, pk):
+        shift = get_object_or_404(CashDrawerShift, pk=pk)
+        if not _can_manage_shift(request.user, shift):
+            raise PermissionDenied("You cannot close this till session.")
+        form = CloseShiftForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, _("Enter the counted cash amount to close."))
+            return redirect("sales:shift_detail", pk=pk)
+        try:
+            shift = close_shift(
+                shift,
+                counted_amount=form.cleaned_data["counted_amount"],
+                user=request.user,
+                note=form.cleaned_data.get("note", ""),
+            )
+        except (SaleError, ValidationError) as exc:
+            messages.error(request, "; ".join(exc.messages))
+            return redirect("sales:shift_detail", pk=pk)
+        log_action(
+            AuditLog.Action.SHIFT_CLOSE,
+            request=request,
+            target=f"shift:{shift.number}",
+            detail=_("Counted %(counted)s, expected %(expected)s, over/short %(diff)s.")
+            % {
+                "counted": shift.counted_amount,
+                "expected": shift.expected_cash,
+                "diff": shift.over_short,
+            },
+        )
+        messages.success(
+            request, _("Till session %(n)s closed.") % {"n": shift.number}
+        )
+        return redirect("sales:shift_detail", pk=pk)
+
+
+class CashMovementView(CapabilityRequiredMixin, View):
+    required_capability = Capability.MANAGE_CASH_DRAWER
+
+    def post(self, request, pk):
+        shift = get_object_or_404(CashDrawerShift, pk=pk)
+        if not _can_manage_shift(request.user, shift):
+            raise PermissionDenied("You cannot record cash on this till session.")
+        form = CashMovementForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, _("Please enter a valid cash movement."))
+            return redirect("sales:shift_detail", pk=pk)
+        try:
+            movement = record_cash_movement(
+                shift,
+                movement_type=form.cleaned_data["movement_type"],
+                amount=form.cleaned_data["amount"],
+                reason=form.cleaned_data["reason"],
+                user=request.user,
+            )
+        except (SaleError, ValidationError) as exc:
+            messages.error(request, "; ".join(exc.messages))
+            return redirect("sales:shift_detail", pk=pk)
+        log_action(
+            AuditLog.Action.CASH_MOVEMENT,
+            request=request,
+            target=f"shift:{shift.number}",
+            detail=_("%(type)s %(amount)s: %(reason)s")
+            % {
+                "type": movement.get_movement_type_display(),
+                "amount": movement.amount,
+                "reason": movement.reason,
+            },
+        )
+        messages.success(request, _("Cash movement recorded."))
+        return redirect("sales:shift_detail", pk=pk)
 
 
 # --- Invoices --------------------------------------------------------------

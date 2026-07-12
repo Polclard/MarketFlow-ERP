@@ -12,6 +12,20 @@
     <div><h1>{% trans "Point of Sale" %}</h1><div class="subtitle">{% trans "Search a product or scan a barcode to start a sale." %}</div></div>
   </div>
 
+  {% if can_manage_drawer %}
+    {% if current_shift %}
+    <div class="alert alert-success">
+      {% blocktrans with n=current_shift.number r=current_shift.register_name %}Till session {{ n }} open on {{ r }}. Sales are tracked to your drawer.{% endblocktrans %}
+      <a href="{% url 'sales:shift_detail' current_shift.pk %}">{% trans "View / close" %}</a>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+      {% trans "No till session open. Cash sales won't be tracked to a drawer." %}
+      <a href="{% url 'sales:shift_open' %}">{% trans "Open till session" %}</a>
+    </div>
+    {% endif %}
+  {% endif %}
+
   <div class="pos-layout">
     <!-- Product search -->
     <div class="card">

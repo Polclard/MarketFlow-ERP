@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load marketflow i18n %}
+{% block title %}{{ shift.number }}{% endblock %}
+{% block page_title %}{% trans "Z report" %}{% endblock %}
+{% block content %}
+<div class="breadcrumbs no-print"><a href="{% url 'sales:shift_list' %}">{% trans "Cash drawer" %}</a> / {{ shift.number }}</div>
+<div class="page-head">
+  <div>
+    <h1>{{ shift.number }}
+      <span class="badge {% if shift.is_open %}badge-info{% else %}badge-muted{% endif %}">{{ shift.get_status_display }}</span>
+    </h1>
+    <div class="subtitle">
+      {{ shift.register_name }} · {{ shift.cashier.get_full_name|default:shift.cashier.username|default:"—" }}<br>
+      {% blocktrans with t=shift.opened_at|date:"M j, Y H:i" %}Opened {{ t }}{% endblocktrans %}{% if shift.closed_at %} · {% blocktrans with t=shift.closed_at|date:"M j, Y H:i" who=shift.closed_by.get_full_name|default:shift.closed_by.username %}closed {{ t }} by {{ who }}{% endblocktrans %}{% endif %}
+    </div>
+  </div>
+  <div class="btn-row no-print">
+    <button type="button" data-print class="btn btn-outline">{% trans "Print" %}</button>
+  </div>
+</div>
+
+{% if not shift.is_open %}
+<div class="alert {% if shift.over_short < 0 %}alert-warning{% else %}alert-success{% endif %}">
+  {% if shift.over_short < 0 %}
+    {% blocktrans with amt=shift.over_short|currency %}Drawer was short by {{ amt }} at close.{% endblocktrans %}
+  {% elif shift.over_short > 0 %}
+    {% blocktrans with amt=shift.over_short|currency %}Drawer was over by {{ amt }} at close.{% endblocktrans %}
+  {% else %}
+    {% trans "Drawer balanced exactly at close." %}
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Headline figures -->
+<div class="kpi-grid">
+  <div class="kpi accent-green"><div class="kpi-label">{% trans "Gross sales" %}</div><div class="kpi-value">{{ summary.gross_sales|currency }}</div><div class="kpi-sub">{{ summary.sale_count }} {% trans "sales" %}</div></div>
+  <div class="kpi accent-blue"><div class="kpi-label">{% trans "Expected cash" %}</div><div class="kpi-value">{% if shift.is_open %}{{ summary.expected_cash|currency }}{% else %}{{ shift.expected_cash|currency }}{% endif %}</div></div>
+  <div class="kpi accent-amber"><div class="kpi-label">{% trans "Discounts" %}</div><div class="kpi-value">{{ summary.discount_total|currency }}</div></div>
+  <div class="kpi accent-red"><div class="kpi-label">{% trans "Over / short" %}</div><div class="kpi-value">{% if shift.is_open %}<span class="muted">—</span>{% else %}{{ shift.over_short|currency }}{% endif %}</div><div class="kpi-sub">{% if not shift.is_open %}{{ shift.counted_amount|currency }} {% trans "counted" %}{% endif %}</div></div>
+</div>
+
+<div class="grid-2">
+  <!-- Cash reconciliation -->
+  <div class="card">
+    <div class="card-head">{% trans "Cash reconciliation" %}</div>
+    <div class="card-body">
+      <ul class="detail-list">
+        <li><span class="label">{% trans "Opening float" %}</span><span>{{ summary.opening_float|currency }}</span></li>
+        <li><span class="label">{% trans "Cash from sales" %}</span><span>{{ summary.cash_sales|currency }}</span></li>
+        <li><span class="label muted">{% trans "Cash tendered" %}</span><span class="muted">{{ summary.cash_tendered|currency }}</span></li>
+        <li><span class="label muted">{% trans "Less change given" %}</span><span class="muted">−{{ summary.change_given|currency }}</span></li>
+        <li><span class="label">{% trans "Paid in" %}</span><span>+{{ summary.paid_in|currency }}</span></li>
+        <li><span class="label">{% trans "Paid out" %}</span><span>−{{ summary.paid_out|currency }}</span></li>
+        <li><span class="label"><strong>{% trans "Expected in drawer" %}</strong></span><span><strong>{% if shift.is_open %}{{ summary.expected_cash|currency }}{% else %}{{ shift.expected_cash|currency }}{% endif %}</strong></span></li>
+        {% if not shift.is_open %}
+        <li><span class="label">{% trans "Counted" %}</span><span>{{ shift.counted_amount|currency }}</span></li>
+        <li><span class="label"><strong>{% trans "Over / short" %}</strong></span><span><strong>{{ shift.over_short|currency }}</strong></span></li>
+        {% else %}
+        <li><span class="label muted">{% trans "Counted" %}</span><span class="muted">{% trans "counted at close" %}</span></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tender breakdown -->
+  <div class="card">
+    <div class="card-head">{% trans "Tender breakdown" %}</div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>{% trans "Tender" %}</th><th class="num">{% trans "Count" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+          <tbody>
+            {% for t in summary.tenders %}
+            <tr><td>{{ t.label }}</td><td class="num">{% if t.count is not None %}{{ t.count }}{% else %}—{% endif %}</td><td class="num">{{ t.amount|currency }}</td></tr>
+            {% empty %}
+            <tr><td colspan="3" class="table-empty">{% trans "No sales in this session." %}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th>{% trans "Tax collected" %}</th><th class="num"></th><th class="num">{{ summary.tax_total|currency }}</th></tr>
+            <tr><th>{% trans "Voids" %}</th><th class="num">{{ summary.void_count }}</th><th class="num">{{ summary.void_total|currency }}</th></tr>
+            {% if summary.points_earned or summary.points_redeemed %}
+            <tr><th>{% trans "Points earned / used" %}</th><th class="num"></th><th class="num">+{{ summary.points_earned }} / −{{ summary.points_redeemed }}</th></tr>
+            {% endif %}
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cash movements -->
+<div class="card">
+  <div class="card-head">{% trans "Cash in / out" %}</div>
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>{% trans "Time" %}</th><th>{% trans "Type" %}</th><th>{% trans "Reason" %}</th><th>{% trans "By" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+        <tbody>
+          {% for m in movements %}
+          <tr>
+            <td>{{ m.created_at|date:"M j, H:i" }}</td>
+            <td>{{ m.get_movement_type_display }}</td>
+            <td>{{ m.reason }}</td>
+            <td>{{ m.created_by.get_full_name|default:m.created_by.username|default:"—" }}</td>
+            <td class="num">{{ m.signed_amount|currency }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="table-empty">{% trans "No cash movements recorded." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if can_manage %}
+<div class="grid-2 no-print">
+  <!-- Record cash in/out -->
+  <div class="card">
+    <div class="card-head">{% trans "Record cash in / out" %}</div>
+    <div class="card-body">
+      <form method="post" action="{% url 'sales:shift_cash_movement' shift.pk %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          {% for field in movement_form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-outline">{% trans "Record movement" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Close session -->
+  <div class="card">
+    <div class="card-head">{% trans "Close session" %}</div>
+    <div class="card-body">
+      <p class="muted">{% trans "Count the cash in the drawer and enter the total to close and reconcile." %}</p>
+      <form method="post" action="{% url 'sales:shift_close' shift.pk %}" data-confirm="{% trans 'Close this till session? This cannot be undone.' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          {% for field in close_form %}{% include "partials/_form_field.html" with field=field %}{% endfor %}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-danger">{% trans "Close session" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Sales in this session -->
+<div class="card">
+  <div class="card-head">{% trans "Sales in this session" %}</div>
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>{% trans "Sale" %}</th><th>{% trans "Time" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Payment" %}</th><th class="num">{% trans "Total" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <tbody>
+          {% for s in sales %}
+          <tr>
+            <td><a href="{% url 'sales:sale_detail' s.pk %}">{{ s.number }}</a></td>
+            <td>{{ s.created_at|date:"H:i" }}</td>
+            <td>{% if s.customer %}{{ s.customer.name }}{% else %}{% trans "Walk-in" %}{% endif %}</td>
+            <td>{{ s.get_payment_method_display }}</td>
+            <td class="num">{{ s.total|currency }}</td>
+            <td><span class="badge {{ s.status|badge_class }}">{{ s.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="table-empty">{% trans "No sales in this session." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Customer, Invoice, Payment, Sale, SaleItem
+from .models import (
+    CashDrawerShift,
+    CashMovement,
+    Customer,
+    Invoice,
+    Payment,
+    Sale,
+    SaleItem,
+)
 
 
 @admin.register(Customer)
@@ -56,3 +64,31 @@ class InvoiceAdmin(admin.ModelAdmin):
     search_fields = ("number", "billing_name")
     inlines = [PaymentInline]
     readonly_fields = ("number", "sale", "issued_at")
+
+
+class CashMovementInline(admin.TabularInline):
+    model = CashMovement
+    extra = 0
+    readonly_fields = ("movement_type", "amount", "reason", "created_by", "created_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CashDrawerShift)
+class CashDrawerShiftAdmin(admin.ModelAdmin):
+    list_display = ("number", "register_name", "cashier", "status",
+                    "opened_at", "closed_at", "over_short")
+    list_filter = ("status", "register_name", "opened_at")
+    search_fields = ("number", "cashier__username", "register_name")
+    date_hierarchy = "opened_at"
+    inlines = [CashMovementInline]
+    readonly_fields = [
+        "number", "cashier", "opening_float", "opened_at",
+        "counted_amount", "expected_cash", "over_short",
+        "closed_at", "closed_by", "status",
+    ]
+
+    def has_delete_permission(self, request, obj=None):
+        # Till sessions are financial records: close them, never delete.
+        return False

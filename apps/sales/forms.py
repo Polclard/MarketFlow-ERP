@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.forms import StyledFormMixin
 
-from .models import Customer, Sale
+from .models import CashMovement, Customer, Sale
 
 # Payment methods a cashier can pick for the money part of a sale. Store-card
 # points aren't chosen here — they're redeemed through their own input and
@@ -142,6 +142,76 @@ class PaymentForm(StyledFormMixin, forms.Form):
     )
     method = forms.ChoiceField(choices=MONEY_PAYMENT_METHODS, label=_("Method"))
     reference = forms.CharField(max_length=100, required=False, label=_("Reference"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+
+class OpenShiftForm(StyledFormMixin, forms.Form):
+    """Open a till session with a starting cash float."""
+
+    register_name = forms.CharField(
+        max_length=50, required=False, initial="Main register",
+        label=_("Register"),
+        help_text=_("Which till this session is for."),
+    )
+    opening_float = forms.DecimalField(
+        min_value=Decimal("0"), max_digits=14, decimal_places=2,
+        initial=Decimal("0.00"), label=_("Opening float"),
+        widget=forms.NumberInput(attrs={"step": "0.01", "min": "0",
+                                        "inputmode": "decimal"}),
+        help_text=_("Cash placed in the drawer to make change."),
+    )
+    note = forms.CharField(
+        max_length=255, required=False, label=_("Note"),
+        widget=forms.TextInput(attrs={"placeholder": _("Optional")}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+    def clean_opening_float(self):
+        return self.cleaned_data.get("opening_float") or Decimal("0.00")
+
+
+class CloseShiftForm(StyledFormMixin, forms.Form):
+    """Close a till session with the physically counted cash."""
+
+    counted_amount = forms.DecimalField(
+        min_value=Decimal("0"), max_digits=14, decimal_places=2,
+        label=_("Counted cash"),
+        widget=forms.NumberInput(attrs={"step": "0.01", "min": "0",
+                                        "inputmode": "decimal"}),
+        help_text=_("The total cash you counted in the drawer."),
+    )
+    note = forms.CharField(
+        max_length=255, required=False, label=_("Note"),
+        widget=forms.TextInput(attrs={"placeholder": _("Reason for any difference, etc.")}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_widgets()
+
+
+class CashMovementForm(StyledFormMixin, forms.Form):
+    """Record a manual cash paid-in / paid-out on an open drawer."""
+
+    movement_type = forms.ChoiceField(
+        choices=CashMovement.Type.choices, label=_("Type"),
+    )
+    amount = forms.DecimalField(
+        min_value=Decimal("0.01"), max_digits=14, decimal_places=2,
+        label=_("Amount"),
+        widget=forms.NumberInput(attrs={"step": "0.01", "min": "0",
+                                        "inputmode": "decimal"}),
+    )
+    reason = forms.CharField(
+        max_length=255, label=_("Reason"),
+        widget=forms.TextInput(attrs={"placeholder": _("e.g. float top-up, supplier paid")}),
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

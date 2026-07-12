@@ -8,8 +8,17 @@ from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
 from apps.inventory.services import receive_stock
 
-from .models import Customer, Invoice, Sale
-from .services import SaleError, create_sale, record_payment, void_sale
+from .models import CashDrawerShift, CashMovement, Customer, Invoice, Sale
+from .services import (
+    SaleError,
+    close_shift,
+    compute_shift_summary,
+    create_sale,
+    open_shift,
+    record_cash_movement,
+    record_payment,
+    void_sale,
+)
 
 User = get_user_model()
 
@@ -617,3 +626,284 @@ class ProductSearchTests(TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["id"], product.pk)
         self.assertEqual(results[0]["image_url"], "")
+
+
+class CashDrawerServiceTests(TestCase):
+    """Opening, cash-in/out, and closing a till session."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+
+    def test_open_shift_creates_open_session_with_float(self):
+        shift = open_shift(
+            cashier=self.cashier, register_name="Front",
+            opening_float=Decimal("100.00"),
+        )
+        self.assertTrue(shift.is_open)
+        self.assertEqual(shift.opening_float, Decimal("100.00"))
+        self.assertEqual(shift.register_name, "Front")
+        self.assertEqual(shift.number, "Z-000001")  # numbered like a Z report
+        self.assertEqual(CashDrawerShift.open_for(self.cashier), shift)
+
+    def test_only_one_open_shift_per_cashier(self):
+        open_shift(cashier=self.cashier, opening_float=Decimal("50"))
+        with self.assertRaises(SaleError):
+            open_shift(cashier=self.cashier, opening_float=Decimal("50"))
+        self.assertEqual(CashDrawerShift.objects.count(), 1)
+
+    def test_a_second_cashier_can_open_their_own_shift(self):
+        other = User.objects.create_user(
+            username="cash2", email="c2@example.com",
+            password="StrongPass123!", role=Role.CASHIER,
+        )
+        s1 = open_shift(cashier=self.cashier, opening_float=Decimal("10"))
+        s2 = open_shift(cashier=other, opening_float=Decimal("10"))
+        self.assertNotEqual(s1.pk, s2.pk)
+        self.assertTrue(s1.is_open and s2.is_open)
+
+    def test_negative_float_rejected(self):
+        with self.assertRaises(SaleError):
+            open_shift(cashier=self.cashier, opening_float=Decimal("-1"))
+
+    def test_cash_movements_in_and_out(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        record_cash_movement(shift, movement_type="in", amount=Decimal("20"),
+                             reason="float top-up", user=self.cashier)
+        m = record_cash_movement(shift, movement_type="out", amount=Decimal("5"),
+                                 reason="milk run", user=self.cashier)
+        self.assertEqual(shift.movements.count(), 2)
+        self.assertEqual(m.signed_amount, Decimal("-5"))
+
+    def test_cash_movement_requires_reason_and_positive_amount(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        with self.assertRaises(SaleError):
+            record_cash_movement(shift, movement_type="in", amount=Decimal("10"),
+                                 reason="  ", user=self.cashier)
+        with self.assertRaises(SaleError):
+            record_cash_movement(shift, movement_type="in", amount=Decimal("0"),
+                                 reason="x", user=self.cashier)
+
+    def test_cannot_move_cash_on_a_closed_shift(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        close_shift(shift, counted_amount=Decimal("100"), user=self.cashier)
+        with self.assertRaises(SaleError):
+            record_cash_movement(shift, movement_type="in", amount=Decimal("10"),
+                                 reason="late", user=self.cashier)
+
+    def test_double_close_rejected(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        close_shift(shift, counted_amount=Decimal("100"), user=self.cashier)
+        with self.assertRaises(SaleError):
+            close_shift(shift, counted_amount=Decimal("100"), user=self.cashier)
+
+
+class CashDrawerReconciliationTests(TestCase):
+    """The heart of the feature: expected cash and over/short."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.product = make_product("REC", "50.00", tax="0", stock="20")
+        self.shift = open_shift(cashier=self.cashier, opening_float=Decimal("100.00"))
+
+    def _sell(self, method="cash", tendered="50"):
+        return create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.product.pk, "quantity": 1}],
+            payment_method=method, amount_tendered=Decimal(tendered),
+            shift=self.shift,
+        )
+
+    def test_expected_cash_counts_only_cash_net_of_change(self):
+        # Cash sale: total 50, tendered 60 -> 10 change -> 50 into the drawer.
+        self._sell(method="cash", tendered="60")
+        # A card sale must NOT add to expected cash.
+        self._sell(method="card", tendered="50")
+        summary = compute_shift_summary(self.shift)
+        self.assertEqual(summary["opening_float"], Decimal("100.00"))
+        self.assertEqual(summary["cash_tendered"], Decimal("60.00"))
+        self.assertEqual(summary["change_given"], Decimal("10.00"))
+        self.assertEqual(summary["cash_sales"], Decimal("50.00"))
+        self.assertEqual(summary["gross_sales"], Decimal("100.00"))  # both sales
+        self.assertEqual(summary["expected_cash"], Decimal("150.00"))  # 100 + 50
+
+    def test_paid_in_out_affect_expected_cash(self):
+        self._sell(method="cash", tendered="50")  # +50
+        record_cash_movement(self.shift, movement_type="in", amount=Decimal("20"),
+                             reason="top-up", user=self.cashier)
+        record_cash_movement(self.shift, movement_type="out", amount=Decimal("5"),
+                             reason="petty", user=self.cashier)
+        summary = compute_shift_summary(self.shift)
+        # 100 float + 50 cash + 20 in - 5 out = 165
+        self.assertEqual(summary["paid_in"], Decimal("20.00"))
+        self.assertEqual(summary["paid_out"], Decimal("5.00"))
+        self.assertEqual(summary["expected_cash"], Decimal("165.00"))
+
+    def test_close_computes_and_snapshots_over_short(self):
+        self._sell(method="cash", tendered="50")  # expected 150
+        closed = close_shift(self.shift, counted_amount=Decimal("145"),
+                             user=self.cashier)
+        self.assertEqual(closed.status, CashDrawerShift.Status.CLOSED)
+        self.assertEqual(closed.expected_cash, Decimal("150.00"))
+        self.assertEqual(closed.counted_amount, Decimal("145.00"))
+        self.assertEqual(closed.over_short, Decimal("-5.00"))  # short by 5
+        self.assertIsNotNone(closed.closed_at)
+
+    def test_voided_sale_excluded_from_expected_cash(self):
+        sale = self._sell(method="cash", tendered="50")  # +50 -> expected 150
+        void_sale(sale, user=self.cashier, reason="mistake")
+        summary = compute_shift_summary(self.shift)
+        self.assertEqual(summary["cash_sales"], Decimal("0.00"))
+        self.assertEqual(summary["expected_cash"], Decimal("100.00"))  # float only
+        self.assertEqual(summary["void_count"], 1)
+        self.assertEqual(summary["void_total"], Decimal("50.00"))
+
+    def test_tender_breakdown_groups_by_method(self):
+        self._sell(method="cash", tendered="50")
+        self._sell(method="card", tendered="50")
+        summary = compute_shift_summary(self.shift)
+        methods = {t["method"]: t for t in summary["tenders"]}
+        self.assertEqual(methods["cash"]["amount"], Decimal("50.00"))
+        self.assertEqual(methods["card"]["amount"], Decimal("50.00"))
+        self.assertEqual(methods["cash"]["count"], 1)
+
+
+class CashDrawerViewTests(TestCase):
+    """The HTTP flow: opening, the Z report, cash movements and closing."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+        self.product = make_product("V", "50.00", tax="0", stock="20")
+
+    def test_open_shift_via_post_redirects_to_z_report(self):
+        resp = self.client.post("/sales/shifts/open/", {
+            "register_name": "Front", "opening_float": "100.00", "note": "",
+        })
+        shift = CashDrawerShift.objects.get()
+        self.assertRedirects(resp, f"/sales/shifts/{shift.pk}/")
+        self.assertTrue(shift.is_open)
+        self.assertEqual(shift.cashier, self.cashier)
+
+    def test_z_report_page_renders(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        resp = self.client.get(f"/sales/shifts/{shift.pk}/")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        self.assertIn("Cash reconciliation", html)
+        self.assertIn("Expected in drawer", html)
+        self.assertIn("Tender breakdown", html)
+
+    def test_closed_z_report_renders(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        close_shift(shift, counted_amount=Decimal("95"), user=self.cashier)  # short 5
+        resp = self.client.get(f"/sales/shifts/{shift.pk}/")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        self.assertIn("Over / short", html)
+        self.assertIn("short by", html)  # the short-drawer alert
+
+    def test_checkout_links_sale_to_open_shift(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        resp = self.client.post("/sales/pos/checkout/", {
+            "cart": json.dumps([{"product_id": self.product.pk, "quantity": 1}]),
+            "payment_method": "cash",
+            "amount_tendered": "50.00",
+        })
+        self.assertEqual(resp.status_code, 302)
+        sale = Sale.objects.latest("id")
+        self.assertEqual(sale.shift, shift)
+
+    def test_checkout_without_open_shift_still_works(self):
+        # Backwards compatible: no drawer open -> sale simply has no shift.
+        resp = self.client.post("/sales/pos/checkout/", {
+            "cart": json.dumps([{"product_id": self.product.pk, "quantity": 1}]),
+            "payment_method": "cash",
+            "amount_tendered": "50.00",
+        })
+        self.assertEqual(resp.status_code, 302)
+        sale = Sale.objects.latest("id")
+        self.assertIsNone(sale.shift_id)
+
+    def test_pos_page_shows_open_shift_banner(self):
+        open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn("Till session Z-000001 open", html)
+
+    def test_pos_page_prompts_to_open_a_shift(self):
+        html = self.client.get("/sales/pos/").content.decode("utf-8")
+        self.assertIn("No till session open", html)
+
+    def test_close_via_post_reconciles(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        self.client.post("/sales/pos/checkout/", {
+            "cart": json.dumps([{"product_id": self.product.pk, "quantity": 1}]),
+            "payment_method": "cash", "amount_tendered": "50.00",
+        })
+        resp = self.client.post(f"/sales/shifts/{shift.pk}/close/", {
+            "counted_amount": "150.00", "note": "",
+        })
+        self.assertRedirects(resp, f"/sales/shifts/{shift.pk}/")
+        shift.refresh_from_db()
+        self.assertEqual(shift.status, CashDrawerShift.Status.CLOSED)
+        self.assertEqual(shift.expected_cash, Decimal("150.00"))
+        self.assertEqual(shift.over_short, Decimal("0.00"))
+
+    def test_cash_movement_via_post(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        resp = self.client.post(f"/sales/shifts/{shift.pk}/cash/", {
+            "movement_type": "in", "amount": "25.00", "reason": "float top-up",
+        })
+        self.assertRedirects(resp, f"/sales/shifts/{shift.pk}/")
+        self.assertEqual(shift.movements.count(), 1)
+
+    def test_cashier_cannot_view_another_cashiers_shift(self):
+        other = User.objects.create_user(
+            username="cash2", email="c2@example.com",
+            password="StrongPass123!", role=Role.CASHIER,
+        )
+        other_shift = open_shift(cashier=other, opening_float=Decimal("10"))
+        resp = self.client.get(f"/sales/shifts/{other_shift.pk}/")
+        self.assertEqual(resp.status_code, 404)
+
+
+class CashDrawerPermissionTests(TestCase):
+    """Capability boundaries around the cash drawer."""
+
+    def _user(self, role, username):
+        return User.objects.create_user(
+            username=username, email=f"{username}@example.com",
+            password="StrongPass123!", role=role,
+        )
+
+    def test_stock_clerk_cannot_access_cash_drawer(self):
+        clerk = self._user(Role.STOCK_CLERK, "clerk")
+        self.client.force_login(clerk)
+        self.assertEqual(self.client.get("/sales/shifts/").status_code, 403)
+
+    def test_accountant_can_view_but_not_operate(self):
+        accountant = self._user(Role.ACCOUNTANT, "acct")
+        cashier = self._user(Role.CASHIER, "cash")
+        shift = open_shift(cashier=cashier, opening_float=Decimal("100"))
+        self.client.force_login(accountant)
+        # Oversight: can see the list and any Z report.
+        self.assertEqual(self.client.get("/sales/shifts/").status_code, 200)
+        self.assertEqual(self.client.get(f"/sales/shifts/{shift.pk}/").status_code, 200)
+        # But cannot open or close (no MANAGE_CASH_DRAWER).
+        self.assertEqual(self.client.get("/sales/shifts/open/").status_code, 403)
+        resp = self.client.post(f"/sales/shifts/{shift.pk}/close/",
+                                {"counted_amount": "100.00"})
+        self.assertEqual(resp.status_code, 403)
+        shift.refresh_from_db()
+        self.assertTrue(shift.is_open)  # unchanged
+
+    def test_manager_can_close_a_cashiers_shift(self):
+        manager = self._user(Role.MANAGER, "mgr")
+        cashier = self._user(Role.CASHIER, "cash")
+        shift = open_shift(cashier=cashier, opening_float=Decimal("100"))
+        self.client.force_login(manager)
+        resp = self.client.post(f"/sales/shifts/{shift.pk}/close/",
+                                {"counted_amount": "100.00"})
+        self.assertRedirects(resp, f"/sales/shifts/{shift.pk}/")
+        shift.refresh_from_db()
+        self.assertEqual(shift.status, CashDrawerShift.Status.CLOSED)
+        self.assertEqual(shift.closed_by, manager)

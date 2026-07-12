@@ -54,6 +54,10 @@ class Capability:
     VIEW_SALES = "view_sales"
     VOID_SALES = "void_sales"                    # cancel/refund a completed sale
 
+    # Cash drawer / till sessions
+    MANAGE_CASH_DRAWER = "manage_cash_drawer"    # open/close own shift, cash in/out
+    VIEW_CASH_REPORTS = "view_cash_reports"      # oversee every cashier's Z reports
+
     # Invoicing
     VIEW_INVOICES = "view_invoices"
     MANAGE_INVOICES = "manage_invoices"          # record payments, edit invoices
@@ -86,6 +90,8 @@ ROLE_CAPABILITIES: dict[str, set[str]] = {
         Capability.PROCESS_SALES,
         Capability.VIEW_SALES,
         Capability.VOID_SALES,
+        Capability.MANAGE_CASH_DRAWER,
+        Capability.VIEW_CASH_REPORTS,
         Capability.VIEW_INVOICES,
         Capability.MANAGE_INVOICES,
         Capability.MANAGE_CUSTOMERS,
@@ -96,6 +102,7 @@ ROLE_CAPABILITIES: dict[str, set[str]] = {
         Capability.VIEW_INVENTORY,
         Capability.PROCESS_SALES,
         Capability.VIEW_SALES,
+        Capability.MANAGE_CASH_DRAWER,
         Capability.VIEW_INVOICES,
         Capability.MANAGE_CUSTOMERS,
     },
@@ -112,6 +119,7 @@ ROLE_CAPABILITIES: dict[str, set[str]] = {
         Capability.VIEW_INVENTORY,
         Capability.VIEW_PURCHASING,
         Capability.VIEW_SALES,
+        Capability.VIEW_CASH_REPORTS,
         Capability.VIEW_INVOICES,
         Capability.MANAGE_INVOICES,
         Capability.VIEW_REPORTS,
