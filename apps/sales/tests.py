@@ -592,3 +592,28 @@ class LoyaltyPOSTests(TestCase):
         customer.refresh_from_db()
         # 50 - 50 redeemed + floor(1% of 150 = 1) earned = 1
         self.assertEqual(customer.loyalty_points, 1)
+
+
+class ProductSearchTests(TestCase):
+    """The POS live search must not crash on products that have no image.
+
+    Accessing ``.url`` on an empty ImageField raises ValueError, so the view
+    has to guard with ``if p.image`` to keep ``/sales/pos/search/`` from
+    500-ing the moment an active product has no photo (issue #39).
+    """
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.client.force_login(self.cashier)
+
+    def test_search_returns_imageless_product_without_crashing(self):
+        product = make_product("NOIMG", "50.00")  # created without an image
+        self.assertFalse(product.image)
+
+        resp = self.client.get("/sales/pos/search/", {"q": product.sku})
+
+        self.assertEqual(resp.status_code, 200)
+        results = resp.json()["results"]
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["id"], product.pk)
+        self.assertEqual(results[0]["image_url"], "")
