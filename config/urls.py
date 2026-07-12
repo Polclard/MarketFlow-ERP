@@ -23,6 +23,7 @@ urlpatterns = [
     path("sales/", include("apps.sales.urls")),
     path("reports/", include("apps.reports.urls")),
     path("healthz/", dashboard_views.health_check, name="health"),
+    path("readyz/", dashboard_views.readiness_check, name="readiness"),
 ]
 
 # Custom error handlers.

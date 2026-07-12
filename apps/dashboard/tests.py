@@ -1,6 +1,8 @@
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.db import OperationalError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
@@ -157,3 +159,32 @@ class LanguageSwitchTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         page = self.client.get("/accounts/login/")
         self.assertContains(page, "Најави се")
+
+
+class HealthProbeTests(TestCase):
+    """Liveness (`/healthz/`) vs. readiness (`/readyz/`) — the readiness probe
+    must actually touch the database so a monitor can tell 'process alive' from
+    'can serve traffic'."""
+
+    def test_healthz_is_liveness_only(self):
+        # No auth, no DB — just proves the process is up.
+        resp = self.client.get(reverse("health"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok"})
+
+    def test_readyz_ok_when_database_reachable(self):
+        resp = self.client.get(reverse("readiness"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok", "database": "ok"})
+
+    def test_readyz_returns_503_when_database_down(self):
+        # Simulate the DB pooler being unreachable: the probe must degrade to a
+        # 503 (so a load balancer pulls the instance) rather than raising a 500.
+        with mock.patch(
+            "apps.dashboard.views.connection.cursor",
+            side_effect=OperationalError("pooler down"),
+        ):
+            with self.assertLogs("apps.dashboard.views", level="WARNING"):
+                resp = self.client.get(reverse("readiness"))
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(resp.json(), {"status": "unavailable", "database": "down"})

@@ -61,7 +61,12 @@ Trigger a deployment (Deploy button, or push to the production branch). The buil
 runs `collectstatic` + `migrate` + creates your admin. When it finishes, open the
 deployment URL:
 
-- `https://<your-app>.vercel.app/healthz/` → `{"status": "ok"}` (liveness).
+- `https://<your-app>.vercel.app/healthz/` → `{"status": "ok"}` (liveness — the
+  process is up; no database access).
+- `https://<your-app>.vercel.app/readyz/` → `{"status": "ok", "database": "ok"}`
+  (readiness — runs a `SELECT 1`, so it returns HTTP 503 when the database is
+  unreachable, e.g. the pooler is down or migrations are pending). Point uptime
+  monitors / load-balancer health checks at this one.
 - `https://<your-app>.vercel.app/accounts/login/` → sign in with the superuser
   credentials from step 3.
 
