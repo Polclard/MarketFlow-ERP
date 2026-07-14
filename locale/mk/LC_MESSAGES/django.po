@@ -14,6 +14,9 @@ msgstr "%(name)s — тековно %(qty)s %(unit)s на залиха."
 msgid "%(supplier)s · ordered %(date)s"
 msgstr "%(supplier)s · нарачано %(date)s"
 
+msgid "%(type)s %(amount)s: %(reason)s"
+msgstr "%(type)s %(amount)s: %(reason)s"
+
 msgid "1 point = 1 денар. Points can be redeemed at the register."
 msgstr "1 поен = 1 денар. Поените може да се искористат на каса."
 
@@ -22,6 +25,9 @@ msgstr "Откажана порачка за набавка не може да �
 
 msgid "A customer with a store card is required to redeem points."
 msgstr "Потребен е клиент со картичка за да се искористат поени."
+
+msgid "A reason is required for a cash movement."
+msgstr "Потребна е причина за готовинско движење."
 
 msgid "A reason is required to void a sale."
 msgstr "Потребна е причина за поништување продажба."
@@ -200,6 +206,9 @@ msgstr "Не може да се прими порачка за набавка б
 msgid "Cannot record a payment against a voided sale."
 msgstr "Не може да се евидентира плаќање за поништена продажба."
 
+msgid "Cannot record cash movements on a closed till session."
+msgstr "Не може да се евидентираат готовински движења на затворена сесија на каса."
+
 msgid "Cannot redeem more points (%(points)s) than the sale total (%(total)s)."
 msgstr "Не може да се искористат повеќе поени (%(points)s) од вкупната продажба (%(total)s)."
 
@@ -214,6 +223,36 @@ msgstr "Кошничката е празна. Додадете производ�
 
 msgid "Cash"
 msgstr "Готовина"
+
+msgid "Cash Drawer"
+msgstr "Фиока за пари"
+
+msgid "Cash drawer"
+msgstr "Фиока за пари"
+
+msgid "Cash from sales"
+msgstr "Готовина од продажби"
+
+msgid "Cash in / out"
+msgstr "Готовина влез / излез"
+
+msgid "Cash movement amount must be greater than zero."
+msgstr "Износот на готовинското движење мора да биде поголем од нула."
+
+msgid "Cash movement recorded."
+msgstr "Готовинското движење е евидентирано."
+
+msgid "Cash paid in/out"
+msgstr "Готовина уплатена/исплатена"
+
+msgid "Cash placed in the drawer to make change."
+msgstr "Готовина ставена во фиоката за враќање кусур."
+
+msgid "Cash reconciliation"
+msgstr "Усогласување на готовина"
+
+msgid "Cash tendered"
+msgstr "Дадена готовина"
 
 msgid "Cashier"
 msgstr "Касиер"
@@ -242,6 +281,15 @@ msgstr "Вратен кусур"
 msgid "Change password"
 msgstr "Промени лозинка"
 
+msgid "Close session"
+msgstr "Затвори сесија"
+
+msgid "Close this till session? This cannot be undone."
+msgstr "Да се затвори оваа сесија на каса? Ова е неповратно."
+
+msgid "Closed"
+msgstr "Затворена"
+
 msgid "Complete sale"
 msgstr "Заврши продажба"
 
@@ -262,6 +310,27 @@ msgstr "Набавна вредност"
 
 msgid "Cost price"
 msgstr "Набавна цена"
+
+msgid "Count"
+msgstr "Број"
+
+msgid "Count the cash in the drawer and enter the total to close and reconcile."
+msgstr "Изброј ја готовината во фиоката и внеси го вкупниот износ за затворање и усогласување."
+
+msgid "Count the cash you start the drawer with."
+msgstr "Изброј ја готовината со која ја започнувате фиоката."
+
+msgid "Counted"
+msgstr "Изброено"
+
+msgid "Counted %(counted)s, expected %(expected)s, over/short %(diff)s."
+msgstr "Изброено %(counted)s, очекувано %(expected)s, вишок/недостаток %(diff)s."
+
+msgid "Counted amount cannot be negative."
+msgstr "Изброениот износ не може да биде негативен."
+
+msgid "Counted cash"
+msgstr "Изброена готовина"
 
 msgid "Counted quantity on hand"
 msgstr "Изброена количина на залиха"
@@ -332,11 +401,23 @@ msgstr "Попустот не може да биде негативен."
 msgid "Discount cannot exceed the sale total."
 msgstr "Попустот не може да го надмине вкупниот износ на продажбата."
 
+msgid "Discounts"
+msgstr "Попусти"
+
 msgid "Discounts given"
 msgstr "Дадени попусти"
 
 msgid "Draft"
 msgstr "Нацрт"
+
+msgid "Drawer balanced exactly at close."
+msgstr "Фиоката се совпадна точно при затворањето."
+
+msgid "Drawer was over by %(amt)s at close."
+msgstr "Фиоката имаше вишок од %(amt)s при затворањето."
+
+msgid "Drawer was short by %(amt)s at close."
+msgstr "Фиоката имаше недостаток од %(amt)s при затворањето."
 
 msgid "Each"
 msgstr "Парче"
@@ -368,6 +449,9 @@ msgstr "Англиски"
 msgid "Enter a valid phone number."
 msgstr "Внесете важечки телефонски број."
 
+msgid "Enter the counted cash amount to close."
+msgstr "Внесете ја изброената готовина за да затворите."
+
 msgid "Estimated gross margin"
 msgstr "Проценета бруто маржа"
 
@@ -380,8 +464,14 @@ msgstr "Сè има доволна залиха. 🎉"
 msgid "Excl. tax"
 msgstr "Без данок"
 
+msgid "Expected cash"
+msgstr "Очекувана готовина"
+
 msgid "Expected date"
 msgstr "Очекуван датум"
+
+msgid "Expected in drawer"
+msgstr "Очекувано во фиоката"
 
 msgid "Failed login"
 msgstr "Неуспешна најава"
@@ -398,6 +488,9 @@ msgstr "Прва страница"
 msgid "From"
 msgstr "Од"
 
+msgid "Go to open session"
+msgstr "Оди на отворената сесија"
+
 msgid "Gram"
 msgstr "Грам"
 
@@ -406,6 +499,9 @@ msgstr "Бруто профит"
 
 msgid "Gross profit is estimated as net revenue (excluding tax) minus the current cost price of the items sold. Tax collected in this period: %(tax)s."
 msgstr "Бруто профитот е проценет како нето приход (без данок) минус тековната набавна цена на продадените производи. Наплатен данок во овој период: %(tax)s."
+
+msgid "Gross sales"
+msgstr "Бруто продажби"
 
 msgid "IP"
 msgstr "IP"
@@ -421,6 +517,9 @@ msgstr "Неактивен"
 
 msgid "Internal stock-keeping unit. Must be unique."
 msgstr "Внатрешна шифра на артикл. Мора да биде уникатна."
+
+msgid "Invalid cash movement type."
+msgstr "Неважечки тип на готовинско движење."
 
 msgid "Invalid numeric value for %(field)s."
 msgstr "Неважечка бројчена вредност за %(field)s."
@@ -457,6 +556,9 @@ msgstr "Последна најава"
 
 msgid "Last page"
 msgstr "Последна страница"
+
+msgid "Less change given"
+msgstr "Минус вратен кусур"
 
 msgid "Line items"
 msgstr "Ставки"
@@ -545,6 +647,9 @@ msgstr "Следна"
 msgid "No audit entries."
 msgstr "Нема записи во дневникот."
 
+msgid "No cash movements recorded."
+msgstr "Нема евидентирани готовински движења."
+
 msgid "No categories found."
 msgstr "Не се пронајдени категории."
 
@@ -596,11 +701,20 @@ msgstr "Не се пронајдени продажби."
 msgid "No sales in this period."
 msgstr "Нема продажби во овој период."
 
+msgid "No sales in this session."
+msgstr "Нема продажби во оваа сесија."
+
 msgid "No sales yet."
 msgstr "Сè уште нема продажби."
 
 msgid "No suppliers yet."
 msgstr "Сè уште нема добавувачи."
+
+msgid "No till session open. Cash sales won't be tracked to a drawer."
+msgstr "Нема отворена сесија на каса. Готовинските продажби нема да се следат на фиока."
+
+msgid "No till sessions yet."
+msgstr "Сè уште нема сесии на каса."
 
 msgid "No users found."
 msgstr "Не се пронајдени корисници."
@@ -616,6 +730,9 @@ msgstr "Нема доволно залиха за %(name)s: имате %(have)s,
 
 msgid "Not found"
 msgstr "Не е пронајдено"
+
+msgid "Note"
+msgstr "Белешка"
 
 msgid "Notes"
 msgstr "Белешки"
@@ -635,11 +752,41 @@ msgstr "Само {qty} на залиха."
 msgid "Only {qty} of {name} in stock."
 msgstr "Само {qty} од {name} на залиха."
 
+msgid "Open"
+msgstr "Отворена"
+
 msgid "Open POS"
 msgstr "Отвори каса"
 
+msgid "Open it"
+msgstr "Отвори ја"
+
+msgid "Open session"
+msgstr "Отвори сесија"
+
 msgid "Open the Point of Sale."
 msgstr "Отвори ја касата."
+
+msgid "Open till session"
+msgstr "Отвори сесија на каса"
+
+msgid "Opened"
+msgstr "Отворена"
+
+msgid "Opened %(t)s"
+msgstr "Отворена %(t)s"
+
+msgid "Opening float"
+msgstr "Почетна готовина"
+
+msgid "Opening float %(float)s on %(register)s."
+msgstr "Почетна готовина %(float)s на %(register)s."
+
+msgid "Opening float cannot be negative."
+msgstr "Почетната готовина не може да биде негативна."
+
+msgid "Optional"
+msgstr "Изборно"
 
 msgid "Order date"
 msgstr "Датум на порачка"
@@ -662,6 +809,9 @@ msgstr "Нема на залиха"
 msgid "Outstanding invoices"
 msgstr "Неплатени фактури"
 
+msgid "Over / short"
+msgstr "Вишок / недостаток"
+
 msgid "Overview"
 msgstr "Преглед"
 
@@ -682,6 +832,12 @@ msgstr "Платено"
 
 msgid "Paid (%(method)s)"
 msgstr "Платено (%(method)s)"
+
+msgid "Paid in"
+msgstr "Уплата"
+
+msgid "Paid out"
+msgstr "Исплата"
 
 msgid "Paid with points"
 msgstr "Платено со поени"
@@ -722,6 +878,9 @@ msgstr "Телефон"
 msgid "Please correct the payment details and retry."
 msgstr "Исправете ги деталите за плаќање и обидете се повторно."
 
+msgid "Please enter a valid cash movement."
+msgstr "Внесете важечко готовинско движење."
+
 msgid "Please enter a valid payment amount."
 msgstr "Внесете важечки износ за плаќање."
 
@@ -736,6 +895,9 @@ msgstr "Салдо на поени"
 
 msgid "Points earned"
 msgstr "Освоени поени"
+
+msgid "Points earned / used"
+msgstr "Освоени / искористени поени"
 
 msgid "Points redeemed cannot be negative."
 msgstr "Искористените поени не може да бидат негативни."
@@ -754,6 +916,9 @@ msgstr "Претходна"
 
 msgid "Price"
 msgstr "Цена"
+
+msgid "Print"
+msgstr "Печати"
 
 msgid "Product"
 msgstr "Производ"
@@ -821,6 +986,9 @@ msgstr "Количина"
 msgid "Reason"
 msgstr "Причина"
 
+msgid "Reason for any difference, etc."
+msgstr "Причина за евентуална разлика, итн."
+
 msgid "Reason for voiding this sale"
 msgstr "Причина за поништување на оваа продажба"
 
@@ -857,6 +1025,12 @@ msgstr "Неодамнешни продажби"
 msgid "Recent stock movements"
 msgstr "Неодамнешни движења на залиха"
 
+msgid "Record cash in / out"
+msgstr "Евидентирај готовина влез / излез"
+
+msgid "Record movement"
+msgstr "Евидентирај движење"
+
 msgid "Record payment"
 msgstr "Евидентирај плаќање"
 
@@ -865,6 +1039,9 @@ msgstr "Реф."
 
 msgid "Reference"
 msgstr "Референца"
+
+msgid "Register"
+msgstr "Каса"
 
 msgid "Regulars and account customers."
 msgstr "Редовни клиенти и клиенти на кредит."
@@ -931,6 +1108,9 @@ msgstr "Поништена продажба"
 
 msgid "Sales"
 msgstr "Продажби"
+
+msgid "Sales in this session"
+msgstr "Продажби во оваа сесија"
 
 msgid "Sales receipt"
 msgstr "Сметка за продажба"
@@ -1006,6 +1186,9 @@ msgstr "Изберете клиент со картичка за да искор
 
 msgid "Server error"
 msgstr "Грешка на серверот"
+
+msgid "Session"
+msgstr "Сесија"
 
 msgid "Share"
 msgstr "Удел"
@@ -1115,6 +1298,12 @@ msgstr "Наплатен данок"
 msgid "Tax rate"
 msgstr "Даночна стапка"
 
+msgid "Tender"
+msgstr "Начин на плаќање"
+
+msgid "Tender breakdown"
+msgstr "Преглед по начин на плаќање"
+
 msgid "Thank you for shopping with us!"
 msgstr "Ви благодариме за купувањето!"
 
@@ -1123,6 +1312,9 @@ msgstr "Податоците за кошничката се неважечки. 
 
 msgid "The page you’re looking for doesn’t exist."
 msgstr "Страницата што ја барате не постои."
+
+msgid "The total cash you counted in the drawer."
+msgstr "Вкупната готовина што ја изброивте во фиоката."
 
 msgid "The two password fields didn’t match."
 msgstr "Двете полиња за лозинка не се совпаѓаат."
@@ -1141,6 +1333,30 @@ msgstr "Оваа продажба е веќе поништена."
 
 msgid "This sale was voided %(date)s by %(who)s. Reason: %(reason)s"
 msgstr "Оваа продажба беше поништена %(date)s од %(who)s. Причина: %(reason)s"
+
+msgid "This till session is already closed."
+msgstr "Оваа сесија на каса е веќе затворена."
+
+msgid "Till session %(n)s closed."
+msgstr "Сесијата на каса %(n)s е затворена."
+
+msgid "Till session %(n)s open on %(r)s. Sales are tracked to your drawer."
+msgstr "Сесијата на каса %(n)s е отворена на %(r)s. Продажбите се следат на вашата фиока."
+
+msgid "Till session %(n)s opened."
+msgstr "Сесијата на каса %(n)s е отворена."
+
+msgid "Till session closed"
+msgstr "Затворена сесија на каса"
+
+msgid "Till session opened"
+msgstr "Отворена сесија на каса"
+
+msgid "Till sessions and end-of-day Z reports."
+msgstr "Сесии на каса и Z извештаи на крајот на денот."
+
+msgid "Time"
+msgstr "Време"
 
 msgid "To"
 msgstr "До"
@@ -1211,6 +1427,9 @@ msgstr "Вредност (набавна)"
 msgid "Vendors you buy stock from."
 msgstr "Добавувачи од кои купувате стока."
 
+msgid "View / close"
+msgstr "Прегледај / затвори"
+
 msgid "View all"
 msgstr "Прикажи ги сите"
 
@@ -1229,6 +1448,9 @@ msgstr "Поништено"
 msgid "Voiding returns all items to stock and cannot be undone."
 msgstr "Поништувањето ги враќа сите ставки во залиха и е неповратно."
 
+msgid "Voids"
+msgstr "Поништувања"
+
 msgid "Walk-in"
 msgstr "Готовински клиент"
 
@@ -1244,6 +1466,15 @@ msgstr "Колку продавницата плаќа по единица."
 msgid "When"
 msgstr "Кога"
 
+msgid "Which till this session is for."
+msgstr "За која каса е оваа сесија."
+
+msgid "You already have an open till session."
+msgstr "Веќе имате отворена сесија на каса."
+
+msgid "You already have an open till session. Close it before opening another."
+msgstr "Веќе имате отворена сесија на каса. Затворете ја пред да отворите нова."
+
 msgid "You cannot change your own Owner role."
 msgstr "Не можете да ја промените сопствената улога на сопственик."
 
@@ -1252,6 +1483,9 @@ msgstr "Не можете да ја деактивирате сопствена�
 
 msgid "You don’t have permission to view this page."
 msgstr "Немате дозвола да ја видите оваа страница."
+
+msgid "You have an open session %(n)s on %(r)s since %(t)s."
+msgstr "Имате отворена сесија %(n)s на %(r)s од %(t)s."
 
 msgid "Your full product catalogue and stock levels."
 msgstr "Вашиот целосен каталог на производи и нивоа на залиха."
@@ -1271,6 +1505,9 @@ msgstr "Вашата лозинка е променета."
 msgid "Your profile has been updated."
 msgstr "Вашиот профил е ажуриран."
 
+msgid "Z report"
+msgstr "Z извештај"
+
 msgid "activated"
 msgstr "активиран"
 
@@ -1283,6 +1520,15 @@ msgstr "категории"
 msgid "category"
 msgstr "категорија"
 
+msgid "closed %(t)s by %(who)s"
+msgstr "затворена %(t)s од %(who)s"
+
+msgid "counted"
+msgstr "изброено"
+
+msgid "counted at close"
+msgstr "изброено при затворањето"
+
 msgid "deactivated"
 msgstr "деактивиран"
 
@@ -1294,6 +1540,9 @@ msgstr "опис (македонски)"
 
 msgid "due %(due)s"
 msgstr "рок %(due)s"
+
+msgid "e.g. float top-up, supplier paid"
+msgstr "пр. дополнување готовина, платено на добавувач"
 
 msgid "e.g. stock take, damage, spoilage"
 msgstr "пр. попис, оштетување, расипување"

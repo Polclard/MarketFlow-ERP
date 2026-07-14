@@ -598,4 +598,135 @@ TRANSLATIONS = {
         "Вашата лозинка не смее да биде често користена лозинка.",
     "Your password can’t be entirely numeric.":
         "Вашата лозинка не смее да биде составена само од бројки.",
+
+    # -- Cash drawer / till sessions --------------------------------------
+    # Navigation & page chrome
+    "Cash Drawer": "Фиока за пари",
+    "Cash drawer": "Фиока за пари",
+    "Till sessions and end-of-day Z reports.":
+        "Сесии на каса и Z извештаи на крајот на денот.",
+    "Z report": "Z извештај",
+
+    # Till session status / cash-movement type (model choices)
+    "Open": "Отворена",
+    "Closed": "Затворена",
+    "Paid in": "Уплата",
+    "Paid out": "Исплата",
+
+    # Audit log actions
+    "Till session opened": "Отворена сесија на каса",
+    "Till session closed": "Затворена сесија на каса",
+    "Cash paid in/out": "Готовина уплатена/исплатена",
+
+    # Session list
+    "Go to open session": "Оди на отворената сесија",
+    "Open till session": "Отвори сесија на каса",
+    "You have an open session %(n)s on %(r)s since %(t)s.":
+        "Имате отворена сесија %(n)s на %(r)s од %(t)s.",
+    "Open it": "Отвори ја",
+    "Session": "Сесија",
+    "Register": "Каса",
+    "Opened": "Отворена",
+    "Over / short": "Вишок / недостаток",
+    "No till sessions yet.": "Сè уште нема сесии на каса.",
+
+    # Open-session form / page
+    "Open session": "Отвори сесија",
+    "Count the cash you start the drawer with.":
+        "Изброј ја готовината со која ја започнувате фиоката.",
+    "Opening float": "Почетна готовина",
+    "Which till this session is for.": "За која каса е оваа сесија.",
+    "Cash placed in the drawer to make change.":
+        "Готовина ставена во фиоката за враќање кусур.",
+    "Note": "Белешка",
+    "Optional": "Изборно",
+
+    # Z report / session detail
+    "Opened %(t)s": "Отворена %(t)s",
+    "closed %(t)s by %(who)s": "затворена %(t)s од %(who)s",
+    "Print": "Печати",
+    "Drawer was short by %(amt)s at close.":
+        "Фиоката имаше недостаток од %(amt)s при затворањето.",
+    "Drawer was over by %(amt)s at close.":
+        "Фиоката имаше вишок од %(amt)s при затворањето.",
+    "Drawer balanced exactly at close.":
+        "Фиоката се совпадна точно при затворањето.",
+    "Gross sales": "Бруто продажби",
+    "Expected cash": "Очекувана готовина",
+    "Discounts": "Попусти",
+    "counted": "изброено",
+    "Cash reconciliation": "Усогласување на готовина",
+    "Cash from sales": "Готовина од продажби",
+    "Cash tendered": "Дадена готовина",
+    "Less change given": "Минус вратен кусур",
+    "Expected in drawer": "Очекувано во фиоката",
+    "Counted": "Изброено",
+    "counted at close": "изброено при затворањето",
+    "Tender breakdown": "Преглед по начин на плаќање",
+    "Tender": "Начин на плаќање",
+    "Count": "Број",
+    "No sales in this session.": "Нема продажби во оваа сесија.",
+    "Voids": "Поништувања",
+    "Points earned / used": "Освоени / искористени поени",
+    "Cash in / out": "Готовина влез / излез",
+    "Time": "Време",
+    "No cash movements recorded.": "Нема евидентирани готовински движења.",
+    "Record cash in / out": "Евидентирај готовина влез / излез",
+    "Record movement": "Евидентирај движење",
+    "Close session": "Затвори сесија",
+    "Count the cash in the drawer and enter the total to close and reconcile.":
+        "Изброј ја готовината во фиоката и внеси го вкупниот износ за затворање и усогласување.",
+    "Close this till session? This cannot be undone.":
+        "Да се затвори оваа сесија на каса? Ова е неповратно.",
+    "Sales in this session": "Продажби во оваа сесија",
+
+    # Close / cash-movement forms
+    "Counted cash": "Изброена готовина",
+    "The total cash you counted in the drawer.":
+        "Вкупната готовина што ја изброивте во фиоката.",
+    "Reason for any difference, etc.": "Причина за евентуална разлика, итн.",
+    "e.g. float top-up, supplier paid":
+        "пр. дополнување готовина, платено на добавувач",
+
+    # POS drawer banner
+    "Till session %(n)s open on %(r)s. Sales are tracked to your drawer.":
+        "Сесијата на каса %(n)s е отворена на %(r)s. Продажбите се следат на вашата фиока.",
+    "View / close": "Прегледај / затвори",
+    "No till session open. Cash sales won't be tracked to a drawer.":
+        "Нема отворена сесија на каса. Готовинските продажби нема да се следат на фиока.",
+
+    # Flash messages (views)
+    "You already have an open till session.":
+        "Веќе имате отворена сесија на каса.",
+    "Till session %(n)s opened.": "Сесијата на каса %(n)s е отворена.",
+    "Till session %(n)s closed.": "Сесијата на каса %(n)s е затворена.",
+    "Enter the counted cash amount to close.":
+        "Внесете ја изброената готовина за да затворите.",
+    "Please enter a valid cash movement.":
+        "Внесете важечко готовинско движење.",
+    "Cash movement recorded.": "Готовинското движење е евидентирано.",
+
+    # Audit log detail formats (views)
+    "Opening float %(float)s on %(register)s.":
+        "Почетна готовина %(float)s на %(register)s.",
+    "Counted %(counted)s, expected %(expected)s, over/short %(diff)s.":
+        "Изброено %(counted)s, очекувано %(expected)s, вишок/недостаток %(diff)s.",
+    "%(type)s %(amount)s: %(reason)s": "%(type)s %(amount)s: %(reason)s",
+
+    # Service-layer validation errors (till sessions)
+    "Opening float cannot be negative.":
+        "Почетната готовина не може да биде негативна.",
+    "You already have an open till session. Close it before opening another.":
+        "Веќе имате отворена сесија на каса. Затворете ја пред да отворите нова.",
+    "Cannot record cash movements on a closed till session.":
+        "Не може да се евидентираат готовински движења на затворена сесија на каса.",
+    "Invalid cash movement type.": "Неважечки тип на готовинско движење.",
+    "Cash movement amount must be greater than zero.":
+        "Износот на готовинското движење мора да биде поголем од нула.",
+    "A reason is required for a cash movement.":
+        "Потребна е причина за готовинско движење.",
+    "This till session is already closed.":
+        "Оваа сесија на каса е веќе затворена.",
+    "Counted amount cannot be negative.":
+        "Изброениот износ не може да биде негативен.",
 }
