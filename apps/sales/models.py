@@ -313,6 +313,11 @@ class Sale(models.Model):
     def total_items(self):
         return self.items.count()
 
+    @property
+    def refunded_total(self) -> Decimal:
+        """Total money refunded across every credit note on this sale."""
+        return self.returns.aggregate(total=models.Sum("total"))["total"] or Decimal("0.00")
+
 
 class SaleItem(models.Model):
     sale = models.ForeignKey(Sale, on_delete=models.CASCADE, related_name="items")
@@ -350,6 +355,17 @@ class SaleItem(models.Model):
             if name:
                 return name
         return self.product_name
+
+    @property
+    def returned_quantity(self) -> Decimal:
+        """Quantity of this line already taken back across all credit notes."""
+        return self.returns.aggregate(total=models.Sum("quantity"))["total"] or Decimal("0")
+
+    @property
+    def returnable_quantity(self) -> Decimal:
+        """Quantity still eligible to be returned (sold − already returned)."""
+        remaining = self.quantity - self.returned_quantity
+        return remaining if remaining > 0 else Decimal("0")
 
 
 class Invoice(models.Model):
@@ -436,3 +452,128 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.amount} on {self.invoice.number}"
+
+
+class SaleReturn(models.Model):
+    """A partial return / refund against a completed sale — a credit note.
+
+    Where :func:`~apps.sales.services.void_sale` reverses an entire sale, a
+    return takes back only the specific line items and quantities a customer
+    brings back. It restocks those units, issues a refund by the chosen method,
+    and stands as a linked **credit note** — an immutable financial record —
+    while the original sale is kept intact for audit.
+    """
+
+    number = models.CharField(max_length=20, unique=True, editable=False, blank=True)
+    sale = models.ForeignKey(Sale, on_delete=models.CASCADE, related_name="returns")
+
+    # How the customer was refunded. Reuses the sale's tender vocabulary so
+    # "store credit" (credit) and "points reversal" (points) line up with the
+    # payment methods used everywhere else.
+    refund_method = models.CharField(
+        max_length=10,
+        choices=Sale.PaymentMethod.choices,
+        default=Sale.PaymentMethod.CASH,
+    )
+    reason = models.CharField(max_length=255)
+
+    # Refund breakdown, mirroring the money fields on a sale. ``total`` is the
+    # amount refunded to the customer (line refunds net of the sale's prorated
+    # discount).
+    subtotal = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    tax_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    discount_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+
+    # Store-card points movement caused by the return. ``points_refunded`` are
+    # points credited to the card when the refund is issued as a points reversal
+    # (1 point = 1 денар); ``points_reversed`` are points clawed back because
+    # they had been earned on goods that are now returned. Both are whole numbers.
+    points_refunded = models.PositiveIntegerField(default=0)
+    points_reversed = models.PositiveIntegerField(default=0)
+
+    # The till session the refund was processed on, when one was open. Nullable
+    # so a return never depends on an open drawer; it is what lets a shift's Z
+    # report account for cash paid out on refunds.
+    shift = models.ForeignKey(
+        "sales.CashDrawerShift",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="returns",
+    )
+
+    processed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="returns_processed",
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["-created_at"]),
+        ]
+
+    def __str__(self):
+        return self.number or f"Return #{self.pk}"
+
+    def get_absolute_url(self):
+        return reverse("sales:return_detail", args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if not self.number:
+            # "CN" — a credit note, the document a refund is recorded on.
+            self.number = f"CN-{self.pk:06d}"
+            super().save(update_fields=["number"])
+
+    @property
+    def total_items(self):
+        return self.items.count()
+
+    @property
+    def is_points_refund(self) -> bool:
+        return self.refund_method == Sale.PaymentMethod.POINTS
+
+
+class SaleReturnItem(models.Model):
+    sale_return = models.ForeignKey(
+        SaleReturn, on_delete=models.CASCADE, related_name="items"
+    )
+    # The original sold line this return draws down. PROTECT keeps the audit
+    # chain intact — a returned line can never be deleted out from under the
+    # credit note that refunded it.
+    sale_item = models.ForeignKey(
+        SaleItem, on_delete=models.PROTECT, related_name="returns"
+    )
+    product = models.ForeignKey(
+        "inventory.Product", on_delete=models.PROTECT, related_name="return_items"
+    )
+    # Snapshots, so a credit note reads correctly even if the product changes.
+    product_name = models.CharField(max_length=200)
+    sku = models.CharField(max_length=50, blank=True)
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    line_subtotal = models.DecimalField(max_digits=14, decimal_places=2)
+    line_tax = models.DecimalField(max_digits=14, decimal_places=2)
+    line_total = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.quantity} × {self.product_name}"
+
+    @property
+    def display_name(self):
+        """Localized product name, matching :attr:`SaleItem.display_name`."""
+        if self.product_id:
+            name = self.product.display_name
+            if name:
+                return name
+        return self.product_name

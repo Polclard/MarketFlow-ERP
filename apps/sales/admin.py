@@ -8,6 +8,8 @@ from .models import (
     Payment,
     Sale,
     SaleItem,
+    SaleReturn,
+    SaleReturnItem,
 )
 
 
@@ -45,6 +47,41 @@ class SaleAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         # Sales are financial records: void them, never delete.
+        return False
+
+
+class SaleReturnItemInline(admin.TabularInline):
+    model = SaleReturnItem
+    extra = 0
+    readonly_fields = [f.name for f in SaleReturnItem._meta.fields if f.name != "id"]
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SaleReturn)
+class SaleReturnAdmin(admin.ModelAdmin):
+    list_display = ("number", "sale", "created_at", "processed_by",
+                    "refund_method", "total")
+    list_filter = ("refund_method", "created_at")
+    search_fields = ("number", "sale__number")
+    date_hierarchy = "created_at"
+    inlines = [SaleReturnItemInline]
+    readonly_fields = [
+        "number", "sale", "refund_method", "reason",
+        "subtotal", "tax_total", "discount_total", "total",
+        "points_refunded", "points_reversed", "shift",
+        "processed_by", "created_at",
+    ]
+
+    def has_add_permission(self, request):
+        # A credit note is only valid when created through the return service
+        # (which restocks and refunds); never hand-authored in the admin.
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        # Credit notes are financial records: keep them, never delete.
         return False
 
 

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load marketflow i18n %}
+{% block title %}{{ sale_return.number }}{% endblock %}
+{% block page_title %}{% trans "Credit note" %}{% endblock %}
+{% block content %}
+<div class="no-print btn-row">
+  <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-outline">{% trans "Back to sale" %}</a>
+  <button type="button" data-print class="btn btn-primary">{% trans "Print" %}</button>
+</div>
+
+<div class="receipt mt-2">
+  <h2>{{ STORE_NAME }}</h2>
+  <div class="center muted">{% trans "Credit note / refund" %}</div>
+  <div class="divider"></div>
+  <table>
+    <tr><td>{% trans "Credit note" %}</td><td class="text-right">{{ sale_return.number }}</td></tr>
+    <tr><td>{% trans "Against sale" %}</td><td class="text-right">{{ sale.number }}</td></tr>
+    <tr><td>{% trans "Date" %}</td><td class="text-right">{{ sale_return.created_at|date:"M j, Y H:i" }}</td></tr>
+    <tr><td>{% trans "Processed by" %}</td><td class="text-right">{{ sale_return.processed_by.get_full_name|default:sale_return.processed_by.username|default:"—" }}</td></tr>
+    <tr><td>{% trans "Customer" %}</td><td class="text-right">{% if sale.customer %}{{ sale.customer.name }}{% else %}{% trans "Walk-in" %}{% endif %}</td></tr>
+  </table>
+  <div class="divider"></div>
+  <table>
+    {% for i in items %}
+    <tr><td>{{ i.quantity|qty }} × {{ i.display_name|truncatechars:22 }}</td><td class="text-right">{{ i.line_total|currency }}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="divider"></div>
+  <table>
+    <tr><td>{% trans "Subtotal" %}</td><td class="text-right">{{ sale_return.subtotal|currency }}</td></tr>
+    <tr><td>{% trans "Tax" %}</td><td class="text-right">{{ sale_return.tax_total|currency }}</td></tr>
+    {% if sale_return.discount_total %}<tr><td>{% trans "Discount" %}</td><td class="text-right">−{{ sale_return.discount_total|currency }}</td></tr>{% endif %}
+    <tr><td><strong>{% trans "Refunded" %}</strong></td><td class="text-right"><strong>{{ sale_return.total|currency }}</strong></td></tr>
+    <tr><td>{% trans "Refund method" %}</td><td class="text-right">{{ sale_return.get_refund_method_display }}</td></tr>
+  </table>
+  {% if sale_return.points_refunded or sale_return.points_reversed %}
+  <div class="divider"></div>
+  <table>
+    {% if sale_return.points_refunded %}<tr><td>{% trans "Points refunded" %}</td><td class="text-right">+{{ sale_return.points_refunded }}</td></tr>{% endif %}
+    {% if sale_return.points_reversed %}<tr><td>{% trans "Points reversed" %}</td><td class="text-right">−{{ sale_return.points_reversed }}</td></tr>{% endif %}
+    {% if sale.customer %}<tr><td>{% trans "Points balance" %}</td><td class="text-right">{{ sale.customer.loyalty_points }}</td></tr>{% endif %}
+  </table>
+  {% endif %}
+  <div class="divider"></div>
+  <div class="muted">{% trans "Reason" %}: {{ sale_return.reason }}</div>
+  <div class="divider"></div>
+  <div class="center muted">{% trans "Refund issued — thank you." %}</div>
+</div>
+{% endblock %}

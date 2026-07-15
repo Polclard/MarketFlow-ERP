@@ -51,6 +51,7 @@
         <li><span class="label muted">{% trans "Less change given" %}</span><span class="muted">−{{ summary.change_given|currency }}</span></li>
         <li><span class="label">{% trans "Paid in" %}</span><span>+{{ summary.paid_in|currency }}</span></li>
         <li><span class="label">{% trans "Paid out" %}</span><span>−{{ summary.paid_out|currency }}</span></li>
+        {% if summary.cash_refunds %}<li><span class="label">{% trans "Cash refunds" %}</span><span>−{{ summary.cash_refunds|currency }}</span></li>{% endif %}
         <li><span class="label"><strong>{% trans "Expected in drawer" %}</strong></span><span><strong>{% if shift.is_open %}{{ summary.expected_cash|currency }}{% else %}{{ shift.expected_cash|currency }}{% endif %}</strong></span></li>
         {% if not shift.is_open %}
         <li><span class="label">{% trans "Counted" %}</span><span>{{ shift.counted_amount|currency }}</span></li>
@@ -79,6 +80,9 @@
           <tfoot>
             <tr><th>{% trans "Tax collected" %}</th><th class="num"></th><th class="num">{{ summary.tax_total|currency }}</th></tr>
             <tr><th>{% trans "Voids" %}</th><th class="num">{{ summary.void_count }}</th><th class="num">{{ summary.void_total|currency }}</th></tr>
+            {% if summary.refund_count %}
+            <tr><th>{% trans "Refunds" %}</th><th class="num">{{ summary.refund_count }}</th><th class="num">−{{ summary.refund_total|currency }}</th></tr>
+            {% endif %}
             {% if summary.points_earned or summary.points_redeemed %}
             <tr><th>{% trans "Points earned / used" %}</th><th class="num"></th><th class="num">+{{ summary.points_earned }} / −{{ summary.points_redeemed }}</th></tr>
             {% endif %}

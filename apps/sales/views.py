@@ -25,13 +25,15 @@ from .forms import (
     CustomerForm,
     OpenShiftForm,
     PaymentForm,
+    ReturnSaleForm,
     VoidSaleForm,
 )
-from .models import CashDrawerShift, Customer, Invoice, Sale
+from .models import CashDrawerShift, Customer, Invoice, Sale, SaleReturn
 from .services import (
     SaleError,
     close_shift,
     compute_shift_summary,
+    create_return,
     create_sale,
     open_shift,
     record_cash_movement,
@@ -230,6 +232,13 @@ class SaleDetailView(CapabilityRequiredMixin, DetailView):
         ctx["invoice"] = getattr(self.object, "invoice", None)
         ctx["can_void"] = self.request.user.has_capability(Capability.VOID_SALES)
         ctx["void_form"] = VoidSaleForm()
+        # Returns / credit notes. The VOID_SALES capability also covers refunds
+        # (see its definition), so it gates the return flow too.
+        ctx["returns"] = self.object.returns.select_related("processed_by")
+        can_refund = ctx["can_void"] and not self.object.is_voided
+        ctx["can_refund"] = can_refund
+        if can_refund:
+            ctx["return_form"] = ReturnSaleForm(sale=self.object)
         return ctx
 
 
@@ -270,6 +279,71 @@ class VoidSaleView(CapabilityRequiredMixin, View):
         )
         messages.success(request, _("Sale %(n)s voided and stock restored.") % {"n": sale.number})
         return redirect("sales:sale_detail", pk=pk)
+
+
+class ReturnSaleView(CapabilityRequiredMixin, View):
+    """Process a partial return / refund and issue a linked credit note."""
+
+    # Refunding a completed sale is part of the "cancel/refund" capability.
+    required_capability = Capability.VOID_SALES
+
+    def post(self, request, pk):
+        sale = get_object_or_404(Sale, pk=pk)
+        form = ReturnSaleForm(request.POST, sale=sale)
+        if not form.is_valid():
+            errors = "; ".join(e for errs in form.errors.values() for e in errs)
+            messages.error(request, errors or _("Please correct the return details."))
+            return redirect("sales:sale_detail", pk=pk)
+        try:
+            sale_return = create_return(
+                sale,
+                user=request.user,
+                lines=form.return_lines,
+                refund_method=form.cleaned_data["refund_method"],
+                reason=form.cleaned_data["reason"],
+                # Attribute the refund to the cashier's open drawer, if any, so
+                # a cash refund is reflected in the till's Z report.
+                shift=CashDrawerShift.open_for(request.user),
+            )
+        except (SaleError, ValidationError) as exc:
+            messages.error(request, "; ".join(exc.messages))
+            return redirect("sales:sale_detail", pk=pk)
+        log_action(
+            AuditLog.Action.SALE_RETURN,
+            request=request,
+            target=f"sale:{sale.number}",
+            detail=_("Credit note %(cn)s: refunded %(amt)s via %(method)s.")
+            % {
+                "cn": sale_return.number,
+                "amt": sale_return.total,
+                "method": sale_return.get_refund_method_display(),
+            },
+        )
+        messages.success(
+            request,
+            _("Return processed. Credit note %(n)s issued.") % {"n": sale_return.number},
+        )
+        return redirect("sales:return_detail", pk=sale_return.pk)
+
+
+class SaleReturnDetailView(CapabilityRequiredMixin, DetailView):
+    """The credit note document for a processed return."""
+
+    required_capability = Capability.VIEW_SALES
+    model = SaleReturn
+    template_name = "sales/credit_note.html"
+    context_object_name = "sale_return"
+
+    def get_queryset(self):
+        return SaleReturn.objects.select_related(
+            "sale", "sale__customer", "processed_by"
+        )
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["items"] = self.object.items.select_related("product")
+        ctx["sale"] = self.object.sale
+        return ctx
 
 
 # --- Cash drawer / till sessions -------------------------------------------
