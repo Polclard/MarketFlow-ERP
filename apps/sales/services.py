@@ -41,6 +41,8 @@ from .models import (
     Payment,
     Sale,
     SaleItem,
+    SaleReturn,
+    SaleReturnItem,
 )
 from .money import q2
 
@@ -345,6 +347,183 @@ def void_sale(sale: Sale, *, user, reason: str):
 
 
 @transaction.atomic
+def create_return(
+    sale: Sale,
+    *,
+    user,
+    lines,
+    refund_method=Sale.PaymentMethod.CASH,
+    reason: str,
+    shift=None,
+):
+    """Return specific line items from a completed sale, atomically.
+
+    ``lines`` is a list of ``{"sale_item_id": int, "quantity": <number>}``.
+    Unlike :func:`void_sale`, which reverses the whole sale, this restocks only
+    the returned units, issues a refund via ``refund_method``, and records a
+    linked credit note (:class:`SaleReturn`). The original sale is kept intact
+    for audit.
+
+    Safety mirrors ``void_sale``: the sale row is locked for the life of the
+    transaction so two concurrent returns can't draw the same line down past
+    what was sold, each product row is locked before it is restocked, and the
+    whole operation is atomic — a bad line rolls the entire refund back.
+    """
+    if not reason or not reason.strip():
+        raise SaleError(_("A reason is required to process a return."))
+    if not lines:
+        raise SaleError(_("Select at least one item to return."))
+    if refund_method not in Sale.PaymentMethod.values:
+        raise SaleError(_("Invalid refund method."))
+
+    # Lock the sale for the life of the transaction (as void does).
+    locked = Sale.objects.select_for_update().get(pk=sale.pk)
+    if locked.is_voided:
+        raise SaleError(
+            _("A voided sale cannot be returned; it was already reversed in full.")
+        )
+
+    # Collapse duplicate line ids so each sold line is drawn down once.
+    requested: dict[int, Decimal] = {}
+    for raw in lines:
+        try:
+            item_id = int(raw["sale_item_id"])
+        except (KeyError, TypeError, ValueError):
+            raise SaleError(_("Malformed return line."))
+        qty = _to_decimal(raw.get("quantity", 0), "quantity")
+        if qty <= 0:
+            raise SaleError(_("Return quantities must be greater than zero."))
+        requested[item_id] = requested.get(item_id, Decimal("0")) + qty
+
+    sold_items = {item.pk: item for item in locked.items.select_related("product")}
+
+    # Discount proration: refund each line its share of any sale-level discount,
+    # so returning every unit refunds exactly the sale total and never more.
+    gross_sale = locked.subtotal + locked.tax_total
+    discount_ratio = (
+        locked.discount_total / gross_sale if gross_sale > 0 else Decimal("0")
+    )
+
+    # Create the credit note shell first so line items and stock movements can
+    # reference its number.
+    sale_return = SaleReturn.objects.create(
+        sale=locked,
+        refund_method=refund_method,
+        reason=reason.strip()[:255],
+        shift=shift,
+        processed_by=user,
+    )
+
+    subtotal = Decimal("0.00")
+    tax_total = Decimal("0.00")
+    discount_total = Decimal("0.00")
+
+    for item_id, qty in requested.items():
+        item = sold_items.get(item_id)
+        if item is None:
+            raise SaleError(_("That line item does not belong to this sale."))
+        remaining = item.returnable_quantity  # sold − already returned (≥ 0)
+        if qty > remaining:
+            raise SaleError(
+                _("Cannot return %(qty)s of %(name)s: only %(left)s left to return.")
+                % {"qty": qty, "name": item.display_name, "left": remaining}
+            )
+
+        # Lock the product row, restock, and record the movement (append-only).
+        product = Product.objects.select_for_update().get(pk=item.product_id)
+        new_stock = product.quantity_in_stock + qty
+        product.quantity_in_stock = new_stock
+        product.save(update_fields=["quantity_in_stock", "updated_at"])
+        StockMovement.objects.create(
+            product=product,
+            movement_type=StockMovement.Type.IN,
+            quantity=qty,
+            stock_after=new_stock,
+            reason="Sale return",
+            reference=sale_return.number,
+            created_by=user,
+        )
+
+        # Refund the line at the price actually charged, less its share of the
+        # sale discount.
+        line_subtotal = q2(item.unit_price * qty)
+        line_tax = q2(line_subtotal * item.tax_rate / HUNDRED)
+        line_gross = line_subtotal + line_tax
+        line_discount = q2(line_gross * discount_ratio)
+        line_total = q2(line_gross - line_discount)
+
+        subtotal += line_subtotal
+        tax_total += line_tax
+        discount_total += line_discount
+
+        SaleReturnItem.objects.create(
+            sale_return=sale_return,
+            sale_item=item,
+            product=product,
+            product_name=item.product_name,
+            sku=item.sku,
+            quantity=qty,
+            unit_price=item.unit_price,
+            tax_rate=item.tax_rate,
+            line_subtotal=line_subtotal,
+            line_tax=line_tax,
+            line_total=line_total,
+        )
+
+    subtotal = q2(subtotal)
+    tax_total = q2(tax_total)
+    discount_total = q2(discount_total)
+    total = q2(subtotal + tax_total - discount_total)
+
+    # Loyalty points. A refund may be handed back as store-card points ("points
+    # reversal"); independently, points that were *earned* on the goods now
+    # returned are clawed back so a return can't leave phantom points behind.
+    points_refunded = 0
+    points_reversed = 0
+    card = None
+    if locked.customer_id:
+        card = Customer.objects.select_for_update().get(pk=locked.customer_id)
+
+    if refund_method == Sale.PaymentMethod.POINTS:
+        if card is None:
+            raise SaleError(
+                _("A customer with a store card is required for a points refund.")
+            )
+        # 1 point = 1 денар; floor so a refund never mints more value than it's worth.
+        points_refunded = int(total.to_integral_value(rounding=ROUND_DOWN))
+
+    if card is not None and locked.points_earned:
+        # Never claw back more than was earned on the sale, across all returns.
+        already_reversed = (
+            locked.returns.exclude(pk=sale_return.pk)
+            .aggregate(q=Coalesce(Sum("points_reversed"), 0))["q"]
+        )
+        remaining_earned = max(locked.points_earned - already_reversed, 0)
+        points_reversed = min(points_earned_on(total), remaining_earned)
+
+    if card is not None and (points_refunded or points_reversed):
+        card.loyalty_points = max(
+            card.loyalty_points + points_refunded - points_reversed, 0
+        )
+        card.save(update_fields=["loyalty_points"])
+
+    sale_return.subtotal = subtotal
+    sale_return.tax_total = tax_total
+    sale_return.discount_total = discount_total
+    sale_return.total = total
+    sale_return.points_refunded = points_refunded
+    sale_return.points_reversed = points_reversed
+    sale_return.save(
+        update_fields=[
+            "subtotal", "tax_total", "discount_total", "total",
+            "points_refunded", "points_reversed",
+        ]
+    )
+
+    return sale_return
+
+
+@transaction.atomic
 def record_payment(invoice: Invoice, *, amount, method, user, reference=""):
     """Record a payment against an invoice (for credit / partially paid sales)."""
     amount = q2(_to_decimal(amount, "amount"))
@@ -551,8 +730,23 @@ def compute_shift_summary(shift):
     paid_in = q2(mv["paid_in"])
     paid_out = q2(mv["paid_out"])
 
+    # Returns refunded on this drawer. Cash refunds leave the drawer, so they
+    # reduce the expected cash; refunds paid by any other tender (card, points,
+    # store credit) don't touch the till but are still reported.
+    refunds = shift.returns.aggregate(
+        count=Count("id"),
+        refunded=Coalesce(Sum("total"), ZERO, output_field=_money),
+        cash=Coalesce(
+            Sum("total", filter=Q(refund_method=Sale.PaymentMethod.CASH)),
+            ZERO, output_field=_money,
+        ),
+    )
+    refund_count = refunds["count"]
+    refund_total = q2(refunds["refunded"])
+    cash_refunds = q2(refunds["cash"])
+
     opening_float = q2(shift.opening_float)
-    expected_cash = q2(opening_float + cash_sales + paid_in - paid_out)
+    expected_cash = q2(opening_float + cash_sales + paid_in - paid_out - cash_refunds)
 
     return {
         "opening_float": opening_float,
@@ -564,6 +758,9 @@ def compute_shift_summary(shift):
         "points_earned": totals["points_earned"] or 0,
         "void_count": void_agg["count"],
         "void_total": q2(void_agg["total"]),
+        "refund_count": refund_count,
+        "refund_total": refund_total,
+        "cash_refunds": cash_refunds,
         "tenders": tenders,
         "cash_tendered": cash_tendered,
         "change_given": change_given,

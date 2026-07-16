@@ -8,11 +8,19 @@ from apps.accounts.permissions import Role
 from apps.inventory.models import Category, Product
 from apps.inventory.services import receive_stock
 
-from .models import CashDrawerShift, CashMovement, Customer, Invoice, Sale
+from .models import (
+    CashDrawerShift,
+    CashMovement,
+    Customer,
+    Invoice,
+    Sale,
+    SaleReturn,
+)
 from .services import (
     SaleError,
     close_shift,
     compute_shift_summary,
+    create_return,
     create_sale,
     open_shift,
     record_cash_movement,
@@ -210,6 +218,274 @@ class VoidSaleTests(TestCase):
     def test_void_requires_reason(self):
         with self.assertRaises(SaleError):
             void_sale(self.sale, user=self.cashier, reason="   ")
+
+
+class ReturnSaleTests(TestCase):
+    """Partial returns / refunds against a completed sale (issue #42)."""
+
+    def setUp(self):
+        self.cashier = make_cashier()
+        self.p = make_product("A", "10.00", stock="10")
+        self.sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.p.pk, "quantity": 5}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+        )
+        self.item = self.sale.items.get()
+
+    def _return(self, qty, **kwargs):
+        kwargs.setdefault("reason", "customer returned goods")
+        kwargs.setdefault("refund_method", "cash")
+        return create_return(
+            self.sale, user=self.cashier,
+            lines=[{"sale_item_id": self.item.pk, "quantity": qty}],
+            **kwargs,
+        )
+
+    def test_partial_return_restocks_only_returned_units(self):
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.quantity_in_stock, Decimal("5.000"))  # 10 − 5 sold
+        self._return(2)
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.quantity_in_stock, Decimal("7.000"))  # 5 + 2 back
+
+    def test_original_sale_is_left_intact(self):
+        self._return(2)
+        self.sale.refresh_from_db()
+        self.assertEqual(self.sale.status, Sale.Status.COMPLETED)
+        self.assertEqual(self.sale.total, Decimal("50.00"))  # unchanged
+        self.assertEqual(self.item.returned_quantity, Decimal("2.000"))
+        self.assertEqual(self.item.returnable_quantity, Decimal("3.000"))
+
+    def test_credit_note_records_the_refund(self):
+        ret = self._return(2)
+        self.assertTrue(ret.number.startswith("CN-"))
+        self.assertEqual(ret.total, Decimal("20.00"))  # 2 × 10.00
+        self.assertEqual(ret.refund_method, "cash")
+        line = ret.items.get()
+        self.assertEqual(line.quantity, Decimal("2.000"))
+        self.assertEqual(line.line_total, Decimal("20.00"))
+        self.assertEqual(self.sale.returns.count(), 1)
+
+    def test_cannot_return_more_than_sold(self):
+        with self.assertRaises(SaleError):
+            self._return(6)  # only 5 were sold
+
+    def test_returns_are_capped_across_multiple_credit_notes(self):
+        self._return(3)
+        self._return(2)  # 5 total — exactly what was sold
+        with self.assertRaises(SaleError):
+            self._return(1)  # nothing left to return
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.quantity_in_stock, Decimal("10.000"))
+
+    def test_a_voided_sale_cannot_be_returned(self):
+        void_sale(self.sale, user=self.cashier, reason="mistake")
+        with self.assertRaises(SaleError):
+            self._return(1)
+
+    def test_return_requires_a_reason(self):
+        with self.assertRaises(SaleError):
+            self._return(1, reason="   ")
+
+    def test_return_requires_at_least_one_line(self):
+        with self.assertRaises(SaleError):
+            create_return(
+                self.sale, user=self.cashier, lines=[],
+                refund_method="cash", reason="nothing",
+            )
+
+    def test_return_is_atomic_when_a_line_is_invalid(self):
+        p2 = make_product("B", "5.00", stock="10")
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.p.pk, "quantity": 2},
+                   {"product_id": p2.pk, "quantity": 2}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+        )
+        i1 = sale.items.get(product=self.p)
+        i2 = sale.items.get(product=p2)
+        self.p.refresh_from_db()
+        stock_before = self.p.quantity_in_stock
+        with self.assertRaises(SaleError):
+            create_return(
+                sale, user=self.cashier,
+                lines=[{"sale_item_id": i1.pk, "quantity": 1},
+                       {"sale_item_id": i2.pk, "quantity": 999}],  # over-returns
+                refund_method="cash", reason="partial",
+            )
+        # Nothing persisted: no credit note, first product's stock unchanged.
+        self.assertEqual(SaleReturn.objects.count(), 0)
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.quantity_in_stock, stock_before)
+
+    def test_discount_is_prorated_so_full_return_refunds_the_sale_total(self):
+        p = make_product("DISC", "100.00", stock="10")
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": p.pk, "quantity": 2}],
+            payment_method="cash", amount_tendered=Decimal("1000"),
+            discount_total=Decimal("20"),  # 10% off 200
+        )
+        item = sale.items.get()
+        ret = create_return(
+            sale, user=self.cashier,
+            lines=[{"sale_item_id": item.pk, "quantity": 2}],
+            refund_method="cash", reason="all back",
+        )
+        self.assertEqual(sale.total, Decimal("180.00"))
+        self.assertEqual(ret.discount_total, Decimal("20.00"))
+        self.assertEqual(ret.total, Decimal("180.00"))  # never more than paid
+
+    def test_points_refund_credits_the_store_card(self):
+        customer = make_customer(points=0)
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": self.p.pk, "quantity": 2}],  # 20.00, earns 0
+            payment_method="cash", amount_tendered=Decimal("100"),
+            customer=customer,
+        )
+        item = sale.items.get()
+        ret = create_return(
+            sale, user=self.cashier,
+            lines=[{"sale_item_id": item.pk, "quantity": 2}],
+            refund_method="points", reason="store credit please",
+        )
+        customer.refresh_from_db()
+        self.assertEqual(ret.points_refunded, 20)  # 1 point = 1 денар
+        self.assertEqual(customer.loyalty_points, 20)
+
+    def test_points_refund_requires_a_customer_card(self):
+        with self.assertRaises(SaleError):
+            self._return(1, refund_method="points")  # walk-in sale, no card
+
+    def test_earned_points_are_clawed_back_on_return(self):
+        customer = make_customer(points=0)
+        big = make_product("BIG", "100.00", stock="10")
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": big.pk, "quantity": 2}],  # 200 → earns 2 @ 1%
+            payment_method="cash", amount_tendered=Decimal("1000"),
+            customer=customer,
+        )
+        customer.refresh_from_db()
+        self.assertEqual(customer.loyalty_points, 2)
+        item = sale.items.get()
+        ret = create_return(
+            sale, user=self.cashier,
+            lines=[{"sale_item_id": item.pk, "quantity": 1}],  # refund 100 → 1 point
+            refund_method="cash", reason="one back",
+        )
+        customer.refresh_from_db()
+        self.assertEqual(ret.points_reversed, 1)
+        self.assertEqual(customer.loyalty_points, 1)  # 2 earned − 1 clawed back
+
+    def test_cash_refund_reduces_expected_cash_on_the_shift(self):
+        shift = open_shift(cashier=self.cashier, opening_float=Decimal("100"))
+        p = make_product("TILL", "50.00", stock="10")
+        sale = create_sale(
+            cashier=self.cashier,
+            lines=[{"product_id": p.pk, "quantity": 1}],
+            payment_method="cash", amount_tendered=Decimal("50"),
+            shift=shift,
+        )
+        item = sale.items.get()
+        create_return(
+            sale, user=self.cashier,
+            lines=[{"sale_item_id": item.pk, "quantity": 1}],
+            refund_method="cash", reason="refund", shift=shift,
+        )
+        summary = compute_shift_summary(shift)
+        self.assertEqual(summary["refund_count"], 1)
+        self.assertEqual(summary["cash_refunds"], Decimal("50.00"))
+        # 100 float + 50 cash sale − 50 cash refund = 100 expected.
+        self.assertEqual(summary["expected_cash"], Decimal("100.00"))
+
+
+class ReturnSaleViewTests(TestCase):
+    """The return flow end-to-end through the web views and permissions."""
+
+    def setUp(self):
+        self.manager = User.objects.create_user(
+            username="mgr", email="mgr@example.com",
+            password="StrongPass123!", role=Role.MANAGER,  # holds VOID_SALES
+        )
+        self.cashier = make_cashier()  # no VOID_SALES
+        self.p = make_product("A", "10.00", stock="10")
+        self.sale = create_sale(
+            cashier=self.manager,
+            lines=[{"product_id": self.p.pk, "quantity": 5}],
+            payment_method="cash", amount_tendered=Decimal("100"),
+        )
+        self.item = self.sale.items.get()
+
+    def test_sale_detail_shows_return_form_for_authorized_user(self):
+        self.client.force_login(self.manager)
+        html = self.client.get(f"/sales/{self.sale.pk}/").content.decode("utf-8")
+        self.assertIn("Process a return", html)
+        self.assertIn(f"qty_{self.item.pk}", html)
+
+    def test_process_return_creates_credit_note_and_redirects(self):
+        self.client.force_login(self.manager)
+        resp = self.client.post(f"/sales/{self.sale.pk}/return/", {
+            f"qty_{self.item.pk}": "2",
+            "refund_method": "cash",
+            "reason": "damaged item",
+        })
+        self.assertEqual(resp.status_code, 302)
+        sale_return = SaleReturn.objects.get()
+        self.assertEqual(resp.url, f"/sales/returns/{sale_return.pk}/")
+        self.assertEqual(sale_return.total, Decimal("20.00"))
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.quantity_in_stock, Decimal("7.000"))  # 5 + 2 back
+
+    def test_return_view_rejects_over_return(self):
+        self.client.force_login(self.manager)
+        resp = self.client.post(f"/sales/{self.sale.pk}/return/", {
+            f"qty_{self.item.pk}": "9",  # only 5 sold
+            "refund_method": "cash",
+            "reason": "too many",
+        })
+        self.assertEqual(resp.status_code, 302)  # bounced back to the sale
+        self.assertEqual(SaleReturn.objects.count(), 0)
+
+    def test_cashier_without_void_capability_cannot_return(self):
+        self.client.force_login(self.cashier)
+        resp = self.client.post(f"/sales/{self.sale.pk}/return/", {
+            f"qty_{self.item.pk}": "1",
+            "refund_method": "cash",
+            "reason": "nope",
+        })
+        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(SaleReturn.objects.count(), 0)
+
+    def test_credit_note_page_renders(self):
+        sale_return = create_return(
+            self.sale, user=self.manager,
+            lines=[{"sale_item_id": self.item.pk, "quantity": 2}],
+            refund_method="cash", reason="damaged",
+        )
+        self.client.force_login(self.manager)
+        html = self.client.get(f"/sales/returns/{sale_return.pk}/").content.decode("utf-8")
+        self.assertIn(sale_return.number, html)
+        self.assertIn(self.sale.number, html)
+
+    def test_shift_detail_reports_cash_refund(self):
+        shift = open_shift(cashier=self.manager, opening_float=Decimal("100"))
+        sale = create_sale(
+            cashier=self.manager,
+            lines=[{"product_id": self.p.pk, "quantity": 1}],
+            payment_method="cash", amount_tendered=Decimal("10"), shift=shift,
+        )
+        item = sale.items.get()
+        create_return(
+            sale, user=self.manager,
+            lines=[{"sale_item_id": item.pk, "quantity": 1}],
+            refund_method="cash", reason="refund", shift=shift,
+        )
+        self.client.force_login(self.manager)
+        html = self.client.get(f"/sales/shifts/{shift.pk}/").content.decode("utf-8")
+        self.assertIn("Cash refunds", html)  # Z-report reconciliation line
 
 
 class PaymentTests(TestCase):

@@ -99,6 +99,7 @@ class AuditLog(models.Model):
         STOCK_ADJUST = "stock_adjust", _("Stock adjustment")
         SALE = "sale", _("Sale completed")
         SALE_VOID = "sale_void", _("Sale voided")
+        SALE_RETURN = "sale_return", _("Sale returned / refunded")
         PAYMENT = "payment", _("Payment recorded")
         PO_RECEIVE = "po_receive", _("Purchase order received")
         SHIFT_OPEN = "shift_open", _("Till session opened")

@@ -12,9 +12,11 @@ urlpatterns = [
 
     # Sales history
     path("", views.SaleListView.as_view(), name="sale_list"),
+    path("returns/<int:pk>/", views.SaleReturnDetailView.as_view(), name="return_detail"),
     path("<int:pk>/", views.SaleDetailView.as_view(), name="sale_detail"),
     path("<int:pk>/receipt/", views.SaleReceiptView.as_view(), name="sale_receipt"),
     path("<int:pk>/void/", views.VoidSaleView.as_view(), name="sale_void"),
+    path("<int:pk>/return/", views.ReturnSaleView.as_view(), name="sale_return"),
 
     # Cash drawer / till sessions
     path("shifts/", views.ShiftListView.as_view(), name="shift_list"),

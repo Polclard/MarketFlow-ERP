@@ -136,6 +136,74 @@ class VoidSaleForm(StyledFormMixin, forms.Form):
         self._style_widgets()
 
 
+class ReturnSaleForm(StyledFormMixin, forms.Form):
+    """Select line items and quantities to return, and how to refund them.
+
+    The per-item quantity inputs are built from the sale's own lines, so the
+    form only ever offers what is actually still returnable (sold − already
+    returned). The service re-checks every quantity under a row lock, so this
+    is a UX guard, not the authority.
+    """
+
+    refund_method = forms.ChoiceField(
+        choices=Sale.PaymentMethod.choices, label=_("Refund method"),
+    )
+    reason = forms.CharField(
+        max_length=255, label=_("Reason"),
+        widget=forms.TextInput(attrs={"placeholder": _("Reason for this return")}),
+    )
+
+    def __init__(self, *args, sale=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.sale = sale
+        self._returnable = []
+        if sale is not None:
+            for item in sale.items.select_related("product"):
+                remaining = item.returnable_quantity
+                if remaining <= 0:
+                    continue
+                name = f"qty_{item.pk}"
+                self.fields[name] = forms.DecimalField(
+                    required=False,
+                    min_value=Decimal("0"),
+                    max_value=remaining,
+                    max_digits=12,
+                    decimal_places=3,
+                    initial=Decimal("0"),
+                    label=item.display_name,
+                    widget=forms.NumberInput(attrs={
+                        "step": "any", "min": "0", "max": str(remaining),
+                        "inputmode": "decimal", "placeholder": "0",
+                    }),
+                )
+                self._returnable.append((item, name, remaining))
+        self._style_widgets()
+
+    def returnable_rows(self):
+        """Yield ``(sale_item, bound_qty_field, remaining)`` for each open line."""
+        for item, name, remaining in self._returnable:
+            yield item, self[name], remaining
+
+    @property
+    def has_returnable_items(self) -> bool:
+        return bool(self._returnable)
+
+    def clean(self):
+        cleaned = super().clean()
+        lines = []
+        for item, name, _remaining in self._returnable:
+            qty = cleaned.get(name) or Decimal("0")
+            if qty > 0:
+                lines.append({"sale_item_id": item.pk, "quantity": qty})
+        if not lines:
+            raise forms.ValidationError(
+                _("Enter a quantity for at least one item to return.")
+            )
+        # Consumed by the view to drive create_return().
+        self.return_lines = lines
+        return cleaned
+
+
 class PaymentForm(StyledFormMixin, forms.Form):
     amount = forms.DecimalField(
         min_value=Decimal("0.01"), max_digits=14, decimal_places=2, label=_("Amount")

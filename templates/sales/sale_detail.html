@@ -74,4 +74,62 @@
   </div>
   {% endif %}
 </div>
+
+{% if returns %}
+<div class="card">
+  <div class="card-head">{% trans "Returns / credit notes" %}</div>
+  <div class="card-body tight">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>{% trans "Credit note" %}</th><th>{% trans "Date" %}</th><th>{% trans "Refund method" %}</th><th class="num">{% trans "Refunded" %}</th></tr></thead>
+        <tbody>
+          {% for r in returns %}
+          <tr>
+            <td><a href="{% url 'sales:return_detail' r.pk %}">{{ r.number }}</a></td>
+            <td>{{ r.created_at|date:"M j, Y H:i" }}</td>
+            <td>{{ r.get_refund_method_display }}</td>
+            <td class="num">−{{ r.total|currency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th colspan="3" class="num">{% trans "Total refunded" %}</th><th class="num">−{{ sale.refunded_total|currency }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if can_refund and return_form.has_returnable_items %}
+<div class="card">
+  <div class="card-head">{% trans "Process a return" %}</div>
+  <div class="card-body">
+    <p class="muted">{% trans "Choose the items and quantities the customer is bringing back. Only those units are restocked and refunded; the original sale is kept intact for audit." %}</p>
+    <form method="post" action="{% url 'sales:sale_return' sale.pk %}" data-confirm="{% trans 'Process this return and issue a credit note?' %}">
+      {% csrf_token %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>{% trans "Product" %}</th><th class="num">{% trans "Sold" %}</th><th class="num">{% trans "Returnable" %}</th><th class="num">{% trans "Return qty" %}</th></tr></thead>
+          <tbody>
+            {% for item, field, remaining in return_form.returnable_rows %}
+            <tr>
+              <td>{{ item.display_name }}<br><span class="muted">{{ item.sku }}</span></td>
+              <td class="num">{{ item.quantity|qty }}</td>
+              <td class="num">{{ remaining|qty }}</td>
+              <td class="num">{{ field }}{% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2 mt-2">
+        {% include "partials/_form_field.html" with field=return_form.refund_method %}
+        {% include "partials/_form_field.html" with field=return_form.reason %}
+      </div>
+      <button class="btn btn-primary">{% trans "Process return" %}</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
